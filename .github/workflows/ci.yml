@@ -1,0 +1,87 @@
+# PR과 main push마다 타입 체크·빌드를 실행하고, 빌드 결과를 실제로 띄워 SPA 라우트가 200인지 확인한다.
+# 테스트 프레임워크가 아직 없으므로 type-check·build·스모크가 자동 검증의 전부다.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 타입 체크
+        run: npm run type-check
+
+      # build는 vue-tsc -b와 vite build를 함께 실행한다
+      - name: 빌드
+        run: npm run build
+
+      # 빌드 산출물을 vite preview로 띄워 대표 라우트가 SPA로 응답하는지 확인한다(빌드는 통과했는데 index.html·에셋 경로가 깨진 경우를 잡는다)
+      - name: 빌드 결과 기동 확인(스모크)
+        run: |
+          npx vite preview --port 14173 --strictPort > smoke-preview.log 2>&1 &
+          pid=$!
+          code=000
+          for _ in $(seq 1 30); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:14173/ || true)"
+            [ "$code" = "200" ] && break
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          fail=0
+          if [ "$code" != "200" ]; then
+            echo "스모크 실패: GET / -> $code"; fail=1
+          else
+            for path in /login /boards/1 /posts/1 /settings /not-found-route; do
+              c="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:14173$path")"
+              echo "GET $path -> $c"
+              [ "$c" = "200" ] || fail=1
+            done
+            asset="$(curl -s http://localhost:14173/ | grep -o '/assets/index-[^"]*\.js' | head -1)"
+            c="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:14173$asset")"
+            echo "GET $asset -> $c"
+            { [ -n "$asset" ] && [ "$c" = "200" ]; } || fail=1
+          fi
+          kill "$pid" 2>/dev/null || true
+          if [ "$fail" != "0" ]; then
+            tail -n 40 smoke-preview.log
+            exit 1
+          fi
+          echo "스모크 성공"
+
+      - name: 빌드 요약
+        if: always()
+        run: |
+          if [ -d dist/assets ]; then
+            {
+              echo "### 빌드 산출물"
+              echo "| 파일 | 크기 |"
+              echo "|---|---|"
+              ls -S dist/assets | head -8 | while read -r f; do
+                echo "| $f | $(du -h "dist/assets/$f" | cut -f1) |"
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### 빌드 산출물 없음(빌드 전에 실패)" >> "$GITHUB_STEP_SUMMARY"
+          fi

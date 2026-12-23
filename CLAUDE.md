@@ -121,5 +121,6 @@ src/
 - **`dist/`·`node_modules/`** 는 결과물이다. 손으로 고치지 않는다. 의존성 추가(`npm install <pkg>`)는 직접 하지 말고 이유와 함께 제안한다.
 - **작업 트리**: 이번 작업 범위의 파일만 고친다. 작업 전부터 있던 미커밋 변경(`git status --short`의 베이스라인)은 건드리지 않는다. 변경 파일 목록은 보고서에 빠짐없이 적는다(리뷰 범위가 된다). 파일 이름 변경·이동은 `git mv`로 한다.
 - **Git**: 원격은 `github.com/Devterse/TerseLog-Front`(public, 기본 브랜치 `main`). 커밋·push·브랜치 조작은 사용자가 요청할 때만 메인 세션이 한다(서브에이전트는 하지 않는다). force push 금지. 공개 저장소이므로 비밀값·`.env`를 커밋하지 않는다.
+- **CI**: `.github/workflows/ci.yml`이 PR과 `main` push마다 `npm ci` → `type-check` → `build` → `vite preview` 스모크(대표 라우트·에셋 200)를 실행한다. 로컬 완료 기준을 통과했어도 CI가 실패하면 완료가 아니다.
 - **셸(macOS)**: BSD `sed`는 `-i ''`가 필요하다. 여러 파일 치환은 Edit 도구나 `perl -pi -e`로 하고, 뒤에 `grep`으로 남은 것이 없는지 확인한다.
 - **임시 확인용 파일**은 scratchpad나 `/tmp`에 만들고, 프로젝트 안에 만들었다면 확인 뒤 지우고 보고한다.
