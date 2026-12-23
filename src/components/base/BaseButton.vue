@@ -5,9 +5,10 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router'
 // to가 있으면 RouterLink(같은 class)로 그린다. type·disabled·loading은 <button>일 때만 쓴다.
 // 높이: xs 28 · sm 30 · md 36 · field 40(BaseInput md와 한 줄에 놓을 때) · lg 44
 // danger-ghost: 투명 + 빨간 글자(표 안 삭제·탈퇴), danger-outline: secondary 테두리 + 빨간 글자(상세 삭제 등)
+// link: 배경·테두리·높이·패딩 없는 텍스트 링크(인증 화면 "로그인으로 돌아가기" 등). size·공통 버튼 class를 쓰지 않는다.
 const props = withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost' | 'danger-outline'
+    variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost' | 'danger-outline' | 'link'
     size?: 'xs' | 'sm' | 'md' | 'field' | 'lg'
     block?: boolean
     loading?: boolean
@@ -35,14 +36,20 @@ const SIZE = {
   lg: 'h-11 px-5 rounded-[10px] text-[15px]',
 } as const
 
-const classes = computed(() => [
-  'inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap cursor-pointer transition-[background-color,color,opacity] outline-none',
-  'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
-  'disabled:cursor-not-allowed disabled:opacity-50',
-  VARIANT[props.variant],
-  SIZE[props.size],
-  props.block && 'w-full',
-])
+const LINK_CLASS =
+  'cursor-pointer rounded text-[13px] text-fg-2 transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50'
+
+const classes = computed(() => {
+  if (props.variant === 'link') return [LINK_CLASS, props.block && 'w-full']
+  return [
+    'inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap cursor-pointer transition-[background-color,color,opacity] outline-none',
+    'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    VARIANT[props.variant],
+    SIZE[props.size],
+    props.block && 'w-full',
+  ]
+})
 </script>
 
 <template>

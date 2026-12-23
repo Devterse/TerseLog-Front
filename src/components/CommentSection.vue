@@ -12,6 +12,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import type { CommentResponse, PageResponse } from '@/types/api'
 import { getErrorMessage } from '@/utils/error'
+import { latestCall, latestCallByKey } from '@/utils/latestCall'
 import { LIMITS } from '@/utils/validation'
 
 const props = defineProps<{
@@ -50,8 +51,8 @@ const editContent = ref('')
 const editSubmitting = ref(false)
 
 // 늦게 도착한 이전 조회 응답은 무시한다(댓글은 전체, 답글은 parentId별로 마지막 호출만 반영)
-let commentsCallId = 0
-const replyCallIds: Record<number, number> = {}
+const nextCommentsLoad = latestCall()
+const nextRepliesLoad = latestCallByKey<number>()
 
 // 통과하면 true. 실패 문구는 토스트로 보여준다.
 function validateContent(content: string, label: '댓글' | '답글', emptyMessage = `${label} 내용을 입력해주세요.`) {
@@ -67,18 +68,18 @@ function validateContent(content: string, label: '댓글' | '답글', emptyMessa
 }
 
 async function loadComments(page = currentPage.value) {
-  const callId = ++commentsCallId
+  const isLatest = nextCommentsLoad()
   loading.value = true
   try {
     const res = await commentApi.getParentComments(props.postId, { page, size: 20 })
-    if (callId !== commentsCallId) return
+    if (!isLatest()) return
     pageData.value = res.data
     currentPage.value = res.data.page
   } catch (err) {
-    if (callId !== commentsCallId) return
+    if (!isLatest()) return
     toast.error(getErrorMessage(err, '댓글을 불러오지 못했습니다.'))
   } finally {
-    if (callId === commentsCallId) loading.value = false
+    if (isLatest()) loading.value = false
   }
 }
 
@@ -90,21 +91,20 @@ function ensureReplyState(parentId: number): ReplyState {
 }
 
 async function loadReplies(parentId: number, page = 1) {
-  const callId = (replyCallIds[parentId] ?? 0) + 1
-  replyCallIds[parentId] = callId
+  const isLatest = nextRepliesLoad(parentId)
   const state = ensureReplyState(parentId)
   state.open = true
   state.loading = true
   try {
     const res = await commentApi.getReplies(props.postId, parentId, { page, size: 20 })
-    if (callId !== replyCallIds[parentId]) return
+    if (!isLatest()) return
     state.data = res.data
     state.page = res.data.page
   } catch (err) {
-    if (callId !== replyCallIds[parentId]) return
+    if (!isLatest()) return
     toast.error(getErrorMessage(err, '답글을 불러오지 못했습니다.'))
   } finally {
-    if (callId === replyCallIds[parentId]) state.loading = false
+    if (isLatest()) state.loading = false
   }
 }
 

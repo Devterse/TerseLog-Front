@@ -146,16 +146,23 @@
   }
 }
 
-/* 제목용 그라데이션 텍스트 (다크: 흰 → 반투명 흰, 라이트: #0A0A0A → #666) */
-.text-gradient {
+/* 제목용 그라데이션 텍스트 (다크: 흰 → 반투명 흰, 라이트: #0A0A0A → #666). .title-auth도 같은 그라데이션 */
+.text-gradient,
+.title-auth {
   background-image: linear-gradient(180deg, #0a0a0a 30%, #666666);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.dark .text-gradient {
+.dark .text-gradient,
+.dark .title-auth {
   background-image: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.5));
+}
+
+/* 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증) h1: 그라데이션 + 크기·굵기·자간 */
+@utility title-auth {
+  @apply pb-1 text-[26px] font-semibold leading-tight tracking-[-0.04em];
 }
 
 /* 글래스 헤더: 반투명 canvas + blur + 하단 구분선 */

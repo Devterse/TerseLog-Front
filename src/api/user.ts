@@ -1,4 +1,4 @@
-import { apiClient } from '@/api/client'
+import { api } from '@/api/client'
 import type {
   PageResponse,
   PagingParams,
@@ -10,35 +10,27 @@ import type {
 } from '@/types/api'
 
 export const userApi = {
-  async join(payload: UserJoinRequest): Promise<ResponseDto<number>> {
-    const { data } = await apiClient.post<ResponseDto<number>>('/api/v1/users', payload)
-    return data
+  join(payload: UserJoinRequest): Promise<ResponseDto<number>> {
+    return api.post<number>('/api/v1/users', payload)
   },
 
-  async getMe(): Promise<ResponseDto<UserResponse>> {
-    const { data } = await apiClient.get<ResponseDto<UserResponse>>('/api/v1/users/me')
-    return data
+  getMe(): Promise<ResponseDto<UserResponse>> {
+    return api.get<UserResponse>('/api/v1/users/me')
   },
 
-  async getById(id: number): Promise<ResponseDto<UserResponse>> {
-    const { data } = await apiClient.get<ResponseDto<UserResponse>>(`/api/v1/users/${id}`)
-    return data
+  getById(id: number): Promise<ResponseDto<UserResponse>> {
+    return api.get<UserResponse>(`/api/v1/users/${id}`)
   },
 
-  async getAll(params: PagingParams = {}): Promise<ResponseDto<PageResponse<UserResponse>>> {
-    const { data } = await apiClient.get<ResponseDto<PageResponse<UserResponse>>>('/api/v1/users', {
-      params,
-    })
-    return data
+  getAll(params: PagingParams = {}): Promise<ResponseDto<PageResponse<UserResponse>>> {
+    return api.get<PageResponse<UserResponse>>('/api/v1/users', { params })
   },
 
-  async updateNickname(id: number, payload: UserEditRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.put<ResponseDto<void>>(`/api/v1/users/${id}`, payload)
-    return data
+  updateNickname(id: number, payload: UserEditRequest): Promise<ResponseDto<void>> {
+    return api.put<void>(`/api/v1/users/${id}`, payload)
   },
 
-  async changeRole(id: number, payload: UserRoleUpdateRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.patch<ResponseDto<void>>(`/api/v1/users/${id}/role`, payload)
-    return data
+  changeRole(id: number, payload: UserRoleUpdateRequest): Promise<ResponseDto<void>> {
+    return api.patch<void>(`/api/v1/users/${id}/role`, payload)
   },
 }

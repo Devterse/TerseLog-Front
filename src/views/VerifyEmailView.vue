@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { Check } from 'lucide-vue-next'
 import { authApi } from '@/api/auth'
 import AlertBox from '@/components/base/AlertBox.vue'
@@ -61,7 +61,7 @@ async function handleResend() {
       aria-labelledby="verify-title"
       class="flex w-full max-w-[380px] flex-col items-center text-center"
     >
-      <h1 id="verify-title" class="text-gradient pb-1 text-[26px] leading-tight font-semibold tracking-[-0.04em]">
+      <h1 id="verify-title" class="title-auth">
         이메일 인증 확인 중
       </h1>
       <LoadingState message="잠시만 기다려 주세요." />
@@ -80,7 +80,7 @@ async function handleResend() {
         <Check :size="24" :stroke-width="2.2" />
       </span>
       <div>
-        <h1 id="verify-title" class="text-gradient pb-1 text-[26px] leading-tight font-semibold tracking-[-0.04em]">
+        <h1 id="verify-title" class="title-auth">
           이메일 인증 완료
         </h1>
         <p class="mt-2 text-sm leading-relaxed text-muted">{{ verified.message }}</p>
@@ -105,7 +105,7 @@ async function handleResend() {
       <div>
         <h1
           id="verify-title"
-          class="text-gradient pb-1 text-[26px] leading-tight font-semibold tracking-[-0.04em]"
+          class="title-auth"
         >
           인증 메일 다시 받기
         </h1>
@@ -134,12 +134,9 @@ async function handleResend() {
         </BaseButton>
       </form>
 
-      <RouterLink
-        to="/login"
-        class="self-center rounded text-[13px] text-fg-2 transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
-      >
+      <BaseButton to="/login" variant="link" class="self-center">
         ← 로그인으로 돌아가기
-      </RouterLink>
+      </BaseButton>
     </BaseCard>
   </div>
 </template>

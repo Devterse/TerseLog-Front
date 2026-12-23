@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import { postApi } from '@/api/post'
@@ -8,6 +8,7 @@ import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ErrorState from '@/components/base/ErrorState.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
+import { useReadProgress } from '@/composables/useReadProgress'
 import { useRequest } from '@/composables/useRequest'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
@@ -32,22 +33,12 @@ const {
 // 조용히 다시 불러오는 중(댓글 변경 후)에는 스켈레톤을 보이지 않는다
 const silentRefresh = ref(false)
 const deleting = ref(false)
-const readProgress = ref(0)
+const readProgress = useReadProgress()
 
 const postId = computed(() => Number(route.params.postId))
 const showSkeleton = computed(() => loading.value && !silentRefresh.value)
 const canManage = computed(() => auth.canManageResource(post.value?.user.id))
 const renderedBody = computed(() => (post.value ? renderSafeMarkdown(post.value.content) : ''))
-
-function updateReadProgress() {
-  const scrollTop = window.scrollY
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight
-  if (docHeight <= 0) {
-    readProgress.value = 0
-    return
-  }
-  readProgress.value = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100))
-}
 
 async function fetchPost(silent = false) {
   if (!Number.isInteger(postId.value) || postId.value <= 0) {
@@ -78,26 +69,6 @@ async function handleDelete() {
 
 // 첫 렌더 전에 요청을 시작해 스켈레톤부터 보인다
 watch(postId, () => fetchPost(), { immediate: true })
-
-// 스크롤뿐 아니라 창 크기·문서 높이(이미지 로드, 댓글 펼침 등)가 바뀔 때도 다시 계산한다
-let bodyObserver: ResizeObserver | null = null
-
-onMounted(() => {
-  window.addEventListener('scroll', updateReadProgress, { passive: true })
-  window.addEventListener('resize', updateReadProgress, { passive: true })
-  if (typeof ResizeObserver !== 'undefined') {
-    bodyObserver = new ResizeObserver(() => updateReadProgress())
-    bodyObserver.observe(document.body)
-  }
-  updateReadProgress()
-})
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', updateReadProgress)
-  window.removeEventListener('resize', updateReadProgress)
-  bodyObserver?.disconnect()
-  bodyObserver = null
-})
 </script>
 
 <template>

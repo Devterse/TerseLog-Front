@@ -1,4 +1,8 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import axios, {
+  type AxiosError,
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig,
+} from 'axios'
 import type { AuthResponse, ResponseDto } from '@/types/api'
 import { API_BASE_URL } from '@/utils/env'
 import { normalizeApiError } from '@/utils/error'
@@ -29,6 +33,20 @@ export const apiClient = axios.create({
   withCredentials: true,
   timeout: 15000,
 })
+
+// apiClient 요청 후 응답 본문(ResponseDto)만 돌려준다
+export const api = {
+  get: <T>(url: string, config?: AxiosRequestConfig) =>
+    apiClient.get<ResponseDto<T>>(url, config).then((r) => r.data),
+  post: <T>(url: string, body?: unknown, config?: AxiosRequestConfig) =>
+    apiClient.post<ResponseDto<T>>(url, body, config).then((r) => r.data),
+  put: <T>(url: string, body?: unknown, config?: AxiosRequestConfig) =>
+    apiClient.put<ResponseDto<T>>(url, body, config).then((r) => r.data),
+  patch: <T>(url: string, body?: unknown, config?: AxiosRequestConfig) =>
+    apiClient.patch<ResponseDto<T>>(url, body, config).then((r) => r.data),
+  delete: <T>(url: string, config?: AxiosRequestConfig) =>
+    apiClient.delete<ResponseDto<T>>(url, config).then((r) => r.data),
+}
 
 // 동시 401 응답 시 Refresh Token 로테이션이 중복 호출되지 않도록 단일 Promise 공유
 let refreshPromise: Promise<string | null> | null = null

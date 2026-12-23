@@ -1,4 +1,4 @@
-import { apiClient } from '@/api/client'
+import { api } from '@/api/client'
 import type {
   CommentCreateRequest,
   CommentEditRequest,
@@ -9,53 +9,37 @@ import type {
 } from '@/types/api'
 
 export const commentApi = {
-  async getParentComments(
+  getParentComments(
     postId: number,
     params: PagingParams = {},
   ): Promise<ResponseDto<PageResponse<CommentResponse>>> {
-    const { data } = await apiClient.get<ResponseDto<PageResponse<CommentResponse>>>(
-      `/api/v1/posts/${postId}/comments`,
-      { params },
-    )
-    return data
+    return api.get<PageResponse<CommentResponse>>(`/api/v1/posts/${postId}/comments`, { params })
   },
 
-  async getReplies(
+  getReplies(
     postId: number,
     commentId: number,
     params: PagingParams = {},
   ): Promise<ResponseDto<PageResponse<CommentResponse>>> {
-    const { data } = await apiClient.get<ResponseDto<PageResponse<CommentResponse>>>(
+    return api.get<PageResponse<CommentResponse>>(
       `/api/v1/posts/${postId}/comments/${commentId}/replies`,
       { params },
     )
-    return data
   },
 
-  async create(postId: number, payload: CommentCreateRequest): Promise<ResponseDto<number>> {
-    const { data } = await apiClient.post<ResponseDto<number>>(
-      `/api/v1/posts/${postId}/comments`,
-      payload,
-    )
-    return data
+  create(postId: number, payload: CommentCreateRequest): Promise<ResponseDto<number>> {
+    return api.post<number>(`/api/v1/posts/${postId}/comments`, payload)
   },
 
-  async update(
+  update(
     postId: number,
     commentId: number,
     payload: CommentEditRequest,
   ): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.put<ResponseDto<void>>(
-      `/api/v1/posts/${postId}/comments/${commentId}`,
-      payload,
-    )
-    return data
+    return api.put<void>(`/api/v1/posts/${postId}/comments/${commentId}`, payload)
   },
 
-  async remove(postId: number, commentId: number): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.delete<ResponseDto<void>>(
-      `/api/v1/posts/${postId}/comments/${commentId}`,
-    )
-    return data
+  remove(postId: number, commentId: number): Promise<ResponseDto<void>> {
+    return api.delete<void>(`/api/v1/posts/${postId}/comments/${commentId}`)
   },
 }

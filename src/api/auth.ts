@@ -1,4 +1,4 @@
-import { apiClient, refreshAccessTokenSingleFlight } from '@/api/client'
+import { api, refreshAccessTokenSingleFlight } from '@/api/client'
 import type {
   AccountChangeRequest,
   AuthResponse,
@@ -13,76 +13,47 @@ import type {
 } from '@/types/api'
 
 export const authApi = {
-  async login(payload: LoginRequest): Promise<ResponseDto<AuthResponse>> {
-    const { data } = await apiClient.post<ResponseDto<AuthResponse>>('/api/v1/auth/login', payload)
-    return data
+  login(payload: LoginRequest): Promise<ResponseDto<AuthResponse>> {
+    return api.post<AuthResponse>('/api/v1/auth/login', payload)
   },
 
   refresh(): Promise<string | null> {
     return refreshAccessTokenSingleFlight()
   },
 
-  async logout(): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.post<ResponseDto<void>>('/api/v1/auth/logout')
-    return data
+  logout(): Promise<ResponseDto<void>> {
+    return api.post<void>('/api/v1/auth/logout')
   },
 
-  async logoutAll(): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.post<ResponseDto<void>>('/api/v1/auth/logout-all')
-    return data
+  logoutAll(): Promise<ResponseDto<void>> {
+    return api.post<void>('/api/v1/auth/logout-all')
   },
 
-  async resendEmailVerification(payload: EmailVerificationRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.post<ResponseDto<void>>(
-      '/api/v1/auth/email-verification',
-      payload,
-    )
-    return data
+  resendEmailVerification(payload: EmailVerificationRequest): Promise<ResponseDto<void>> {
+    return api.post<void>('/api/v1/auth/email-verification', payload)
   },
 
-  async confirmEmailVerification(
-    payload: EmailVerificationConfirmRequest,
-  ): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.post<ResponseDto<void>>(
-      '/api/v1/auth/email-verification/confirm',
-      payload,
-    )
-    return data
+  confirmEmailVerification(payload: EmailVerificationConfirmRequest): Promise<ResponseDto<void>> {
+    return api.post<void>('/api/v1/auth/email-verification/confirm', payload)
   },
 
-  async requestPasswordReset(payload: PasswordResetRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.post<ResponseDto<void>>('/api/v1/auth/password-reset', payload)
-    return data
+  requestPasswordReset(payload: PasswordResetRequest): Promise<ResponseDto<void>> {
+    return api.post<void>('/api/v1/auth/password-reset', payload)
   },
 
-  async confirmPasswordReset(payload: PasswordResetConfirmRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.post<ResponseDto<void>>(
-      '/api/v1/auth/password-reset/confirm',
-      payload,
-    )
-    return data
+  confirmPasswordReset(payload: PasswordResetConfirmRequest): Promise<ResponseDto<void>> {
+    return api.post<void>('/api/v1/auth/password-reset/confirm', payload)
   },
 
-  async changePassword(userId: number, payload: PasswordChangeRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.patch<ResponseDto<void>>(
-      `/api/v1/users/${userId}/password`,
-      payload,
-    )
-    return data
+  changePassword(userId: number, payload: PasswordChangeRequest): Promise<ResponseDto<void>> {
+    return api.patch<void>(`/api/v1/users/${userId}/password`, payload)
   },
 
-  async changeAccount(userId: number, payload: AccountChangeRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.patch<ResponseDto<void>>(
-      `/api/v1/users/${userId}/account`,
-      payload,
-    )
-    return data
+  changeAccount(userId: number, payload: AccountChangeRequest): Promise<ResponseDto<void>> {
+    return api.patch<void>(`/api/v1/users/${userId}/account`, payload)
   },
 
-  async withdraw(userId: number, payload: UserWithdrawRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.delete<ResponseDto<void>>(`/api/v1/users/${userId}`, {
-      data: payload,
-    })
-    return data
+  withdraw(userId: number, payload: UserWithdrawRequest): Promise<ResponseDto<void>> {
+    return api.delete<void>(`/api/v1/users/${userId}`, { data: payload })
   },
 }

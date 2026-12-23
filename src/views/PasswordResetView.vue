@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -91,7 +91,7 @@ async function handleConfirm() {
       <div>
         <h1
           id="reset-title"
-          class="text-gradient pb-1 text-[26px] leading-tight font-semibold tracking-[-0.04em]"
+          class="title-auth"
         >
           {{ token ? '새 비밀번호 설정' : '비밀번호를 잊으셨나요?' }}
         </h1>
@@ -130,12 +130,9 @@ async function handleConfirm() {
           </BaseButton>
         </form>
 
-        <RouterLink
-          to="/password-reset"
-          class="self-center rounded text-[13px] text-fg-2 transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
-        >
+        <BaseButton to="/password-reset" variant="link" class="self-center">
           재설정 메일 다시 요청하기
-        </RouterLink>
+        </BaseButton>
       </template>
 
       <template v-else>
@@ -156,12 +153,9 @@ async function handleConfirm() {
           </BaseButton>
         </form>
 
-        <RouterLink
-          to="/login"
-          class="self-center rounded text-[13px] text-fg-2 transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
-        >
+        <BaseButton to="/login" variant="link" class="self-center">
           ← 로그인으로 돌아가기
-        </RouterLink>
+        </BaseButton>
       </template>
     </BaseCard>
   </div>

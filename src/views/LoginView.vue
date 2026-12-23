@@ -74,7 +74,7 @@ async function handleSubmit() {
           </svg>
         </span>
         <div>
-          <h1 class="text-gradient pb-1 text-[26px] font-semibold leading-tight tracking-[-0.04em]">TerseLog에 로그인</h1>
+          <h1 class="title-auth">TerseLog에 로그인</h1>
           <p class="mt-2 text-sm text-muted">계속하려면 계정 정보를 입력하세요.</p>
         </div>
       </div>

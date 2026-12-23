@@ -68,7 +68,7 @@ async function handleSubmit() {
         <Check :size="22" />
       </span>
       <div>
-        <h1 class="text-gradient pb-1 text-[26px] font-semibold leading-tight tracking-[-0.04em]">회원가입이 완료되었습니다</h1>
+        <h1 class="title-auth">회원가입이 완료되었습니다</h1>
         <p class="mt-3 text-sm leading-relaxed text-muted">
           <span class="font-medium text-fg">{{ completedEmail }}</span> 주소로 이메일 인증 링크를 발송했습니다.<br />
           메일함에서 인증을 완료한 뒤 로그인해 주세요.
@@ -82,7 +82,7 @@ async function handleSubmit() {
 
     <div v-else class="flex w-full max-w-[380px] flex-col gap-7">
       <div class="text-center">
-        <h1 class="text-gradient pb-1 text-[26px] font-semibold leading-tight tracking-[-0.04em]">계정 만들기</h1>
+        <h1 class="title-auth">계정 만들기</h1>
         <p class="mt-2 text-sm text-muted">TerseLog에서 간결한 기록을 시작해 보세요.</p>
       </div>
 

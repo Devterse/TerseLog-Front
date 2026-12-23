@@ -1,4 +1,4 @@
-import { apiClient } from '@/api/client'
+import { api } from '@/api/client'
 import type {
   BoardCreateRequest,
   BoardEditRequest,
@@ -7,28 +7,23 @@ import type {
 } from '@/types/api'
 
 export const boardApi = {
-  async getList(): Promise<ResponseDto<BoardResponse[]>> {
-    const { data } = await apiClient.get<ResponseDto<BoardResponse[]>>('/api/v1/boards')
-    return data
+  getList(): Promise<ResponseDto<BoardResponse[]>> {
+    return api.get<BoardResponse[]>('/api/v1/boards')
   },
 
-  async get(boardId: number): Promise<ResponseDto<BoardResponse>> {
-    const { data } = await apiClient.get<ResponseDto<BoardResponse>>(`/api/v1/boards/${boardId}`)
-    return data
+  get(boardId: number): Promise<ResponseDto<BoardResponse>> {
+    return api.get<BoardResponse>(`/api/v1/boards/${boardId}`)
   },
 
-  async create(payload: BoardCreateRequest): Promise<ResponseDto<number>> {
-    const { data } = await apiClient.post<ResponseDto<number>>('/api/v1/boards', payload)
-    return data
+  create(payload: BoardCreateRequest): Promise<ResponseDto<number>> {
+    return api.post<number>('/api/v1/boards', payload)
   },
 
-  async update(boardId: number, payload: BoardEditRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.put<ResponseDto<void>>(`/api/v1/boards/${boardId}`, payload)
-    return data
+  update(boardId: number, payload: BoardEditRequest): Promise<ResponseDto<void>> {
+    return api.put<void>(`/api/v1/boards/${boardId}`, payload)
   },
 
-  async remove(boardId: number): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.delete<ResponseDto<void>>(`/api/v1/boards/${boardId}`)
-    return data
+  remove(boardId: number): Promise<ResponseDto<void>> {
+    return api.delete<void>(`/api/v1/boards/${boardId}`)
   },
 }

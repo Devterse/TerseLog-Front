@@ -16,6 +16,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
 import { useToastStore } from '@/stores/toast'
 import { getErrorMessage } from '@/utils/error'
+import { latestCall } from '@/utils/latestCall'
 import { LIMITS } from '@/utils/validation'
 
 const route = useRoute()
@@ -68,11 +69,10 @@ const selectableBoards = computed(() =>
 )
 
 // 라우트가 연달아 바뀌면 init이 겹쳐 불린다. 마지막 호출의 결과만 폼에 반영한다
-let initCallId = 0
+const nextInit = latestCall()
 
 async function init() {
-  const callId = ++initCallId
-  const isStale = () => callId !== initCallId
+  const isLatest = nextInit()
   loading.value = true
   loadError.value = null
   clearErrors()
@@ -80,11 +80,11 @@ async function init() {
   originalBoardId.value = null
   try {
     await boardStore.fetchBoards()
-    if (isStale()) return
+    if (!isLatest()) return
 
     if (isEditMode.value && postId.value) {
       const res = await postApi.get(postId.value)
-      if (isStale()) return
+      if (!isLatest()) return
       const post = res.data
       if (!auth.canManageResource(post.user.id)) {
         loadError.value = '이 게시글을 수정할 권한이 없습니다.'
@@ -107,10 +107,10 @@ async function init() {
       form.boardId = board.id
     }
   } catch (err) {
-    if (isStale()) return
+    if (!isLatest()) return
     loadError.value = getErrorMessage(err, '화면 초기화에 실패했습니다.')
   } finally {
-    if (!isStale()) loading.value = false
+    if (isLatest()) loading.value = false
   }
 }
 

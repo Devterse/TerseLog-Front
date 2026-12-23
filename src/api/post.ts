@@ -1,4 +1,4 @@
-import { apiClient } from '@/api/client'
+import { api } from '@/api/client'
 import type {
   PageResponse,
   PostCreateRequest,
@@ -25,33 +25,24 @@ export const postApi = {
       }
     }
 
-    const { data } = await apiClient.get<ResponseDto<PageResponse<PostSummaryResponse>>>(
-      `/api/v1/boards/${boardId}/posts`,
-      { params: cleanParams },
-    )
-    return data
+    return api.get<PageResponse<PostSummaryResponse>>(`/api/v1/boards/${boardId}/posts`, {
+      params: cleanParams,
+    })
   },
 
-  async get(postId: number): Promise<ResponseDto<PostResponse>> {
-    const { data } = await apiClient.get<ResponseDto<PostResponse>>(`/api/v1/posts/${postId}`)
-    return data
+  get(postId: number): Promise<ResponseDto<PostResponse>> {
+    return api.get<PostResponse>(`/api/v1/posts/${postId}`)
   },
 
-  async create(boardId: number, payload: PostCreateRequest): Promise<ResponseDto<number>> {
-    const { data } = await apiClient.post<ResponseDto<number>>(
-      `/api/v1/boards/${boardId}/posts`,
-      payload,
-    )
-    return data
+  create(boardId: number, payload: PostCreateRequest): Promise<ResponseDto<number>> {
+    return api.post<number>(`/api/v1/boards/${boardId}/posts`, payload)
   },
 
-  async update(postId: number, payload: PostEditRequest): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.put<ResponseDto<void>>(`/api/v1/posts/${postId}`, payload)
-    return data
+  update(postId: number, payload: PostEditRequest): Promise<ResponseDto<void>> {
+    return api.put<void>(`/api/v1/posts/${postId}`, payload)
   },
 
-  async remove(postId: number): Promise<ResponseDto<void>> {
-    const { data } = await apiClient.delete<ResponseDto<void>>(`/api/v1/posts/${postId}`)
-    return data
+  remove(postId: number): Promise<ResponseDto<void>> {
+    return api.delete<void>(`/api/v1/posts/${postId}`)
   },
 }

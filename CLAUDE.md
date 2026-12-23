@@ -42,15 +42,15 @@ src/
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem)
     editor/   마크다운 에디터 조각(EditorToolbar, UploadedImageList)
     settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, DangerZone)
-  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리)
-  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial)
+  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시)
+  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial), latestCall(마지막 호출만 반영)
 ```
 의존 방향: `views/components → stores → api → client`, `types`·`utils`는 어디서나. `api`는 `stores`를 import하지 않는다(client는 `bindAuthHandlers` 콜백으로 순환을 피한다).
 
 ## 코드 규칙
 
 ### API 호출
-- HTTP 호출은 **`src/api/*` 모듈에서만** 한다. view·component·store에서 axios를 직접 쓰지 않는다.
+- HTTP 호출은 **`src/api/*` 모듈에서만** 한다. view·component·store에서 axios를 직접 쓰지 않는다. API 함수는 `client.ts`의 `api.get/post/put/patch/delete` 헬퍼(응답 본문 `ResponseDto<T>` 반환)로 쓴다.
 - 인증이 필요한 호출은 `apiClient`, 토큰 갱신처럼 인터셉터를 타면 안 되는 호출만 `rawClient`.
 - API 함수는 `ResponseDto<T>`를 반환하고, 호출부는 `res.data`를 쓴다. 쿼리 파라미터는 빈 값을 빼고 보낸다(`postApi.getList` 패턴). page는 **1부터**.
 - 오류는 인터셉터가 `ApiError`(status, code, fieldErrors)로 정규화한다. 화면 분기는 **`code`로** 한다(`message` 문구는 계약이 아님). 검증 오류(`1001`)는 `fieldErrors`로 필드 옆에 표시한다.
@@ -81,11 +81,11 @@ src/
 ### UI / 스타일
 - Tailwind 유틸리티 우선. 새 전역 CSS는 `main.css`에만, 반복되는 패턴일 때만.
 - 입력·버튼·아이콘 버튼·모달·알림 박스·카드·배지·정렬/탭 토글(SegmentedControl)·로딩/빈/오류 상태는 `components/base/`를 쓴다. 같은 class 묶음을 화면에 다시 쓰지 않고, 변형이 필요하면 base 컴포넌트의 prop을 늘린다.
-- 버튼 모양의 링크(그라디언트·테두리 링크 버튼)는 `<BaseButton :to="...">`로 그린다(RouterLink로 렌더된다). RouterLink에 버튼 class를 직접 쓰지 않는다.
+- 버튼 모양의 링크(그라디언트·테두리 링크 버튼)는 `<BaseButton :to="...">`로 그린다(RouterLink로 렌더된다). RouterLink에 버튼 class를 직접 쓰지 않는다. 작은 텍스트 링크는 `variant="link"`.
 - 디자인은 "Midnight"(Linear/Vercel 계열 미니멀 다크). **기본 테마는 다크**(저장값이 없으면 시스템 설정과 무관하게 다크), 라이트는 같은 구조의 화이트 버전.
 - 색은 `main.css`의 **시맨틱 토큰**만 쓴다: `canvas`·`elevated`·`surface`·`surface-2`·`line`·`line-strong`·`fg`·`fg-2`·`muted`·`subtle`·`accent`·`danger`·`success`·`warning`·`danger-solid`·`on-danger`·`inverse`·`on-inverse`·`scrim`(모달 오버레이) (`bg-canvas`, `border-line`, `text-muted`, `bg-danger/8` 처럼 투명도 수식어 가능). 토큰은 라이트·다크가 자동 전환되므로 `dark:` 짝이 필요 없다. 원시 팔레트 클래스(`slate-*`, `indigo-*`, `bg-white`, 하드코딩 hex)·인라인 style 색은 쓰지 않는다. 라이트·다크 둘 다 확인한다.
-- 공용 유틸 클래스: `.text-gradient`(큰 제목), `.glass`(sticky 헤더), `.thin-scroll`/`.no-scrollbar`(가로 스크롤 영역), `.fade-edges`(+`data-fade-start`/`data-fade-end` 속성: 가로 스크롤 가장자리 페이드), `.prose`(마크다운 본문 — 토큰 색이 플러그인 색보다 우선). 폰트는 `font-sans`(Inter + Pretendard), 숫자·코드·메타는 `font-mono`(JetBrains Mono).
-- 제목 규칙: 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증) h1은 `.text-gradient text-[26px] font-semibold tracking-[-0.04em]`, 콘솔형 화면(관리자·설정) h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
+- 공용 유틸 클래스: `.text-gradient`(큰 제목), `.title-auth`(인증 화면 h1: 그라데이션 26px), `.glass`(sticky 헤더), `.thin-scroll`/`.no-scrollbar`(가로 스크롤 영역), `.fade-edges`(+`data-fade-start`/`data-fade-end` 속성: 가로 스크롤 가장자리 페이드), `.prose`(마크다운 본문 — 토큰 색이 플러그인 색보다 우선). 폰트는 `font-sans`(Inter + Pretendard), 숫자·코드·메타는 `font-mono`(JetBrains Mono).
+- 제목 규칙: 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증) h1은 `.title-auth`, 콘솔형 화면(관리자·설정) h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
 - base 변형으로 해결한다: 빨간 글자 버튼은 `BaseButton variant="danger-ghost"`(투명)/`"danger-outline"`(테두리), 입력 옆 버튼은 `size="field"`(40px), select는 `BaseSelect`, 카드 안 빈 상태는 `EmptyState size="sm"`, 카드 안 페이지 바는 `PaginationBar compact`. important(`!`)로 base 모양을 덮어쓰지 않는다.
 - 아바타는 `avatarInitial` + `bg-surface-2 border border-line text-fg` 중립 원(색 그라데이션 없음).
 - 모바일(≤640px)에서 가로 스크롤이 생기지 않게 한다. 아이콘 버튼에는 `aria-label`.
