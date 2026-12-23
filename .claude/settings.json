@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "/Users/ooks/Documents/workspace/TerseLog"
+    ],
+    "allow": [
+      "Bash(npm run type-check*)",
+      "Bash(npm run build*)",
+      "Bash(npx vite --port *)",
+      "Bash(npx vue-tsc *)",
+      "Bash(curl -s *localhost*)",
+      "Bash(lsof -ti tcp:*)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git -C /Users/ooks/Documents/workspace/TerseLog log *)",
+      "Bash(git -C /Users/ooks/Documents/workspace/TerseLog diff *)",
+      "Bash(git -C /Users/ooks/Documents/workspace/TerseLog show *)"
+    ],
+    "deny": [
+      "Edit(//Users/ooks/Documents/workspace/TerseLog/**)",
+      "Write(//Users/ooks/Documents/workspace/TerseLog/**)",
+      "Bash(pkill *)",
+      "Bash(killall *)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)"
+    ]
+  }
+}

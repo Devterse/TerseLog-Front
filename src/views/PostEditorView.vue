@@ -1,0 +1,265 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ChevronLeft } from 'lucide-vue-next'
+import { postApi } from '@/api/post'
+import MarkdownEditor from '@/components/MarkdownEditor.vue'
+import AlertBox from '@/components/base/AlertBox.vue'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseSelect from '@/components/base/BaseSelect.vue'
+import ErrorState from '@/components/base/ErrorState.vue'
+import IconButton from '@/components/base/IconButton.vue'
+import LoadingState from '@/components/base/LoadingState.vue'
+import SegmentedControl from '@/components/base/SegmentedControl.vue'
+import { useSubmit } from '@/composables/useSubmit'
+import { useAuthStore } from '@/stores/auth'
+import { useBoardStore } from '@/stores/board'
+import { useToastStore } from '@/stores/toast'
+import { getErrorMessage } from '@/utils/error'
+import { LIMITS } from '@/utils/validation'
+
+const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
+const boardStore = useBoardStore()
+const toast = useToastStore()
+
+const isEditMode = computed(() => route.name === 'post-edit')
+const postId = computed(() => (isEditMode.value ? Number(route.params.postId) : null))
+
+const loading = ref(true)
+const loadError = ref<string | null>(null)
+const originalBoardId = ref<number | null>(null)
+
+// 보기 모드는 상단 바에서 바꾸고 MarkdownEditor에 v-model로 넘긴다(에디터 안 토글은 숨김). 라벨은 에디터와 같게
+type ViewMode = 'split' | 'write' | 'preview'
+const viewMode = ref<ViewMode>('split')
+// "분할"은 md(768px) 이상에서만 보인다. 모바일 폭에서 분할이 선택돼 있으면 작성으로 바꿔 선택 표시가 사라지지 않게 한다
+const VIEW_OPTIONS: readonly { value: ViewMode; label: string; class?: string }[] = [
+  { value: 'write', label: '작성' },
+  { value: 'split', label: '분할', class: 'hidden md:inline-block' },
+  { value: 'preview', label: '미리보기' },
+]
+let desktopQuery: MediaQueryList | null = null
+function syncViewModeToWidth() {
+  if (desktopQuery && !desktopQuery.matches && viewMode.value === 'split') viewMode.value = 'write'
+}
+onMounted(() => {
+  desktopQuery = window.matchMedia('(min-width: 768px)')
+  syncViewModeToWidth()
+  desktopQuery.addEventListener('change', syncViewModeToWidth)
+})
+onUnmounted(() => {
+  desktopQuery?.removeEventListener('change', syncViewModeToWidth)
+  desktopQuery = null
+})
+
+const form = reactive({
+  boardId: 0,
+  title: '',
+  content: '',
+})
+
+// 수정 모드에서는 권한이 없어도 원래 게시판은 남긴다
+const selectableBoards = computed(() =>
+  boardStore.boards.filter(
+    (b) => auth.canWriteToBoard(b) || (isEditMode.value && b.id === originalBoardId.value),
+  ),
+)
+
+// 라우트가 연달아 바뀌면 init이 겹쳐 불린다. 마지막 호출의 결과만 폼에 반영한다
+let initCallId = 0
+
+async function init() {
+  const callId = ++initCallId
+  const isStale = () => callId !== initCallId
+  loading.value = true
+  loadError.value = null
+  clearErrors()
+  Object.assign(form, { boardId: 0, title: '', content: '' })
+  originalBoardId.value = null
+  try {
+    await boardStore.fetchBoards()
+    if (isStale()) return
+
+    if (isEditMode.value && postId.value) {
+      const res = await postApi.get(postId.value)
+      if (isStale()) return
+      const post = res.data
+      if (!auth.canManageResource(post.user.id)) {
+        loadError.value = '이 게시글을 수정할 권한이 없습니다.'
+        return
+      }
+      form.boardId = post.board.id
+      originalBoardId.value = post.board.id
+      form.title = post.title
+      form.content = post.content
+    } else {
+      const board = boardStore.getById(Number(route.params.boardId))
+      if (!board) {
+        loadError.value = '존재하지 않는 게시판입니다.'
+        return
+      }
+      if (!auth.canWriteToBoard(board)) {
+        loadError.value = '이 게시판에 글을 쓸 권한이 없습니다.'
+        return
+      }
+      form.boardId = board.id
+    }
+  } catch (err) {
+    if (isStale()) return
+    loadError.value = getErrorMessage(err, '화면 초기화에 실패했습니다.')
+  } finally {
+    if (!isStale()) loading.value = false
+  }
+}
+
+const {
+  submitting,
+  error: formError,
+  fieldErrors,
+  hasFieldErrors,
+  submit,
+  setFieldError,
+  clearErrors,
+} = useSubmit(
+  async (title: string) => {
+    if (isEditMode.value && postId.value) {
+      await postApi.update(postId.value, { boardId: form.boardId, title, content: form.content })
+      toast.success('게시글이 수정되었습니다.')
+      router.replace({ name: 'post-detail', params: { postId: postId.value } })
+    } else {
+      const res = await postApi.create(form.boardId, { title, content: form.content })
+      toast.success('게시글이 등록되었습니다.')
+      router.replace({ name: 'post-detail', params: { postId: res.data } })
+    }
+  },
+  { fallbackError: '저장 중 오류가 발생했습니다.' },
+)
+
+async function handleSubmit() {
+  clearErrors()
+
+  const trimmedTitle = form.title.trim()
+  if (!trimmedTitle) {
+    setFieldError('title', '제목을 입력해주세요.')
+  } else if (trimmedTitle.length > LIMITS.POST_TITLE_MAX) {
+    setFieldError('title', `제목은 ${LIMITS.POST_TITLE_MAX}자 이하로 입력해주세요.`)
+  }
+
+  if (!form.content.trim()) {
+    setFieldError('content', '내용을 입력해주세요.')
+  } else if (form.content.length > LIMITS.POST_CONTENT_MAX) {
+    setFieldError('content', `내용은 ${LIMITS.POST_CONTENT_MAX.toLocaleString()}자 이하로 입력해주세요.`)
+  }
+
+  if (!form.boardId) {
+    setFieldError('boardId', '게시판을 선택해주세요.')
+  }
+
+  if (hasFieldErrors.value) return
+  await submit(trimmedTitle)
+}
+
+function goBack() {
+  if (isEditMode.value && postId.value) {
+    router.push({ name: 'post-detail', params: { postId: postId.value } })
+  } else if (form.boardId) {
+    router.push({ name: 'board', params: { boardId: form.boardId } })
+  } else {
+    router.push({ name: 'home' })
+  }
+}
+
+// 작성 ↔ 수정, 다른 글로 주소가 바뀌어도(같은 컴포넌트 재사용) 다시 초기화한다. 편집 화면을 떠날 때는 무시
+watch(
+  [() => route.name, () => route.params.boardId, () => route.params.postId],
+  () => {
+    if (route.name === 'post-create' || route.name === 'post-edit') init()
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <div>
+    <div v-if="loading || loadError" class="mx-auto max-w-[680px] px-4 pt-14 pb-24 sm:px-6 sm:pt-[72px]">
+      <LoadingState v-if="loading" message="작성 화면을 준비하는 중..." padding="lg" />
+
+      <ErrorState v-else-if="loadError" :message="loadError" title="작성할 수 없습니다" size="lg">
+        <template #action>
+          <BaseButton to="/" size="sm">홈으로 이동</BaseButton>
+        </template>
+      </ErrorState>
+    </div>
+
+    <form v-else class="pb-24" @submit.prevent="handleSubmit">
+      <!-- 상단 바: 돌아가기 · 게시판 선택 · 보기 모드(작성/분할/미리보기) · 저장. 보기 모드는 MarkdownEditor에 v-model로 넘기고 에디터 안 토글은 숨긴다 -->
+      <div class="border-b border-line">
+        <div
+          class="mx-auto flex min-h-14 max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6"
+        >
+          <div class="flex min-w-0 flex-wrap items-center gap-2.5">
+            <IconButton label="돌아가기" size="lg" @click="goBack">
+              <ChevronLeft :size="17" />
+            </IconButton>
+            <h1 class="sr-only">{{ isEditMode ? '게시글 수정' : '새 게시글 작성' }}</h1>
+            <span class="shrink-0 text-sm text-muted" aria-hidden="true">게시판</span>
+            <BaseSelect
+              id="post-board"
+              v-model="form.boardId"
+              label="게시판"
+              hide-label
+              size="sm"
+              :error="fieldErrors.boardId"
+              class="min-w-0 max-w-[12rem]"
+            >
+              <option v-for="board in selectableBoards" :key="board.id" :value="board.id">
+                {{ board.name }}
+              </option>
+            </BaseSelect>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <SegmentedControl v-model="viewMode" :options="VIEW_OPTIONS" label="보기 방식" variant="boxed" />
+            <BaseButton type="submit" :loading="submitting">
+              {{ submitting ? '저장 중...' : isEditMode ? '수정 완료' : '게시하기' }}
+            </BaseButton>
+          </div>
+        </div>
+      </div>
+
+      <div class="mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 sm:pt-12">
+        <AlertBox v-if="formError" class="mb-6">{{ formError }}</AlertBox>
+
+        <div class="mb-6">
+          <label for="post-title" class="sr-only">제목</label>
+          <input
+            id="post-title"
+            v-model="form.title"
+            type="text"
+            :maxlength="LIMITS.POST_TITLE_MAX"
+            placeholder="제목"
+            :aria-invalid="fieldErrors.title ? true : undefined"
+            aria-describedby="post-title-msg"
+            class="w-full border-b bg-transparent pb-2 text-[26px] leading-tight font-semibold tracking-[-0.04em] text-fg outline-none transition-colors placeholder:text-subtle sm:text-[32px]"
+            :class="fieldErrors.title ? 'border-danger' : 'border-transparent focus:border-line-strong'"
+          />
+          <div id="post-title-msg" class="mt-1.5 flex items-start justify-between gap-3 text-xs">
+            <p class="text-danger">{{ fieldErrors.title }}</p>
+            <span class="shrink-0 font-mono text-subtle">
+              {{ form.title.trim().length }} / {{ LIMITS.POST_TITLE_MAX }}
+            </span>
+          </div>
+        </div>
+
+        <MarkdownEditor
+          v-model="form.content"
+          v-model:view-mode="viewMode"
+          hide-view-toggle
+          :error="fieldErrors.content"
+        />
+      </div>
+    </form>
+  </div>
+</template>

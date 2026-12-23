@@ -1,0 +1,68 @@
+import axios from 'axios'
+import type { ResponseDto, ValidationError } from '@/types/api'
+
+export class ApiError extends Error {
+  status: number
+  code: string
+  fieldErrors: Record<string, string>
+  validationErrors: ValidationError[]
+
+  constructor(
+    message: string,
+    status = 0,
+    code = 'NETWORK_ERROR',
+    validationErrors: ValidationError[] = [],
+  ) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+    this.validationErrors = validationErrors
+    this.fieldErrors = validationErrors.reduce<Record<string, string>>((acc, err) => {
+      if (!acc[err.field]) {
+        acc[err.field] = err.message
+      }
+      return acc
+    }, {})
+  }
+}
+
+export function normalizeApiError(err: unknown): ApiError {
+  if (err instanceof ApiError) {
+    return err
+  }
+
+  if (axios.isAxiosError(err)) {
+    const body = err.response?.data as ResponseDto<unknown> | undefined
+    const status = err.response?.status ?? 0
+
+    if (body && typeof body === 'object' && typeof body.message === 'string') {
+      const validationErrors =
+        body.code === '1001' && Array.isArray(body.data)
+          ? (body.data as ValidationError[])
+          : []
+      return new ApiError(body.message, body.status ?? status, body.code ?? 'UNKNOWN', validationErrors)
+    }
+
+    if (!err.response) {
+      return new ApiError(
+        '서버에 연결할 수 없습니다. 백엔드 서버가 실행 중인지 확인해 주세요.',
+        0,
+        'NETWORK_ERROR',
+      )
+    }
+
+    return new ApiError(`요청 처리 중 오류가 발생했습니다. (HTTP ${status})`, status, `HTTP_${status}`)
+  }
+
+  if (err instanceof Error) {
+    return new ApiError(err.message)
+  }
+
+  return new ApiError('알 수 없는 오류가 발생했습니다.')
+}
+
+// 화면에 보여줄 오류 문구. ApiError(Error 하위)·Error면 message, 그 밖에는 fallback
+export function getErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback
+}

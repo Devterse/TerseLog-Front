@@ -1,0 +1,117 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const router = createRouter({
+  history: createWebHistory(),
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0 }
+  },
+  routes: [
+    {
+      path: '/',
+      name: 'home',
+      component: () => import('@/views/BoardView.vue'),
+      meta: { title: 'TerseLog' },
+    },
+    {
+      path: '/boards/:boardId(\\d+)',
+      name: 'board',
+      component: () => import('@/views/BoardView.vue'),
+      meta: { title: '게시판 — TerseLog' },
+    },
+    {
+      path: '/boards/:boardId(\\d+)/write',
+      name: 'post-create',
+      component: () => import('@/views/PostEditorView.vue'),
+      meta: { requiresAuth: true, title: '새 글 작성 — TerseLog' },
+    },
+    {
+      path: '/posts/:postId(\\d+)',
+      name: 'post-detail',
+      component: () => import('@/views/PostDetailView.vue'),
+      meta: { title: '게시글 — TerseLog' },
+    },
+    {
+      path: '/posts/:postId(\\d+)/edit',
+      name: 'post-edit',
+      component: () => import('@/views/PostEditorView.vue'),
+      meta: { requiresAuth: true, title: '글 수정 — TerseLog' },
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/LoginView.vue'),
+      meta: { guestOnly: true, title: '로그인 — TerseLog' },
+    },
+    {
+      path: '/signup',
+      name: 'signup',
+      component: () => import('@/views/SignupView.vue'),
+      meta: { guestOnly: true, title: '회원가입 — TerseLog' },
+    },
+    {
+      path: '/verify-email',
+      name: 'verify-email',
+      component: () => import('@/views/VerifyEmailView.vue'),
+      meta: { title: '이메일 인증 — TerseLog' },
+    },
+    {
+      path: '/password-reset',
+      name: 'password-reset',
+      component: () => import('@/views/PasswordResetView.vue'),
+      meta: { title: '비밀번호 재설정 — TerseLog' },
+    },
+    {
+      path: '/settings',
+      name: 'settings',
+      component: () => import('@/views/SettingsView.vue'),
+      meta: { requiresAuth: true, title: '계정 설정 — TerseLog' },
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/views/AdminView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: '관리자 콘솔 — TerseLog' },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+      meta: { title: '페이지를 찾을 수 없습니다 — TerseLog' },
+    },
+  ],
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  if (!auth.initialized) {
+    await auth.initialize()
+  }
+
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath },
+    }
+  }
+
+  if (to.meta.requiresAdmin && !auth.isAdmin) {
+    return { name: 'home' }
+  }
+
+  if (to.meta.guestOnly && auth.isAuthenticated) {
+    return { name: 'home' }
+  }
+
+  return true
+})
+
+router.afterEach((to) => {
+  if (typeof to.meta.title === 'string') {
+    document.title = to.meta.title
+  }
+})
+
+export default router

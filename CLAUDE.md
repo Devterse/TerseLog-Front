@@ -1,0 +1,124 @@
+# CLAUDE.md
+
+TerseLog 블로그의 **브라우저 SPA 프론트엔드**(Vue 3). 백엔드 REST API는 `/Users/ooks/Documents/workspace/TerseLog`(이하 **백엔드**)에 있다.
+- 배포 계획: 프론트는 Cloudflare Pages(`blog.`), 백엔드는 Oracle Cloud(`api.`). 같은 사이트여야 Refresh Token 쿠키(`SameSite=Strict`·`Secure`)가 전달된다.
+모든 답변과 보고는 **한국어**로 한다.
+
+## 문서 구성
+- **이 문서**는 프론트 작업의 규칙이다.
+- **API 계약의 원본은 백엔드다.** 프론트 타입·호출은 백엔드 코드에 맞춘다(아래 "API 계약").
+  - 백엔드 `CLAUDE.md` "응답", "RESTful API 설계", "API 계약(호환성)" 절
+  - 백엔드 `docs/*.md`: `auth.md`, `user.md`, `post.md`(본문 형식과 XSS 포함), `image.md`, `environment.md`
+  - 백엔드 컨트롤러 `src/main/java/com/devterse/terselog/api/<도메인>/controller/*Controller.java`, DTO `.../<도메인>/dto/**`, 응답 코드 `XxxCode` enum
+- **판단 방법**(원인 분석, "문제인가" 판단, 리뷰)은 백엔드 `.claude/analysis-procedure.md`의 **1장(판단 원칙), 3장(단계별 절차), 6장(실수 기록), 7장(보고 형식)** 을 따른다. 2장 일부와 4·5장(패키지 의존)은 백엔드 전용이라 적용하지 않는다. 프론트 판단 기준은 이 문서 "코드 규칙"이다.
+
+## 기술 스택
+- Vue 3.5 (`<script setup lang="ts">` Composition API만), TypeScript 5.7 `strict` + `noUnusedLocals/Parameters`
+- Vite 6 (dev 포트 `5173` strictPort, `/api`·`/images` → `VITE_API_PROXY_TARGET` 프록시)
+- Vue Router 4 (`createWebHistory`, 라우트 전부 lazy import), Pinia 3 (setup store)
+- Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`, `dark` = `.dark` 클래스 variant) — 설정 파일 없이 `src/styles/main.css`의 `@theme`/`@custom-variant`
+- Axios, markdown-it(`html: false`) + DOMPurify, lucide-vue-next 아이콘
+- 테스트 프레임워크·린터 **없음**. 검증 수단은 `type-check`, `build`, 실제 기동 확인이다.
+
+## 명령어
+```bash
+npm run dev          # 개발 서버 5173 (사람용. 에이전트는 아래 "실행 공통 규칙"의 자기 포트 사용)
+npm run type-check   # vue-tsc -b --noEmit. 성공 시 출력 없음
+npm run build        # vue-tsc -b && vite build → dist/
+```
+
+## 구조
+```
+src/
+  api/        도메인별 API 모듈(auth, user, board, post, comment, image) + client.ts(axios, 인터셉터)
+  types/api.ts  백엔드 요청/응답 DTO의 TS 미러 (단일 파일)
+  stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), theme, toast
+  router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize())
+  views/      라우트 단위 화면
+  components/ 재사용 UI(AppHeader, CommentSection, MarkdownEditor, PaginationBar, ToastContainer)
+    base/     기본 UI(BaseInput, BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, SegmentedControl, LoadingState, EmptyState, ErrorState)
+    admin/    관리자 화면 패널·모달(AdminBoardsPanel, AdminUsersPanel, BoardFormModal, WithdrawUserModal)
+    board/    게시판 화면 조각(BoardHero, PostListItem, PostListToolbar)
+    comment/  댓글 조각(CommentComposer, CommentForm, CommentItem)
+    editor/   마크다운 에디터 조각(EditorToolbar, UploadedImageList)
+    settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, DangerZone)
+  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리)
+  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial)
+```
+의존 방향: `views/components → stores → api → client`, `types`·`utils`는 어디서나. `api`는 `stores`를 import하지 않는다(client는 `bindAuthHandlers` 콜백으로 순환을 피한다).
+
+## 코드 규칙
+
+### API 호출
+- HTTP 호출은 **`src/api/*` 모듈에서만** 한다. view·component·store에서 axios를 직접 쓰지 않는다.
+- 인증이 필요한 호출은 `apiClient`, 토큰 갱신처럼 인터셉터를 타면 안 되는 호출만 `rawClient`.
+- API 함수는 `ResponseDto<T>`를 반환하고, 호출부는 `res.data`를 쓴다. 쿼리 파라미터는 빈 값을 빼고 보낸다(`postApi.getList` 패턴). page는 **1부터**.
+- 오류는 인터셉터가 `ApiError`(status, code, fieldErrors)로 정규화한다. 화면 분기는 **`code`로** 한다(`message` 문구는 계약이 아님). 검증 오류(`1001`)는 `fieldErrors`로 필드 옆에 표시한다.
+- 401 → 단일 비행 refresh 후 1회 재시도는 `client.ts`에만 있다. 이 흐름을 다른 곳에 복제하지 않는다.
+
+### API 계약 (백엔드와의 동기화)
+- 새 화면·필드를 만들기 전에 백엔드 컨트롤러·DTO·`XxxCode`를 읽어 URL, 메서드, 요청 필드(필수 여부), 응답 필드(null 가능 여부), 상태 코드, 응답 코드를 확인한다. 추측으로 타입을 만들지 않는다.
+- `types/api.ts`는 백엔드 DTO의 필드명·타입·nullable을 그대로 따른다(Java `Long/Integer`→`number`, `LocalDateTime`→`string`, nullable→`| null`).
+- PUT은 수정 가능한 필드를 **모두** 보낸다(백엔드 규칙: 생략 = 400). 부분 변경은 백엔드의 PATCH 하위 경로를 쓴다.
+- 백엔드에 없는 API가 필요하면 프론트에서 우회 구현하지 말고 "백엔드 변경 필요"로 보고한다. **프론트 에이전트는 백엔드 저장소를 수정하지 않는다.**
+- README "연동된 백엔드 API 요약"은 연동 범위가 바뀌면 같은 변경에서 고친다.
+
+### 보안
+- 서버 문자열은 모두 신뢰할 수 없는 원문이다. 기본은 `{{ }}` 보간.
+- `v-html`은 **`renderSafeMarkdown()`의 결과에만** 쓴다(현재 `PostDetailView`, `MarkdownEditor` 미리보기). markdown-it `html: false`와 DOMPurify를 끄거나 우회하지 않는다.
+- 사용자 입력 URL을 `href`/`src`에 바인딩할 때는 `http(s):`·상대 경로만 허용한다(`javascript:` 차단).
+- Access Token은 **Pinia 메모리에만** 둔다. `localStorage`·`sessionStorage`·쿠키에 토큰·개인정보를 저장하지 않는다(현재 localStorage는 테마만). Refresh Token은 HttpOnly 쿠키이므로 JS로 다루지 않는다.
+- 라우트 가드·`canWriteToBoard`·`canManageResource`는 **UX용**이다. 권한의 최종 판단은 서버이며, 403/401 응답도 화면에서 처리한다.
+
+### Vue / TypeScript
+- `<script setup lang="ts">`, `any` 금지(불가피하면 이유 주석), props/emits는 타입 기반 `defineProps<...>()`.
+- 서버 상태는 화면 단위로 `loading / error / data`를 갖고, 빈 상태·오류 상태·로딩 상태를 모두 그린다.
+- 라우트 파라미터 변경(같은 컴포넌트 재사용: `/boards/1`→`/boards/2`)에 반응하도록 `watch(() => route.params...)`로 다시 불러온다.
+- 날짜·아바타·검증은 `utils/`의 기존 함수를 쓴다. 같은 로직을 view에 다시 만들지 않는다.
+- 조회는 `useRequest`(마지막 호출만 반영), 폼 제출은 `useSubmit`(이중 제출 방지, `clearErrors()` → 클라이언트 검증 → `submit()` 순서)을 쓴다. 오류 문구는 `getErrorMessage(err, fallback)`로 만든다.
+  - 예외: 오류를 토스트로만 보여주는 동작(삭제, 댓글 등록 등)과 오류 `code`로 분기하는 제출(LoginView `a022`)은 `try/catch` + `getErrorMessage`를 쓴다.
+
+### UI / 스타일
+- Tailwind 유틸리티 우선. 새 전역 CSS는 `main.css`에만, 반복되는 패턴일 때만.
+- 입력·버튼·아이콘 버튼·모달·알림 박스·카드·배지·정렬/탭 토글(SegmentedControl)·로딩/빈/오류 상태는 `components/base/`를 쓴다. 같은 class 묶음을 화면에 다시 쓰지 않고, 변형이 필요하면 base 컴포넌트의 prop을 늘린다.
+- 버튼 모양의 링크(그라디언트·테두리 링크 버튼)는 `<BaseButton :to="...">`로 그린다(RouterLink로 렌더된다). RouterLink에 버튼 class를 직접 쓰지 않는다.
+- 디자인은 "Midnight"(Linear/Vercel 계열 미니멀 다크). **기본 테마는 다크**(저장값이 없으면 시스템 설정과 무관하게 다크), 라이트는 같은 구조의 화이트 버전.
+- 색은 `main.css`의 **시맨틱 토큰**만 쓴다: `canvas`·`elevated`·`surface`·`surface-2`·`line`·`line-strong`·`fg`·`fg-2`·`muted`·`subtle`·`accent`·`danger`·`success`·`warning`·`danger-solid`·`on-danger`·`inverse`·`on-inverse`·`scrim`(모달 오버레이) (`bg-canvas`, `border-line`, `text-muted`, `bg-danger/8` 처럼 투명도 수식어 가능). 토큰은 라이트·다크가 자동 전환되므로 `dark:` 짝이 필요 없다. 원시 팔레트 클래스(`slate-*`, `indigo-*`, `bg-white`, 하드코딩 hex)·인라인 style 색은 쓰지 않는다. 라이트·다크 둘 다 확인한다.
+- 공용 유틸 클래스: `.text-gradient`(큰 제목), `.glass`(sticky 헤더), `.thin-scroll`/`.no-scrollbar`(가로 스크롤 영역), `.fade-edges`(+`data-fade-start`/`data-fade-end` 속성: 가로 스크롤 가장자리 페이드), `.prose`(마크다운 본문 — 토큰 색이 플러그인 색보다 우선). 폰트는 `font-sans`(Inter + Pretendard), 숫자·코드·메타는 `font-mono`(JetBrains Mono).
+- 제목 규칙: 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증) h1은 `.text-gradient text-[26px] font-semibold tracking-[-0.04em]`, 콘솔형 화면(관리자·설정) h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
+- base 변형으로 해결한다: 빨간 글자 버튼은 `BaseButton variant="danger-ghost"`(투명)/`"danger-outline"`(테두리), 입력 옆 버튼은 `size="field"`(40px), select는 `BaseSelect`, 카드 안 빈 상태는 `EmptyState size="sm"`, 카드 안 페이지 바는 `PaginationBar compact`. important(`!`)로 base 모양을 덮어쓰지 않는다.
+- 아바타는 `avatarInitial` + `bg-surface-2 border border-line text-fg` 중립 원(색 그라데이션 없음).
+- 모바일(≤640px)에서 가로 스크롤이 생기지 않게 한다. 아이콘 버튼에는 `aria-label`.
+- 사용자 알림은 `stores/toast`로 한다(`alert()` 금지).
+
+## 완료 기준 (Definition of Done)
+| 변경 종류 | 확인 |
+|---|---|
+| 모든 코드 변경 | `npm run type-check` 통과, `npm run build` 통과 |
+| API 호출·타입 변경 | 백엔드 컨트롤러·DTO·`XxxCode`와 대조(contract-checker 또는 직접), README API 요약 갱신 여부 |
+| 화면·라우트 변경 | 실제 기동 확인(qa): 해당 라우트 렌더, 로딩/빈/오류 상태, 라이트·다크, 모바일 폭 |
+| 인증·권한 흐름 | 비로그인/USER/ADMIN 각각의 가드 동작, 401 갱신·재시도, 403 표시 |
+| 마크다운·`v-html`·URL 바인딩 | 보안 규칙 재확인, XSS 페이로드(`<img onerror>`, `javascript:` 링크) 무력화 |
+
+## 에이전트 팀 (`.claude/agents/`)
+| 에이전트 | 역할 | 코드 수정 | 모델 |
+|---|---|---|---|
+| `analyst` | 요구사항·버그 분석, 백엔드 API 확인, 작업 계획 | X | 기본 |
+| `contract-checker` | 프론트 `types/api.ts`·`api/*` ↔ 백엔드 컨트롤러·DTO·코드 대조 | X | sonnet |
+| `developer` | `src/` 구현·수정 | O | 기본 |
+| `reviewer` | 정확성·보안(XSS/토큰)·Vue 패턴·UI 규칙 리뷰, 승인 판정 | X | 기본 |
+| `qa` | type-check·build·실제 기동(자기 포트) 검증, 화면 시나리오 확인 | X(임시 파일만) | sonnet |
+
+- 기본 흐름: `analyst → developer → (reviewer ∥ qa) → 수정 필요 시 developer(최대 2회)`. `/team-flow <요청>`으로 실행한다.
+- 백엔드 API가 바뀌었을 때: `/api-sync [범위]` = `contract-checker → developer → reviewer ∥ qa`.
+- 간단한 수정(한두 파일, 원인 명확)은 analyst를 생략한다. API를 새로 쓰거나 바꾸는 작업은 analyst 또는 contract-checker 중 하나는 반드시 거친다.
+- 서브에이전트는 이전 대화를 보지 못하므로 메인 세션이 요청 원문·계획·변경 파일 목록을 프롬프트에 그대로 넘긴다(양식: `.claude/skills/team-flow/SKILL.md`).
+- 리뷰 범위는 **developer가 보고한 변경 파일**이다. `*.md`만 바뀐 작업은 가벼운 리뷰이고 qa를 띄우지 않는다.
+
+### 실행 공통 규칙 (모든 에이전트)
+- **백엔드 저장소는 읽기 전용**이다. 백엔드 앱을 띄우거나 끄지 않는다. 백엔드가 필요한 확인에서 `http://localhost:8080`이 응답하지 않으면 "환경"으로 분류하고 넘어간다.
+- **dev 서버**: 5173은 사람용이다. 에이전트는 `npx vite --port <자기 포트> --strictPort`(qa 기본 `15173`)로 띄우고, 끝나면 `lsof -ti tcp:<자기 포트> | xargs kill`로 **자기 포트만** 끈다. `pkill`·`killall` 금지. 포트가 사용 중이면 남의 것이므로 다른 포트를 쓴다.
+- **`dist/`·`node_modules/`** 는 결과물이다. 손으로 고치지 않는다. 의존성 추가(`npm install <pkg>`)는 직접 하지 말고 이유와 함께 제안한다.
+- **작업 트리**: 이번 작업 범위의 파일만 고친다. 이 저장소는 아직 git이 아니므로 변경 파일 목록을 보고서에 빠짐없이 적는다(리뷰 범위가 된다).
+- **셸(macOS)**: BSD `sed`는 `-i ''`가 필요하다. 여러 파일 치환은 Edit 도구나 `perl -pi -e`로 하고, 뒤에 `grep`으로 남은 것이 없는지 확인한다.
+- **임시 확인용 파일**은 scratchpad나 `/tmp`에 만들고, 프로젝트 안에 만들었다면 확인 뒤 지우고 보고한다.

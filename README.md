@@ -1,0 +1,42 @@
+# TerseLog Front
+
+`TerseLog` 백엔드 API(`/Users/ooks/Documents/workspace/TerseLog`)와 연동되는 Vue 3 + TypeScript + Tailwind CSS v4 프론트엔드입니다.
+
+## 기술 스택
+- **Vue 3** (`<script setup>` Composition API) + **TypeScript**
+- **Tailwind CSS v4** (`@tailwindcss/vite`, `@tailwindcss/typography`) — 심플·모던 모노크롬 에디토리얼 UI + 라이트/다크 모드
+- **Vite** (개발 서버 포트 `5173`, `/api` 및 `/images` 프록시 지원)
+- **Vue Router 4** + **Pinia 3**
+- **Axios** (HttpOnly Refresh Token 쿠키 기반 단일-비행 자동 갱신 인터셉터)
+- **markdown-it** (`html: false`) + **DOMPurify** (백엔드 XSS 방어 명세 준수)
+
+## 시작하기
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+- 개발 서버: `http://localhost:5173` (백엔드의 이메일 인증·비밀번호 재설정 링크 기본 주소 `http://localhost:5173/verify-email`, `http://localhost:5173/password-reset`과 일치)
+- 기본 프록시 대상: `http://localhost:8080` (`VITE_API_PROXY_TARGET`으로 변경 가능)
+
+### 빌드 및 타입 체크
+```bash
+npm run type-check
+npm run build
+```
+
+## 환경 변수
+| 변수 | 설명 | 기본값 |
+|---|---|---|
+| `VITE_API_BASE_URL` | API 서버 절대 주소 (로컬 프록시 사용 시 비워둠) | `""` |
+| `VITE_API_PROXY_TARGET` | Vite 개발 서버의 `/api`, `/images` 프록시 대상 | `http://localhost:8080` |
+
+## 연동된 백엔드 API 요약
+- **인증 (`/api/v1/auth`)**: 로그인, 단일-비행 Access Token 자동 갱신(`/refresh`), 로그아웃, 모든 기기 로그아웃(`/logout-all`), 이메일 인증 요청/확인(`/email-verification`), 비밀번호 재설정 요청/확인(`/password-reset`)
+- **회원·자격증명 (`/api/v1/users`)**: 회원가입, 내 정보 조회(`/me`), 닉네임 수정, 아이디·이메일 변경(`/{id}/account`), 비밀번호 변경(`/{id}/password`), 회원 탈퇴(`DELETE /{id}`), 관리자 회원 목록·권한 변경(`/{id}/role`)
+- **게시판 (`/api/v1/boards`)**: 공개 목록/조회 및 관리자 CRUD (`writePermission: USER | ADMIN` 지원)
+- **게시글 (`/api/v1/boards/{boardId}/posts`, `/api/v1/posts/{postId}`)**: 검색(`TITLE`/`CONTENT`), 정렬(`RECENT`/`COMMENT`/`HITS`), 페이징, 마크다운 작성·수정·삭제 (좋아요 제거 반영)
+- **댓글 (`/api/v1/posts/{postId}/comments`)**: 부모 댓글(최신순)·대댓글(오래된 순) 페이징 조회, 작성·수정·삭제, 삭제 표시 부모 댓글 처리
+- **이미지 (`/api/v1/images`)**: JPEG/PNG(최대 5MB) 드래그·붙여넣기·파일 선택 업로드 및 삭제
