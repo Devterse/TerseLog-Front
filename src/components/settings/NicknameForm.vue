@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
 import { userApi } from '@/api/user'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
+import { useUserForm } from '@/composables/useUserForm'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { validateNickname } from '@/utils/validation'
@@ -13,19 +13,13 @@ import { validateNickname } from '@/utils/validation'
 const auth = useAuthStore()
 const toast = useToastStore()
 
-const nickname = ref('')
-
-watch(
-  () => auth.user,
-  (user) => {
-    if (user) nickname.value = user.nickname
-  },
-  { immediate: true },
-)
+const { fields: form, markSaved } = useUserForm(['nickname'])
 
 const { submitting, error, submit, clearErrors } = useSubmit(
   async (userId: number) => {
-    await userApi.updateNickname(userId, { nickname: nickname.value.trim() })
+    const submitted = { ...form }
+    await userApi.updateNickname(userId, { nickname: submitted.nickname.trim() })
+    markSaved(submitted)
     await auth.fetchMe()
     toast.success('닉네임이 변경되었습니다.')
   },
@@ -35,7 +29,7 @@ const { submitting, error, submit, clearErrors } = useSubmit(
 async function handleSave() {
   if (!auth.user) return
   clearErrors()
-  const err = validateNickname(nickname.value)
+  const err = validateNickname(form.nickname)
   if (err) {
     error.value = err
     return
@@ -54,7 +48,7 @@ async function handleSave() {
     <form class="flex gap-2" @submit.prevent="handleSave">
       <BaseInput
         id="set-nickname"
-        v-model="nickname"
+        v-model="form.nickname"
         label="닉네임"
         hide-label
         size="md"

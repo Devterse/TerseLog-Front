@@ -23,7 +23,7 @@ const SECTIONS = [
 
 const { activeId, goTo, start, refresh } = useScrollSpy(SECTIONS.map((s) => s.id))
 
-// 각 폼은 auth.user를 기준으로 값을 채운다
+// 각 폼은 auth.user를 기준으로 값을 채운다(이미 고친 칸은 유지, useUserForm)
 onMounted(async () => {
   start()
   await auth.fetchMe()
