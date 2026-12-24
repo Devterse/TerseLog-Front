@@ -61,6 +61,11 @@ export function useComments(postId: () => number, onChanged: () => void) {
     try {
       const res = await commentApi.getParentComments(postId(), { page, size: 20 })
       if (!isLatest()) return
+      // 삭제로 없어진 페이지면 남아 있는 마지막 페이지를 불러온다(page - 1: 조회가 끝없이 반복되지 않게 한다)
+      if (!res.data.content.length && page > 1) {
+        await loadComments(Math.max(1, Math.min(res.data.totalPages, page - 1)))
+        return
+      }
       pageData.value = res.data
       currentPage.value = res.data.page
     } catch (err) {
