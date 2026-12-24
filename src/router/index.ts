@@ -86,8 +86,12 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
-  if (!auth.initialized) {
-    await auth.initialize()
+  // 가드가 다른 화면으로 돌려보낸 이동(redirectedFrom)에서는 방금 시도했으므로 다시 하지 않는다
+  if (!auth.initialized && !to.redirectedFrom) {
+    // 첫 진입과 로그인이 필요한 화면만 복원을 기다린다. 서버 장애로 다시 시도할 때는 공개 화면을 막지 않는다
+    const wait = !auth.restoreAttempted || to.meta.requiresAuth
+    const restoring = auth.initialize()
+    if (wait) await restoring
   }
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
