@@ -13,8 +13,13 @@ const SESSION_INVALID_STATUSES = [401, 403, 404]
 export const useAuthStore = defineStore('auth', () => {
   const accessToken = ref<string | null>(null)
   const user = ref<UserResponse | null>(null)
+  // 로그인 여부가 확정됐는지. 서버 장애로 세션을 복원하지 못했으면 false로 남고 다시 시도한다
   const initialized = ref(false)
+  // 복원을 한 번이라도 시도했는지
+  const restoreAttempted = ref(false)
   let initPromise: Promise<void> | null = null
+  // 로그인·로그아웃하는 동안에는 복원을 시작하지 않는다(늦게 온 복원 결과가 덮어쓰지 않게)
+  let changingSession = false
 
   const isAuthenticated = computed(() => Boolean(accessToken.value && user.value))
   const isAdmin = computed(() => user.value?.roles.includes('ADMIN') ?? false)
@@ -33,6 +38,10 @@ export const useAuthStore = defineStore('auth', () => {
     getAccessToken: () => accessToken.value,
     setAccessToken,
     clearSession,
+    // 복원에 실패한 뒤 다른 요청이 성공했으면 서버가 돌아온 것이므로 다시 복원한다
+    requestSucceeded: () => {
+      if (restoreAttempted.value && !initialized.value) void initialize()
+    },
   })
 
   // 정보 변경 전에 보낸 조회의 응답이 늦게 와도 최신 user를 예전 값으로 되돌리지 않는다(마지막 호출만 반영)
@@ -57,44 +66,67 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // refresh 쿠키로 세션을 복원한다. 실패해도 예외를 던지지 않는다
   async function initialize(): Promise<void> {
-    if (initialized.value) return
+    if (initialized.value || changingSession) return
     if (initPromise) return initPromise
 
-    initPromise = (async () => {
-      try {
-        const token = await authApi.refresh()
-        if (token) {
-          accessToken.value = token
-          // /users/me가 5xx·네트워크 오류면 토큰만 남는다(user=null → isAuthenticated=false라 화면은 비로그인). 일시적 장애로 보고 세션을 지우지 않으며, 다음 fetchMe(로그인·설정 진입 등)에서 user가 채워진다
-          await fetchMe()
-        }
-      } finally {
-        initialized.value = true
-        initPromise = null
-      }
-    })()
+    initPromise = restoreSession().finally(() => {
+      restoreAttempted.value = true
+      initPromise = null
+    })
 
     return initPromise
   }
 
-  async function login(payload: LoginRequest): Promise<UserResponse> {
-    const res = await authApi.login(payload)
-    accessToken.value = res.data.accessToken
-    const me = await fetchMe()
-    if (!me) {
-      clearSession()
-      throw new Error('로그인 후 사용자 정보를 불러오지 못했습니다.')
+  async function restoreSession(): Promise<void> {
+    // 지난번에 토큰은 받고 회원 조회만 실패했으면 회원 조회부터 다시 한다
+    if (!accessToken.value) {
+      try {
+        await authApi.refresh()
+      } catch {
+        return
+      }
     }
-    return me
+    if (accessToken.value) await fetchMe()
+    // 토큰만 남았으면 회원 조회가 일시적으로 실패한 것이다
+    initialized.value = !accessToken.value || Boolean(user.value)
   }
 
-  async function logout(): Promise<void> {
+  // 진행 중인 복원이 끝난 뒤 로그인·로그아웃한다. 겹치면 늦게 온 refresh 응답이 토큰과 쿠키를 덮어쓴다
+  async function changeSession<T>(change: () => Promise<T>): Promise<T> {
+    changingSession = true
     try {
-      await authApi.logout()
+      await initPromise
+      return await change()
     } finally {
-      clearSession()
+      changingSession = false
     }
+  }
+
+  function login(payload: LoginRequest): Promise<UserResponse> {
+    return changeSession(async () => {
+      const res = await authApi.login(payload)
+      accessToken.value = res.data.accessToken
+      const me = await fetchMe()
+      if (!me) {
+        clearSession()
+        throw new Error('로그인 후 사용자 정보를 불러오지 못했습니다.')
+      }
+      initialized.value = true
+      return me
+    })
+  }
+
+  function logout(): Promise<void> {
+    return changeSession(async () => {
+      try {
+        await authApi.logout()
+      } finally {
+        clearSession()
+        initialized.value = true
+      }
+    })
   }
 
   // 실패하면 다른 기기의 세션이 남아 있으므로, 다시 시도할 수 있게 이 기기의 세션도 유지한다
@@ -118,6 +150,7 @@ export const useAuthStore = defineStore('auth', () => {
     accessToken,
     user,
     initialized,
+    restoreAttempted,
     isAuthenticated,
     isAdmin,
     initialize,

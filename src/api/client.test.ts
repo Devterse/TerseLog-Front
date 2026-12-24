@@ -81,6 +81,17 @@ describe('401 자동 갱신', () => {
     expect(server.count('GET /a')).toBe(1)
   })
 
+  it('서버 장애로 갱신하지 못하면 세션을 유지하고 그 오류를 돌려준다', async () => {
+    protect('GET /a')
+    server.on(REFRESH, () => ({ status: 503, message: '점검 중' }))
+
+    await expect(http.get('/a')).rejects.toMatchObject({ status: 503, message: '점검 중' })
+    expect(clearSession).not.toHaveBeenCalled()
+
+    server.on(REFRESH, () => ({ data: { accessToken: 'fresh' } }))
+    await expect(http.get('/a')).resolves.toMatchObject({ data: 'GET /a' })
+  })
+
   it('갱신이 끝난 뒤 다시 만료되면 새로 갱신한다', async () => {
     protect('GET /a')
     server.on(REFRESH, () => ({ data: { accessToken: 'fresh' } }))

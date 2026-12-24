@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '@/types/api'
-import { createFakeApi, makeUser } from '@/test/fakeApi'
+import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 
 type Visitor = '비로그인' | Role
 
@@ -21,11 +21,12 @@ beforeEach(() => {
 })
 
 // 새 탭에서 주소를 바로 연 상황: 첫 이동 때 refresh 쿠키로 세션을 복구한다
-async function open(path: string, visitor: Visitor) {
+// refreshReply: refresh 응답을 바꿀 때(서버 장애 등)
+async function open(path: string, visitor: Visitor, refreshReply?: object) {
   setActivePinia(createPinia())
   const api = createFakeApi(await import('@/api/client'))
   api.on('POST /api/v1/auth/refresh', () =>
-    visitor === '비로그인' ? { status: 401 } : { data: { accessToken: 'token' } },
+    refreshReply ?? (visitor === '비로그인' ? { status: 401 } : { data: { accessToken: 'token' } }),
   )
   api.on('GET /api/v1/users/me', () => ({
     data: makeUser({ roles: visitor === 'ADMIN' ? ['USER', 'ADMIN'] : ['USER'] }),
@@ -72,5 +73,24 @@ describe('라우터 가드', () => {
     await router.push('/boards/1')
 
     expect(api.count('POST /api/v1/auth/refresh')).toBe(1)
+  })
+
+  it('복원을 다시 시도하는 동안에도 공개 화면은 바로 열린다', async () => {
+    const { router, api } = await open('/settings', '비로그인', { status: 503 })
+    api.on('POST /api/v1/auth/refresh', () => deferred<object>().promise)
+
+    await router.push('/boards/1')
+
+    expect(router.currentRoute.value.path).toBe('/boards/1')
+    expect(api.count('POST /api/v1/auth/refresh')).toBe(2)
+  })
+
+  it('서버가 복구된 뒤 로그인이 필요한 화면으로 가면 세션을 복원해 바로 들어간다', async () => {
+    const { router, api } = await open('/boards/1', 'USER', { status: 503 })
+    api.on('POST /api/v1/auth/refresh', () => ({ data: { accessToken: 'token' } }))
+
+    await router.push('/settings')
+
+    expect(router.currentRoute.value.path).toBe('/settings')
   })
 })
