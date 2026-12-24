@@ -29,6 +29,11 @@ export function validatePassword(value: string): string | null {
   return null
 }
 
+// label: 오류 문구에 쓸 이름(예: '새 비밀번호')
+export function validatePasswordConfirm(password: string, confirm: string, label = '비밀번호'): string | null {
+  return password === confirm ? null : `${label}가 일치하지 않습니다.`
+}
+
 export function validateUsername(value: string): string | null {
   if (!value || !value.trim()) return '아이디를 입력해주세요.'
   if (!LIMITS.USERNAME_REGEX.test(value)) {

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { validateEmail, validateNickname, validatePassword, validateUsername } from '@/utils/validation'
+import {
+  validateEmail,
+  validateNickname,
+  validatePassword,
+  validatePasswordConfirm,
+  validateUsername,
+} from '@/utils/validation'
 
 describe.each([
   {
@@ -34,5 +40,16 @@ describe.each([
 
   it.each(invalid)('거부: "%s"', (value) => {
     expect(validate(value)).toEqual(expect.any(String))
+  })
+})
+
+describe('비밀번호 확인 검증', () => {
+  it('두 값이 같으면 통과한다', () => {
+    expect(validatePasswordConfirm('password1', 'password1')).toBeNull()
+  })
+
+  it('다르면 화면에서 쓰는 이름을 넣은 문구를 돌려준다', () => {
+    expect(validatePasswordConfirm('password1', 'password2')).toBe('비밀번호가 일치하지 않습니다.')
+    expect(validatePasswordConfirm('password1', '', '새 비밀번호')).toBe('새 비밀번호가 일치하지 않습니다.')
   })
 })

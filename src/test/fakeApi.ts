@@ -5,6 +5,7 @@ import type { ResponseDto, UserResponse } from '@/types/api'
 export interface FakeRequest {
   method: string
   url: string
+  params: Record<string, unknown>
   body: unknown
   authorization: string | undefined
 }
@@ -31,6 +32,7 @@ export function createFakeApi(clients = { apiClient, rawClient }) {
     const req: FakeRequest = {
       method: (config.method ?? 'get').toUpperCase(),
       url: config.url ?? '',
+      params: config.params ?? {},
       body: typeof config.data === 'string' ? JSON.parse(config.data) : config.data,
       authorization: config.headers.get('Authorization')?.toString(),
     }
