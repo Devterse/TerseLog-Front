@@ -5,6 +5,7 @@ import { bindAuthHandlers } from '@/api/client'
 import { userApi } from '@/api/user'
 import type { BoardResponse, LoginRequest, UserResponse } from '@/types/api'
 import { ApiError } from '@/utils/error'
+import { latestCall } from '@/utils/latestCall'
 
 // 이 상태 코드로 /users/me가 실패하면 세션이 더는 유효하지 않다(401 토큰 무효, 403 접근 거부, 404 탈퇴·없는 회원)
 const SESSION_INVALID_STATUSES = [401, 403, 404]
@@ -34,15 +35,19 @@ export const useAuthStore = defineStore('auth', () => {
     clearSession,
   })
 
+  // 정보 변경 전에 보낸 조회의 응답이 늦게 와도 최신 user를 예전 값으로 되돌리지 않는다(마지막 호출만 반영)
+  const nextFetchMe = latestCall()
+
   // 네트워크 오류·5xx처럼 일시적인 실패는 세션을 유지하고 null을 돌려준다
   async function fetchMe(): Promise<UserResponse | null> {
     if (!accessToken.value) {
       user.value = null
       return null
     }
+    const isLatest = nextFetchMe()
     try {
       const res = await userApi.getMe()
-      user.value = res.data
+      if (isLatest()) user.value = res.data
       return res.data
     } catch (err) {
       if (err instanceof ApiError && SESSION_INVALID_STATUSES.includes(err.status)) {

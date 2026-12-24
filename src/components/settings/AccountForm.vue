@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { reactive, watch } from 'vue'
+import { ref } from 'vue'
 import { authApi } from '@/api/auth'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
+import { useUserForm } from '@/composables/useUserForm'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { validateEmail, validateUsername } from '@/utils/validation'
@@ -13,26 +14,19 @@ import { validateEmail, validateUsername } from '@/utils/validation'
 const auth = useAuthStore()
 const toast = useToastStore()
 
-const form = reactive({ username: '', email: '', currentPassword: '' })
-
-watch(
-  () => auth.user,
-  (user) => {
-    if (!user) return
-    form.username = user.username
-    form.email = user.email
-  },
-  { immediate: true },
-)
+const { fields: form, markSaved } = useUserForm(['username', 'email'])
+const currentPassword = ref('')
 
 const { submitting, error, submit, clearErrors } = useSubmit(
   async (userId: number, emailChanged: boolean) => {
+    const submitted = { ...form }
     await authApi.changeAccount(userId, {
-      username: form.username.trim(),
-      email: form.email.trim(),
-      currentPassword: form.currentPassword,
+      username: submitted.username.trim(),
+      email: submitted.email.trim(),
+      currentPassword: currentPassword.value,
     })
-    form.currentPassword = ''
+    markSaved(submitted)
+    currentPassword.value = ''
     await auth.fetchMe()
     toast.success(
       emailChanged
@@ -47,7 +41,7 @@ function validate(): string | null {
   return (
     validateUsername(form.username) ??
     validateEmail(form.email) ??
-    (form.currentPassword ? null : '현재 비밀번호를 입력해주세요.')
+    (currentPassword.value ? null : '현재 비밀번호를 입력해주세요.')
   )
 }
 
@@ -87,7 +81,7 @@ async function handleSave() {
         <BaseInput id="set-email" v-model="form.email" label="이메일" type="email" size="md" />
         <BaseInput
           id="set-account-pw"
-          v-model="form.currentPassword"
+          v-model="currentPassword"
           label="현재 비밀번호"
           type="password"
           size="md"
