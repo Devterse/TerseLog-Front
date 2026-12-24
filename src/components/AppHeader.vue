@@ -2,13 +2,13 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { LogOut, Moon, Shield, Sun } from 'lucide-vue-next'
+import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
 import { useThemeStore } from '@/stores/theme'
 import { useToastStore } from '@/stores/toast'
-import { avatarInitial } from '@/utils/avatar'
 
 const route = useRoute()
 const router = useRouter()
@@ -132,12 +132,7 @@ async function handleLogout() {
             class="inline-flex h-[34px] min-w-0 items-center gap-2 rounded-lg px-1.5 text-sm text-fg-2 transition-colors hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent"
             :aria-label="`${auth.user.nickname} 계정 설정`"
           >
-            <span
-              class="inline-flex size-[26px] shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-[11px] font-semibold text-fg"
-              aria-hidden="true"
-            >
-              {{ avatarInitial(auth.user.nickname) }}
-            </span>
+            <BaseAvatar :name="auth.user.nickname" size="sm" />
             <span class="hidden max-w-[120px] truncate sm:inline">{{ auth.user.nickname }}</span>
           </RouterLink>
 

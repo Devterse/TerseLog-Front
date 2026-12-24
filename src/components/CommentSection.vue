@@ -4,6 +4,7 @@ import { commentApi } from '@/api/comment'
 import PaginationBar from '@/components/PaginationBar.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import EmptyState from '@/components/base/EmptyState.vue'
+import ErrorState from '@/components/base/ErrorState.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import CommentComposer from '@/components/comment/CommentComposer.vue'
 import CommentForm from '@/components/comment/CommentForm.vue'
@@ -28,6 +29,7 @@ const auth = useAuthStore()
 const toast = useToastStore()
 
 const loading = ref(false)
+const loadError = ref<string | null>(null)
 const pageData = ref<PageResponse<CommentResponse> | null>(null)
 const currentPage = ref(1)
 
@@ -37,6 +39,7 @@ const submitting = ref(false)
 interface ReplyState {
   open: boolean
   loading: boolean
+  error: string | null
   page: number
   data: PageResponse<CommentResponse> | null
 }
@@ -70,6 +73,7 @@ function validateContent(content: string, label: '댓글' | '답글', emptyMessa
 async function loadComments(page = currentPage.value) {
   const isLatest = nextCommentsLoad()
   loading.value = true
+  loadError.value = null
   try {
     const res = await commentApi.getParentComments(props.postId, { page, size: 20 })
     if (!isLatest()) return
@@ -77,7 +81,10 @@ async function loadComments(page = currentPage.value) {
     currentPage.value = res.data.page
   } catch (err) {
     if (!isLatest()) return
-    toast.error(getErrorMessage(err, '댓글을 불러오지 못했습니다.'))
+    const message = getErrorMessage(err, '댓글을 불러오지 못했습니다.')
+    // 보여줄 목록이 없으면 목록 자리에, 있으면 목록을 유지하고 토스트로 알린다
+    if (pageData.value) toast.error(message)
+    else loadError.value = message
   } finally {
     if (isLatest()) loading.value = false
   }
@@ -85,7 +92,7 @@ async function loadComments(page = currentPage.value) {
 
 function ensureReplyState(parentId: number): ReplyState {
   if (!repliesMap[parentId]) {
-    repliesMap[parentId] = { open: false, loading: false, page: 1, data: null }
+    repliesMap[parentId] = { open: false, loading: false, error: null, page: 1, data: null }
   }
   return repliesMap[parentId]
 }
@@ -95,6 +102,7 @@ async function loadReplies(parentId: number, page = 1) {
   const state = ensureReplyState(parentId)
   state.open = true
   state.loading = true
+  state.error = null
   try {
     const res = await commentApi.getReplies(props.postId, parentId, { page, size: 20 })
     if (!isLatest()) return
@@ -102,7 +110,9 @@ async function loadReplies(parentId: number, page = 1) {
     state.page = res.data.page
   } catch (err) {
     if (!isLatest()) return
-    toast.error(getErrorMessage(err, '답글을 불러오지 못했습니다.'))
+    const message = getErrorMessage(err, '답글을 불러오지 못했습니다.')
+    if (state.data) toast.error(message)
+    else state.error = message
   } finally {
     if (isLatest()) state.loading = false
   }
@@ -243,6 +253,12 @@ onMounted(() => {
     <!-- 댓글 목록 -->
     <LoadingState v-if="loading && !pageData" message="댓글을 불러오는 중..." />
 
+    <ErrorState v-else-if="loadError" :message="loadError" title="댓글을 불러오지 못했습니다">
+      <template #action>
+        <BaseButton variant="secondary" size="sm" @click="loadComments()">다시 시도</BaseButton>
+      </template>
+    </ErrorState>
+
     <EmptyState
       v-else-if="pageData && pageData.content.length === 0"
       size="sm"
@@ -309,6 +325,15 @@ onMounted(() => {
               >
                 답글을 불러오는 중...
               </p>
+
+              <div
+                v-else-if="repliesMap[comment.id].error"
+                role="alert"
+                class="flex flex-wrap items-center gap-2 text-[13px] text-danger"
+              >
+                {{ repliesMap[comment.id].error }}
+                <BaseButton variant="secondary" size="xs" @click="loadReplies(comment.id)">다시 시도</BaseButton>
+              </div>
 
               <template v-else-if="repliesMap[comment.id].data">
                 <ul class="flex flex-col gap-4">

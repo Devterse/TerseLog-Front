@@ -3,6 +3,7 @@ import { computed, onActivated, ref } from 'vue'
 import { userApi } from '@/api/user'
 import WithdrawUserModal from '@/components/admin/WithdrawUserModal.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
+import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
@@ -12,7 +13,6 @@ import { useRequest } from '@/composables/useRequest'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import type { Role, UserResponse } from '@/types/api'
-import { avatarInitial } from '@/utils/avatar'
 import { getErrorMessage } from '@/utils/error'
 
 const auth = useAuthStore()
@@ -110,12 +110,7 @@ onActivated(() => {
             <tr v-for="u in usersPage.content" :key="u.id" class="border-t border-line transition-colors hover:bg-surface">
               <td class="px-[18px] py-3.5">
                 <span class="flex items-center gap-2.5">
-                  <span
-                    class="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-xs font-semibold text-fg"
-                    aria-hidden="true"
-                  >
-                    {{ avatarInitial(u.nickname) }}
-                  </span>
+                  <BaseAvatar :name="u.nickname" />
                   <span class="flex min-w-0 flex-col">
                     <span class="font-medium text-fg">{{ u.nickname }}</span>
                     <span class="font-mono text-xs text-subtle">@{{ u.username }}</span>

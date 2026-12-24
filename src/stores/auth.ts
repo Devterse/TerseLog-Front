@@ -92,12 +92,10 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // 실패하면 다른 기기의 세션이 남아 있으므로, 다시 시도할 수 있게 이 기기의 세션도 유지한다
   async function logoutAll(): Promise<void> {
-    try {
-      await authApi.logoutAll()
-    } finally {
-      clearSession()
-    }
+    await authApi.logoutAll()
+    clearSession()
   }
 
   function canWriteToBoard(board: BoardResponse | null | undefined): boolean {

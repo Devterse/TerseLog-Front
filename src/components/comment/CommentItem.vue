@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Pencil, Trash2 } from 'lucide-vue-next'
+import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import CommentForm from '@/components/comment/CommentForm.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { CommentResponse } from '@/types/api'
-import { avatarInitial } from '@/utils/avatar'
 import { formatRelativeTime } from '@/utils/date'
 
 // 댓글·답글 한 건: 왼쪽 아바타 + 오른쪽(작성자·시간·수정/삭제, 본문 또는 수정 폼, default slot).
@@ -30,14 +30,7 @@ const auth = useAuthStore()
 
 <template>
   <div class="flex" :class="reply ? 'gap-2.5' : 'gap-3'">
-    <span
-      v-if="!comment.deleted"
-      class="inline-flex shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 font-semibold text-fg"
-      :class="reply ? 'size-6 text-[11px]' : 'size-7 text-xs'"
-      aria-hidden="true"
-    >
-      {{ avatarInitial(comment.user?.nickname) }}
-    </span>
+    <BaseAvatar v-if="!comment.deleted" :name="comment.user?.nickname" :size="reply ? 'xs' : 'md'" />
     <span
       v-else
       class="shrink-0 rounded-full border border-dashed border-line-strong"

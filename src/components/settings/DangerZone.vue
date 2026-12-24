@@ -28,6 +28,8 @@ async function handleLogoutAll() {
     router.replace({ name: 'login' })
   } catch (err) {
     toast.error(getErrorMessage(err, '처리 중 오류가 발생했습니다.'))
+    // 토큰 갱신까지 실패해 세션이 이미 끝난 경우
+    if (!auth.isAuthenticated) router.replace({ name: 'login' })
   } finally {
     loggingOutAll.value = false
   }
