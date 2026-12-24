@@ -49,7 +49,7 @@ disable-model-invocation: true
 ## 5. 최종 보고 (한국어, 간결하게)
 - 무엇을 바꿨는지 한두 문장
 - 변경 파일 목록
-- 검증 결과: type-check / build / 기동·시나리오(환경 문제 구분)
+- 검증 결과: type-check / test / build / 기동·시나리오(환경 문제 구분)
 - 리뷰 판정과 남은 제안
 - 범위 밖 발견 사항, 백엔드 변경 필요 사항
 

@@ -8,7 +8,7 @@ import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useToastStore } from '@/stores/toast'
-import { validateEmail, validatePassword } from '@/utils/validation'
+import { validateEmail, validatePassword, validatePasswordConfirm } from '@/utils/validation'
 
 const route = useRoute()
 const router = useRouter()
@@ -71,9 +71,7 @@ async function handleConfirm() {
   clearConfirmErrors()
   const err =
     validatePassword(confirmForm.newPassword) ??
-    (confirmForm.newPassword !== confirmForm.newPasswordConfirm
-      ? '새 비밀번호가 일치하지 않습니다.'
-      : null)
+    validatePasswordConfirm(confirmForm.newPassword, confirmForm.newPasswordConfirm, '새 비밀번호')
   if (err) {
     confirmError.value = err
     return

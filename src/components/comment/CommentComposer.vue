@@ -41,15 +41,19 @@ watch(content, () => nextTick(autoResize))
         :maxlength="LIMITS.COMMENT_CONTENT_MAX"
         class="block max-h-40 min-w-0 flex-1 resize-none self-center overflow-y-auto bg-transparent py-1.5 text-[15px] leading-6 thin-scroll"
         :class="COMMENT_TEXT_CLASS"
-        placeholder="댓글 남기기… (일반 텍스트, 최대 1,000자)"
+        placeholder="댓글 남기기…"
         @input="autoResize"
       />
       <BaseButton :disabled="!content.trim()" :loading="submitting" @click="emit('submit')">
         {{ submitting ? '등록 중...' : '등록' }}
       </BaseButton>
     </div>
-    <p v-if="content.length > 0" class="mt-1.5 text-right font-mono text-xs text-subtle tabular-nums">
-      {{ content.length.toLocaleString() }} / {{ LIMITS.COMMENT_CONTENT_MAX.toLocaleString() }}
+    <!-- 안내를 placeholder에 넣으면 모바일 폭에서 줄이 넘쳐 잘린다 -->
+    <p v-if="content.length > 0" class="mt-1.5 flex justify-between gap-3 text-xs text-subtle">
+      <span>일반 텍스트로 표시됩니다.</span>
+      <span class="shrink-0 font-mono tabular-nums">
+        {{ content.length.toLocaleString() }} / {{ LIMITS.COMMENT_CONTENT_MAX.toLocaleString() }}
+      </span>
     </p>
   </div>
 </template>

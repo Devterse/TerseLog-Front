@@ -11,6 +11,7 @@ import {
   validateEmail,
   validateNickname,
   validatePassword,
+  validatePasswordConfirm,
   validateUsername,
 } from '@/utils/validation'
 
@@ -46,7 +47,7 @@ async function handleSubmit() {
     ['email', validateEmail(form.email)],
     ['nickname', validateNickname(form.nickname)],
     ['password', validatePassword(form.password)],
-    ['passwordConfirm', form.password !== form.passwordConfirm ? '비밀번호가 일치하지 않습니다.' : null],
+    ['passwordConfirm', validatePasswordConfirm(form.password, form.passwordConfirm)],
   ]
   for (const [field, message] of checks) {
     if (message) setFieldError(field, message)

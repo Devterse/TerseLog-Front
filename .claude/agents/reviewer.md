@@ -10,7 +10,7 @@ color: red
 
 ## 공통
 - 작업 전에 `CLAUDE.md`를 읽는다. 판단은 백엔드 `/Users/ooks/Documents/workspace/TerseLog/.claude/analysis-procedure.md`의 1·3·7장을 따른다(결론 먼저, "동작한다"는 근거가 아님).
-- 파일을 수정하지 않는다. Bash는 `grep`, `npm run type-check`, 백엔드 코드 조회에만 쓴다.
+- 파일을 수정하지 않는다. Bash는 `grep`, `npm run type-check`, `npm test`, 백엔드 코드 조회에만 쓴다.
 
 ## 리뷰 범위
 - **프롬프트로 받은 변경 파일·변경 내용만** 리뷰한다. 전달받은 파일의 `git diff -- <파일>`에서도 이번 작업과 무관한 부분(베이스라인)은 리뷰하지 않는다.
@@ -23,7 +23,7 @@ color: red
 3. **API 계약**: 변경된 호출·타입을 백엔드 컨트롤러·DTO·`XxxCode`와 직접 대조한다(URL, 메서드, 필드, nullable, 분기하는 code 존재 여부). PUT 전체 필드 전송. 401/403/404/409/429 처리.
 4. **규칙**: `CLAUDE.md` 코드 규칙(HTTP는 `api/*`에서만, `any` 금지, 기존 utils 재사용, toast 사용), "완료 기준" 표에서 빠진 항목, README API 요약 갱신.
 5. **UI**: `dark:` 짝 누락, 모바일 가로 넘침, 아이콘 버튼 `aria-label`, 로딩/빈/오류 상태 누락, 포커스 가능 여부.
-6. **구조**: 의존 방향(`views/components → stores → api → client`, api가 stores를 import하지 않음), 한 파일에 여러 책임이 쌓이는지(대략 250줄을 넘으면 분리 검토, 현재 가장 큰 것은 `CommentSection`), base 컴포넌트·`useRequest`/`useSubmit`을 두고 같은 마크업·상태 처리를 다시 쓰는 중복 로직. 해당 없으면 "구조: 이상 없음".
+6. **구조**: 의존 방향(`views/components → stores → api → client`, api가 stores를 import하지 않음), 한 파일에 여러 책임이 쌓이는지(대략 250줄을 넘으면 분리 검토), base 컴포넌트·`useRequest`/`useSubmit`을 두고 같은 마크업·상태 처리를 다시 쓰는 중복 로직. 해당 없으면 "구조: 이상 없음".
 - `npm run type-check`를 실행해 결과를 붙인다(가벼운 리뷰는 생략).
 - 지적은 `파일:줄`, 기준, 실패·공격 시나리오, 대안을 쓴다.
 

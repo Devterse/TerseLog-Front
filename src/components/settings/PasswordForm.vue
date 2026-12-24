@@ -9,7 +9,7 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { validatePassword } from '@/utils/validation'
+import { validatePassword, validatePasswordConfirm } from '@/utils/validation'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -34,7 +34,7 @@ function validate(): string | null {
   if (!form.currentPassword) return '현재 비밀번호를 입력해주세요.'
   return (
     validatePassword(form.newPassword) ??
-    (form.newPassword !== form.newPasswordConfirm ? '새 비밀번호가 일치하지 않습니다.' : null)
+    validatePasswordConfirm(form.newPassword, form.newPasswordConfirm, '새 비밀번호')
   )
 }
 
