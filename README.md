@@ -21,9 +21,10 @@ npm run dev
 - 개발 서버: `http://localhost:5173` (백엔드의 이메일 인증·비밀번호 재설정 링크 기본 주소 `http://localhost:5173/verify-email`, `http://localhost:5173/password-reset`과 일치)
 - 기본 프록시 대상: `http://localhost:8080` (`VITE_API_PROXY_TARGET`으로 변경 가능)
 
-### 빌드 및 타입 체크
+### 타입 체크·테스트·빌드
 ```bash
 npm run type-check
+npm test            # Vitest. 가짜 API 응답을 쓰므로 백엔드가 없어도 된다
 npm run build
 ```
 

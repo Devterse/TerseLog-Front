@@ -18,12 +18,14 @@ TerseLog 블로그의 **브라우저 SPA 프론트엔드**(Vue 3). 백엔드 RES
 - Vue Router 4 (`createWebHistory`, 라우트 전부 lazy import), Pinia 3 (setup store)
 - Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`, `dark` = `.dark` 클래스 variant) — 설정 파일 없이 `src/styles/main.css`의 `@theme`/`@custom-variant`
 - Axios, markdown-it(`html: false`) + DOMPurify, lucide-vue-next 아이콘
-- 테스트 프레임워크·린터 **없음**. 검증 수단은 `type-check`, `build`, 실제 기동 확인이다.
+- 테스트는 Vitest + @vue/test-utils + jsdom(`vitest.config.ts`). 린터는 **없음**. 검증 수단은 `type-check`, `test`, `build`, 실제 기동 확인이다.
 
 ## 명령어
 ```bash
 npm run dev          # 개발 서버 5173 (사람용. 에이전트는 아래 "실행 공통 규칙"의 자기 포트 사용)
 npm run type-check   # vue-tsc -b --noEmit. 성공 시 출력 없음
+npm test             # vitest run. 백엔드 없이 돈다. 일부만: npx vitest run src/api
+npm run test:watch   # 고칠 때마다 다시 실행
 npm run build        # vue-tsc -b && vite build → dist/
 ```
 
@@ -44,6 +46,7 @@ src/
     settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, DangerZone)
   composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지)
   utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial), latestCall(마지막 호출만 반영)
+  test/       테스트 도우미(fakeApi). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```
 의존 방향: `views/components → stores → api → client`, `types`·`utils`는 어디서나. `api`는 `stores`를 import하지 않는다(client는 `bindAuthHandlers` 콜백으로 순환을 피한다).
 
@@ -78,6 +81,12 @@ src/
 - 조회는 `useRequest`(마지막 호출만 반영), 폼 제출은 `useSubmit`(이중 제출 방지, `clearErrors()` → 클라이언트 검증 → `submit()` 순서)을 쓴다. 오류 문구는 `getErrorMessage(err, fallback)`로 만든다.
   - 예외: 오류를 토스트로만 보여주는 동작(삭제, 댓글 등록 등)과 오류 `code`로 분기하는 제출(LoginView `a022`)은 `try/catch` + `getErrorMessage`를 쓴다.
 
+### 테스트
+- 깨지면 위험한 동작(인증·토큰 갱신, 입력값 보존, XSS, 권한 가드, 늦은 응답·이중 제출)부터 쓴다. 개수·커버리지 수치는 목표가 아니다. 버그를 고칠 때는 수정 전 코드에서 실패하는 테스트를 함께 넣는다.
+- 한 테스트는 한 동작을 확인하고, 이름은 기대하는 동작으로 쓴다. class·내부 함수 호출이 아니라 화면 값·요청·상태를 본다.
+- API는 `createFakeApi()`로 응답한다(axios 전송 단계만 바꾸므로 인터셉터·API 모듈·스토어는 실제 코드가 돈다). 응답 순서는 `deferred()`로 만들고 `setTimeout`으로 기다리지 않는다.
+- 테스트를 통과시키려고 화면 동작을 바꾸거나 기대값을 약하게 하지 않는다. 버그를 찾으면 보고한다.
+
 ### UI / 스타일
 - Tailwind 유틸리티 우선. 새 전역 CSS는 `main.css`에만, 반복되는 패턴일 때만.
 - 입력·버튼·아이콘 버튼·모달·알림 박스·카드·배지·정렬/탭 토글(SegmentedControl)·로딩/빈/오류 상태는 `components/base/`를 쓴다. 같은 class 묶음을 화면에 다시 쓰지 않고, 변형이 필요하면 base 컴포넌트의 prop을 늘린다.
@@ -94,7 +103,7 @@ src/
 ## 완료 기준 (Definition of Done)
 | 변경 종류 | 확인 |
 |---|---|
-| 모든 코드 변경 | `npm run type-check` 통과, `npm run build` 통과 |
+| 모든 코드 변경 | `npm run type-check`, `npm test`, `npm run build` 통과 |
 | API 호출·타입 변경 | 백엔드 컨트롤러·DTO·`XxxCode`와 대조(contract-checker 또는 직접), README API 요약 갱신 여부 |
 | 화면·라우트 변경 | 실제 기동 확인(qa): 해당 라우트 렌더, 로딩/빈/오류 상태, 라이트·다크, 모바일 폭 |
 | 인증·권한 흐름 | 비로그인/USER/ADMIN 각각의 가드 동작, 401 갱신·재시도, 403 표시 |
@@ -107,7 +116,7 @@ src/
 | `contract-checker` | 프론트 `types/api.ts`·`api/*` ↔ 백엔드 컨트롤러·DTO·코드 대조 | X | sonnet |
 | `developer` | `src/` 구현·수정 | O | 기본 |
 | `reviewer` | 정확성·보안(XSS/토큰)·Vue 패턴·UI 규칙 리뷰, 승인 판정 | X | 기본 |
-| `qa` | type-check·build·실제 기동(자기 포트) 검증, 화면 시나리오 확인 | X(임시 파일만) | sonnet |
+| `qa` | type-check·test·build·실제 기동(자기 포트) 검증, 화면 시나리오 확인 | X(임시 파일만) | sonnet |
 
 - 기본 흐름: `analyst → developer → (reviewer ∥ qa) → 수정 필요 시 developer(최대 2회)`. `/team-flow <요청>`으로 실행한다.
 - 백엔드 API가 바뀌었을 때: `/api-sync [범위]` = `contract-checker → developer → reviewer ∥ qa`.
@@ -121,6 +130,6 @@ src/
 - **`dist/`·`node_modules/`** 는 결과물이다. 손으로 고치지 않는다. 의존성 추가(`npm install <pkg>`)는 직접 하지 말고 이유와 함께 제안한다.
 - **작업 트리**: 이번 작업 범위의 파일만 고친다. 작업 전부터 있던 미커밋 변경(`git status --short`의 베이스라인)은 건드리지 않는다. 변경 파일 목록은 보고서에 빠짐없이 적는다(리뷰 범위가 된다). 파일 이름 변경·이동은 `git mv`로 한다.
 - **Git**: 원격은 `github.com/Devterse/TerseLog-Front`(public, 기본 브랜치 `main`). 커밋·push·브랜치 조작은 사용자가 요청할 때만 메인 세션이 한다(서브에이전트는 하지 않는다). force push 금지. 공개 저장소이므로 비밀값·`.env`를 커밋하지 않는다.
-- **CI**: `.github/workflows/ci.yml`이 PR과 `main` push마다 `npm ci` → `type-check` → `build` → `vite preview` 스모크(대표 라우트·에셋 200)를 실행한다. 로컬 완료 기준을 통과했어도 CI가 실패하면 완료가 아니다.
+- **CI**: `.github/workflows/ci.yml`이 PR과 `main` push마다 `npm ci` → `type-check` → `test` → `build` → `vite preview` 스모크(대표 라우트·에셋 200)를 실행한다. 로컬 완료 기준을 통과했어도 CI가 실패하면 완료가 아니다.
 - **셸(macOS)**: BSD `sed`는 `-i ''`가 필요하다. 여러 파일 치환은 Edit 도구나 `perl -pi -e`로 하고, 뒤에 `grep`으로 남은 것이 없는지 확인한다.
 - **임시 확인용 파일**은 scratchpad나 `/tmp`에 만들고, 프로젝트 안에 만들었다면 확인 뒤 지우고 보고한다.
