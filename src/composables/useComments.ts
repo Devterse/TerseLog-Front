@@ -188,8 +188,11 @@ export function useComments(postId: () => number, onChanged: () => void) {
       await commentApi.remove(postId(), comment.id)
       toast.success('댓글이 삭제되었습니다.')
       await loadComments(currentPage.value)
-      if (parentIdForReload && repliesMap[parentIdForReload]?.open) {
-        await loadReplies(parentIdForReload, 1)
+      if (parentIdForReload) {
+        // 삭제 표시된 부모는 마지막 답글과 함께 지워진다. 목록에 없는 부모의 답글은 조회하지 않는다
+        const parentListed = pageData.value?.content.some((c) => c.id === parentIdForReload)
+        if (!parentListed) delete repliesMap[parentIdForReload]
+        else if (repliesMap[parentIdForReload]?.open) await loadReplies(parentIdForReload, 1)
       }
       onChanged()
     } catch (err) {

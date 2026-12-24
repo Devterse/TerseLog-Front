@@ -210,6 +210,43 @@ describe('수정·삭제', () => {
     expect(section.emitted('updated')).toHaveLength(1)
   })
 
+  it('답글을 지워도 부모 댓글이 남아 있으면 답글 목록을 다시 불러온다', async () => {
+    vi.stubGlobal('confirm', () => true)
+    api.on(LIST, () => page([comment(10, '부모 댓글', { replyCount: 2 })]))
+    api.on(REPLIES, () => page([comment(100, '지울 답글', { parentId: 10 }), comment(101, '남는 답글', { parentId: 10 })]))
+    api.on('DELETE /api/v1/posts/1/comments/100', () => {
+      api.on(REPLIES, () => page([comment(101, '남는 답글', { parentId: 10 })]))
+      return {}
+    })
+    const section = await render()
+    await click(section, '답글 2개')
+
+    await click(section, '답글 삭제')
+
+    expect(section.text()).toContain('남는 답글')
+    expect(section.text()).not.toContain('지울 답글')
+  })
+
+  // 백엔드는 삭제 표시된 댓글의 마지막 답글이 지워지면 그 댓글도 함께 지운다
+  it('답글을 지워 부모 댓글도 목록에서 사라지면 그 답글을 다시 조회하지 않는다', async () => {
+    vi.stubGlobal('confirm', () => true)
+    api.on(LIST, () => page([comment(10, '', { deleted: true, user: null, replyCount: 1 })]))
+    api.on(REPLIES, () => page([comment(100, '마지막 답글', { parentId: 10 })]))
+    api.on('DELETE /api/v1/posts/1/comments/100', () => {
+      api.on(LIST, () => page([]))
+      api.on(REPLIES, () => ({ status: 404, message: '등록된 댓글이 없습니다.' }))
+      return {}
+    })
+    const section = await render()
+    await click(section, '답글 1개')
+
+    await click(section, '답글 삭제')
+
+    expect(toasts()).toEqual(['댓글이 삭제되었습니다.'])
+    expect(api.count(REPLIES)).toBe(1)
+    expect(section.emitted('updated')).toHaveLength(1)
+  })
+
   it('확인 창에서 취소하면 삭제하지 않는다', async () => {
     vi.stubGlobal('confirm', () => false)
     const section = await render()
