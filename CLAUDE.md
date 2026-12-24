@@ -44,7 +44,7 @@ src/
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem)
     editor/   마크다운 에디터 조각(EditorToolbar, UploadedImageList)
     settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, DangerZone)
-  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지)
+  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제)
   utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial), latestCall(마지막 호출만 반영)
   test/       테스트 도우미(fakeApi). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```

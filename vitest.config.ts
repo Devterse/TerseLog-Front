@@ -16,5 +16,6 @@ export default defineConfig({
     env: { VITE_API_BASE_URL: '' },
     restoreMocks: true,
     unstubEnvs: true,
+    unstubGlobals: true,
   },
 })
