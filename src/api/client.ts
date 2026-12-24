@@ -84,6 +84,9 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config
 })
 
+// 401이어도 토큰을 갱신해 재시도하지 않는 공개 경로. /logout-all은 로그인이 필요한 API라 재시도 대상이다
+const AUTH_SKIP_PATHS = ['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout']
+
 interface RetryableConfig extends InternalAxiosRequestConfig {
   _retry?: boolean
 }
@@ -95,11 +98,7 @@ apiClient.interceptors.response.use(
     const status = error.response?.status
     const url = originalRequest?.url ?? ''
 
-    // auth 공개 경로(/login, /refresh, /logout 등)는 자동 재시도 제외
-    const isAuthSkipPath =
-      url.includes('/api/v1/auth/login') ||
-      url.includes('/api/v1/auth/refresh') ||
-      url.includes('/api/v1/auth/logout')
+    const isAuthSkipPath = AUTH_SKIP_PATHS.includes(url)
 
     if (status === 401 && originalRequest && !originalRequest._retry && !isAuthSkipPath) {
       originalRequest._retry = true

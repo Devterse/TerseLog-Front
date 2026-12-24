@@ -4,11 +4,11 @@ import AccountForm from '@/components/settings/AccountForm.vue'
 import DangerZone from '@/components/settings/DangerZone.vue'
 import NicknameForm from '@/components/settings/NicknameForm.vue'
 import PasswordForm from '@/components/settings/PasswordForm.vue'
+import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import { useScrollSpy } from '@/composables/useScrollSpy'
 import { useAuthStore } from '@/stores/auth'
-import { avatarInitial } from '@/utils/avatar'
 
 const auth = useAuthStore()
 
@@ -70,12 +70,7 @@ onMounted(async () => {
         aria-label="프로필 요약"
         class="flex scroll-mt-28 flex-wrap items-center gap-4 outline-none"
       >
-        <span
-          class="inline-flex size-14 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-[22px] font-semibold text-fg"
-          aria-hidden="true"
-        >
-          {{ avatarInitial(auth.user.nickname) }}
-        </span>
+        <BaseAvatar :name="auth.user.nickname" size="xl" />
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <p class="flex flex-wrap items-center gap-2 text-[17px] font-semibold tracking-tight text-fg">
             <span class="min-w-0 wrap-anywhere">{{ auth.user.nickname }}</span>

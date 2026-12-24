@@ -39,7 +39,8 @@ const { submitting, error, submit, clearErrors } = useSubmit(
       toast.success('게시판이 등록되었습니다.')
     }
     emit('close')
-    await boardStore.fetchBoards(true)
+    // 저장은 끝났다. 목록 갱신 실패는 boardStore.error로 목록 화면에 표시된다
+    await boardStore.fetchBoards(true).catch(() => {})
   },
   { fallbackError: '게시판 저장에 실패했습니다.' },
 )

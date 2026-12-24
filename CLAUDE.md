@@ -36,7 +36,7 @@ src/
   router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize())
   views/      라우트 단위 화면
   components/ 재사용 UI(AppHeader, CommentSection, MarkdownEditor, PaginationBar, ToastContainer)
-    base/     기본 UI(BaseInput, BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, SegmentedControl, LoadingState, EmptyState, ErrorState)
+    base/     기본 UI(BaseInput, BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, BaseAvatar, SegmentedControl, LoadingState, EmptyState, ErrorState)
     admin/    관리자 화면 패널·모달(AdminBoardsPanel, AdminUsersPanel, BoardFormModal, WithdrawUserModal)
     board/    게시판 화면 조각(BoardHero, PostListItem, PostListToolbar)
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem)
@@ -87,7 +87,7 @@ src/
 - 공용 유틸 클래스: `.text-gradient`(큰 제목), `.title-auth`(인증 화면 h1: 그라데이션 26px), `.glass`(sticky 헤더), `.thin-scroll`/`.no-scrollbar`(가로 스크롤 영역), `.fade-edges`(+`data-fade-start`/`data-fade-end` 속성: 가로 스크롤 가장자리 페이드), `.prose`(마크다운 본문 — 토큰 색이 플러그인 색보다 우선). 폰트는 `font-sans`(Inter + Pretendard), 숫자·코드·메타는 `font-mono`(JetBrains Mono).
 - 제목 규칙: 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증) h1은 `.title-auth`, 콘솔형 화면(관리자·설정) h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
 - base 변형으로 해결한다: 빨간 글자 버튼은 `BaseButton variant="danger-ghost"`(투명)/`"danger-outline"`(테두리), 입력 옆 버튼은 `size="field"`(40px), select는 `BaseSelect`, 카드 안 빈 상태는 `EmptyState size="sm"`, 카드 안 페이지 바는 `PaginationBar compact`. important(`!`)로 base 모양을 덮어쓰지 않는다.
-- 아바타는 `avatarInitial` + `bg-surface-2 border border-line text-fg` 중립 원(색 그라데이션 없음).
+- 아바타는 `BaseAvatar`(이름 첫 글자, 중립 원, 색 그라데이션 없음)를 쓴다. 크기는 `size` prop으로 고른다.
 - 모바일(≤640px)에서 가로 스크롤이 생기지 않게 한다. 아이콘 버튼에는 `aria-label`.
 - 사용자 알림은 `stores/toast`로 한다(`alert()` 금지).
 

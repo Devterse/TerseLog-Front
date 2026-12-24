@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import { postApi } from '@/api/post'
 import CommentSection from '@/components/CommentSection.vue'
+import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ErrorState from '@/components/base/ErrorState.vue'
@@ -12,9 +13,9 @@ import { useReadProgress } from '@/composables/useReadProgress'
 import { useRequest } from '@/composables/useRequest'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { avatarInitial } from '@/utils/avatar'
 import { formatDateTime } from '@/utils/date'
 import { getErrorMessage } from '@/utils/error'
+import { latestCall } from '@/utils/latestCall'
 import { renderSafeMarkdown } from '@/utils/markdown'
 
 const route = useRoute()
@@ -30,24 +31,33 @@ const {
 } = useRequest((id: number) => postApi.get(id).then((res) => res.data), {
   fallbackError: '게시글을 불러오지 못했습니다.',
 })
-// 조용히 다시 불러오는 중(댓글 변경 후)에는 스켈레톤을 보이지 않는다
-const silentRefresh = ref(false)
 const deleting = ref(false)
 const readProgress = useReadProgress()
 
 const postId = computed(() => Number(route.params.postId))
-const showSkeleton = computed(() => loading.value && !silentRefresh.value)
 const canManage = computed(() => auth.canManageResource(post.value?.user.id))
 const renderedBody = computed(() => (post.value ? renderSafeMarkdown(post.value.content) : ''))
 
-async function fetchPost(silent = false) {
+async function fetchPost() {
   if (!Number.isInteger(postId.value) || postId.value <= 0) {
     error.value = '올바르지 않은 게시글 주소입니다.'
     return
   }
-  silentRefresh.value = silent
   const result = await execute(postId.value)
   if (result) document.title = `${result.title} — TerseLog`
+}
+
+// 댓글 변경 후 댓글 수 등을 조용히 갱신한다. 실패하거나 그 사이 다른 글로 이동했으면 보고 있던 화면을 그대로 둔다
+const nextRefresh = latestCall()
+async function refreshPost() {
+  const isLatest = nextRefresh()
+  const id = postId.value
+  try {
+    const res = await postApi.get(id)
+    if (isLatest() && postId.value === id) post.value = res.data
+  } catch {
+    // 댓글 작업 자체는 성공했으므로 오류를 띄우지 않는다
+  }
 }
 
 async function handleDelete() {
@@ -81,7 +91,7 @@ watch(postId, () => fetchPost(), { immediate: true })
   </div>
 
   <div class="mx-auto max-w-[680px] px-4 pt-14 pb-28 sm:px-6 sm:pt-[72px]">
-    <LoadingState v-if="showSkeleton" message="게시글을 불러오는 중..." padding="lg" />
+    <LoadingState v-if="loading" message="게시글을 불러오는 중..." padding="lg" />
 
     <ErrorState v-else-if="error" :message="error" title="게시글을 표시할 수 없습니다" size="lg">
       <template #action>
@@ -116,12 +126,7 @@ watch(postId, () => fetchPost(), { immediate: true })
 
         <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-8">
           <span class="flex min-w-0 items-center gap-2.5 text-sm">
-            <span
-              class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-[13px] font-semibold text-fg"
-              aria-hidden="true"
-            >
-              {{ avatarInitial(post.user.nickname) }}
-            </span>
+            <BaseAvatar :name="post.user.nickname" size="lg" />
             <span class="truncate font-medium text-fg">{{ post.user.nickname }}</span>
           </span>
 
@@ -150,7 +155,7 @@ watch(postId, () => fetchPost(), { immediate: true })
       <CommentSection
         :post-id="post.id"
         :comment-count="post.commentCnt"
-        @updated="fetchPost(true)"
+        @updated="refreshPost"
       />
     </article>
   </div>
