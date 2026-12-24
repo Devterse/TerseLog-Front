@@ -247,6 +247,27 @@ describe('수정·삭제', () => {
     expect(section.emitted('updated')).toHaveLength(1)
   })
 
+  it('마지막 페이지에 하나 남은 댓글을 지우면 앞 페이지를 보여준다', async () => {
+    vi.stubGlobal('confirm', () => true)
+    api.on(LIST, (req) =>
+      Number(req.params.page) === 1 ? page([comment(10, '앞 페이지 댓글')], 1, 2) : page([comment(30, '하나 남은 댓글')], 2, 2),
+    )
+    api.on('DELETE /api/v1/posts/1/comments/30', () => {
+      // 없어진 페이지를 조회하면 백엔드는 빈 목록을 200으로 준다
+      api.on(LIST, (req) => (Number(req.params.page) === 1 ? page([comment(10, '앞 페이지 댓글')]) : page([], 2, 1)))
+      return {}
+    })
+    const section = await render()
+    await click(section, '2')
+    expect(section.text()).toContain('하나 남은 댓글')
+
+    await click(section, '댓글 삭제')
+
+    expect(section.text()).toContain('앞 페이지 댓글')
+    expect(section.text()).not.toContain('아직 등록된 댓글이 없습니다')
+    expect(section.emitted('updated')).toHaveLength(1)
+  })
+
   it('확인 창에서 취소하면 삭제하지 않는다', async () => {
     vi.stubGlobal('confirm', () => false)
     const section = await render()
