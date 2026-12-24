@@ -141,7 +141,8 @@ async function handleLogout() {
           </IconButton>
         </template>
 
-        <template v-else>
+        <!-- 첫 복원이 끝나 로그인 여부를 알 때까지는 비워 둔다 -->
+        <template v-else-if="auth.initialized || auth.restoreAttempted">
           <RouterLink
             to="/login"
             class="inline-flex h-[34px] items-center rounded-lg px-2.5 text-sm text-fg-2 transition-colors hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-3"
