@@ -1,10 +1,10 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { describe, expect, it } from 'vitest'
-import { normalizeApiError } from '@/utils/error'
+import { getErrorMessage, normalizeApiError } from '@/utils/error'
 
-function httpError(status: number, data: unknown) {
+function httpError(status: number, data: unknown, headers: Record<string, string> = {}) {
   const config = {} as InternalAxiosRequestConfig
-  const response: AxiosResponse = { status, data, statusText: '', headers: {}, config }
+  const response: AxiosResponse = { status, data, statusText: '', headers, config }
   return new AxiosError('원래 문구', undefined, config, null, response)
 }
 
@@ -38,5 +38,35 @@ describe('normalizeApiError', () => {
 
   it('백엔드 형식이 아닌 응답(프록시 HTML 등)은 HTTP 상태로 표시한다', () => {
     expect(normalizeApiError(httpError(502, '<html>'))).toMatchObject({ status: 502, code: 'HTTP_502' })
+  })
+})
+
+describe('getErrorMessage의 오류 번호', () => {
+  const body = { code: '9999', message: '서버 오류', data: null }
+
+  it('서버 오류(5xx)면 문의할 때 쓸 오류 번호를 붙인다', () => {
+    const err = normalizeApiError(httpError(500, { ...body, status: 500, traceId: 'abc123' }))
+
+    expect(getErrorMessage(err, '실패')).toBe('서버 오류\n오류 번호: abc123')
+  })
+
+  it('본문이 백엔드 형식이 아니면 X-Trace-Id 헤더의 번호를 쓴다', () => {
+    const err = normalizeApiError(
+      httpError(500, { status: 500, error: 'Internal Server Error' }, { 'x-trace-id': 'def456' }),
+    )
+
+    expect(getErrorMessage(err, '실패')).toContain('오류 번호: def456')
+  })
+
+  it('입력·로그인 오류 같은 4xx에는 붙이지 않는다', () => {
+    const err = normalizeApiError(httpError(400, { ...body, status: 400, traceId: 'abc123' }))
+
+    expect(getErrorMessage(err, '실패')).toBe('서버 오류')
+  })
+
+  it('번호가 없는 서버 오류(프록시 등)는 문구만 보여준다', () => {
+    const err = normalizeApiError(httpError(502, '<html>'))
+
+    expect(getErrorMessage(err, '실패')).not.toContain('오류 번호')
   })
 })

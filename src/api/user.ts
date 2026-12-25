@@ -18,10 +18,6 @@ export const userApi = {
     return api.get<UserResponse>('/api/v1/users/me')
   },
 
-  getById(id: number): Promise<ResponseDto<UserResponse>> {
-    return api.get<UserResponse>(`/api/v1/users/${id}`)
-  },
-
   getAll(params: PagingParams = {}): Promise<ResponseDto<PageResponse<UserResponse>>> {
     return api.get<PageResponse<UserResponse>>('/api/v1/users', { params })
   },

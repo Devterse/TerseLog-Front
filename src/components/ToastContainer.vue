@@ -33,7 +33,7 @@ const DOT = {
         class="pointer-events-auto flex items-start gap-3 rounded-xl border border-line-strong bg-elevated px-4 py-3 text-sm shadow-overlay"
       >
         <span class="mt-[7px] size-1.5 shrink-0 rounded-full" :class="DOT[item.type]" aria-hidden="true" />
-        <span class="flex-1 leading-snug text-fg">
+        <span class="min-w-0 flex-1 leading-snug whitespace-pre-line wrap-anywhere text-fg">
           <span class="sr-only">{{ PREFIX[item.type] }} </span>{{ item.message }}
         </span>
         <button

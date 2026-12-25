@@ -56,12 +56,12 @@ src/
 - HTTP 호출은 **`src/api/*` 모듈에서만** 한다. view·component·store에서 axios를 직접 쓰지 않는다. API 함수는 `client.ts`의 `api.get/post/put/patch/delete` 헬퍼(응답 본문 `ResponseDto<T>` 반환)로 쓴다.
 - 인증이 필요한 호출은 `apiClient`, 토큰 갱신처럼 인터셉터를 타면 안 되는 호출만 `rawClient`.
 - API 함수는 `ResponseDto<T>`를 반환하고, 호출부는 `res.data`를 쓴다. 쿼리 파라미터는 빈 값을 빼고 보낸다(`postApi.getList` 패턴). page는 **1부터**.
-- 오류는 인터셉터가 `ApiError`(status, code, fieldErrors)로 정규화한다. 화면 분기는 **`code`로** 한다(`message` 문구는 계약이 아님). 검증 오류(`1001`)는 `fieldErrors`로 필드 옆에 표시한다.
+- 오류는 인터셉터가 `ApiError`(status, code, fieldErrors, traceId)로 정규화한다. 화면 분기는 **`code`로** 한다(`message` 문구는 계약이 아님). 검증 오류(`1001`)는 `fieldErrors`로 필드 옆에 표시한다.
 - 401 → 단일 비행 refresh 후 1회 재시도는 `client.ts`에만 있다. 이 흐름을 다른 곳에 복제하지 않는다. refresh가 401이면 세션을 정리하고, 연결 실패·429·5xx면 세션을 유지한 채 오류를 던진다(세션 복원은 이후 요청이 성공하거나 화면을 이동할 때 `auth.initialize()`가 다시 시도한다).
 
 ### API 계약 (백엔드와의 동기화)
 - 새 화면·필드를 만들기 전에 백엔드 컨트롤러·DTO·`XxxCode`를 읽어 URL, 메서드, 요청 필드(필수 여부), 응답 필드(null 가능 여부), 상태 코드, 응답 코드를 확인한다. 추측으로 타입을 만들지 않는다.
-- `types/api.ts`는 백엔드 DTO의 필드명·타입·nullable을 그대로 따른다(Java `Long/Integer`→`number`, `LocalDateTime`→`string`, nullable→`| null`).
+- `types/api.ts`는 백엔드 DTO의 필드명·타입·nullable을 그대로 따른다(Java `Long/Integer`→`number`, 날짜 `Instant`→`string`(UTC, 예: `2026-12-14T10:00:00Z`), nullable→`| null`).
 - PUT은 수정 가능한 필드를 **모두** 보낸다(백엔드 규칙: 생략 = 400). 부분 변경은 백엔드의 PATCH 하위 경로를 쓴다.
 - 백엔드에 없는 API가 필요하면 프론트에서 우회 구현하지 말고 "백엔드 변경 필요"로 보고한다. **프론트 에이전트는 백엔드 저장소를 수정하지 않는다.**
 - README "연동된 백엔드 API 요약"은 연동 범위가 바뀌면 같은 변경에서 고친다.
@@ -78,7 +78,7 @@ src/
 - 서버 상태는 화면 단위로 `loading / error / data`를 갖고, 빈 상태·오류 상태·로딩 상태를 모두 그린다.
 - 라우트 파라미터 변경(같은 컴포넌트 재사용: `/boards/1`→`/boards/2`)에 반응하도록 `watch(() => route.params...)`로 다시 불러온다.
 - 날짜·아바타·검증은 `utils/`의 기존 함수를 쓴다. 같은 로직을 view에 다시 만들지 않는다.
-- 조회는 `useRequest`(마지막 호출만 반영), 폼 제출은 `useSubmit`(이중 제출 방지, `clearErrors()` → 클라이언트 검증 → `submit()` 순서)을 쓴다. 오류 문구는 `getErrorMessage(err, fallback)`로 만든다.
+- 조회는 `useRequest`(마지막 호출만 반영), 폼 제출은 `useSubmit`(이중 제출 방지, `clearErrors()` → 클라이언트 검증 → `submit()` 순서)을 쓴다. 오류 문구는 `getErrorMessage(err, fallback)`로 만든다(5xx면 문의용 오류 번호 `traceId`가 붙는다).
   - 예외: 오류를 토스트로만 보여주는 동작(삭제, 댓글 등록 등)과 오류 `code`로 분기하는 제출(LoginView `a022`)은 `try/catch` + `getErrorMessage`를 쓴다.
 
 ### 테스트

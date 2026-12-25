@@ -15,6 +15,7 @@ interface FakeReply {
   code?: string
   message?: string
   data?: unknown
+  traceId?: string | null
 }
 
 type Handler = (req: FakeRequest) => FakeReply | Promise<FakeReply>
@@ -42,8 +43,8 @@ export function createFakeApi(clients = { apiClient, rawClient }) {
     const handler = handlers.get(`${req.method} ${req.url}`)
     if (!handler) throw new Error(`가짜 응답이 없는 요청: ${req.method} ${req.url}`)
 
-    const { status = 200, code = '0000', message = 'ok', data = null } = await handler(req)
-    const body: ResponseDto<unknown> = { success: status < 400, status, code, message, data }
+    const { status = 200, code = '0000', message = 'ok', data = null, traceId = null } = await handler(req)
+    const body: ResponseDto<unknown> = { success: status < 400, status, code, message, data, traceId }
     const response: AxiosResponse = { data: body, status, statusText: '', headers: {}, config }
     if (status >= 400) {
       throw new AxiosError(message, undefined, config, null, response)

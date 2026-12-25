@@ -9,6 +9,8 @@ export interface ResponseDto<T> {
   code: string
   message: string
   data: T
+  // 요청 추적 ID. 서버 로그에서 이 요청을 찾는 번호(응답 헤더 X-Trace-Id와 같은 값)
+  traceId: string | null
 }
 
 export interface ValidationError {

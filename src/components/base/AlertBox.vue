@@ -34,6 +34,6 @@ const iconComponent = computed(() => ICON[props.variant])
       :class="[size === 'sm' ? 'mt-px' : 'mt-0.5', variant === 'info' && 'text-accent']"
       aria-hidden="true"
     />
-    <div class="min-w-0 flex-1"><slot /></div>
+    <div class="min-w-0 flex-1 whitespace-pre-line wrap-anywhere"><slot /></div>
   </div>
 </template>
