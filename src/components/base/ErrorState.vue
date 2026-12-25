@@ -12,7 +12,7 @@ withDefaults(defineProps<{ message: string; title?: string; size?: 'md' | 'lg' }
     :class="size === 'lg' ? 'py-16' : 'py-14'"
   >
     <h3 v-if="title" class="mb-1.5 text-[15px] font-semibold tracking-tight text-fg">{{ title }}</h3>
-    <p class="mb-5 text-sm text-muted">{{ message }}</p>
+    <p class="mb-5 text-sm whitespace-pre-line wrap-anywhere text-muted">{{ message }}</p>
     <slot name="action" />
   </div>
 </template>

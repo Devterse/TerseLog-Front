@@ -6,7 +6,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { ApiError } from '@/utils/error'
+import { ApiError, getErrorMessage } from '@/utils/error'
 
 const route = useRoute()
 const router = useRouter()
@@ -50,7 +50,7 @@ async function handleSubmit() {
     router.replace(safeRedirect(route.query.redirect))
   } catch (err) {
     if (err instanceof ApiError) {
-      errorMessage.value = err.message
+      errorMessage.value = getErrorMessage(err, '로그인 중 오류가 발생했습니다.')
       emailNotVerified.value = err.code === 'a022'
     } else {
       errorMessage.value = '로그인 중 오류가 발생했습니다.'

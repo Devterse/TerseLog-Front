@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { TRACE_ID_LABEL } from '@/utils/error'
 
 export type ToastType = 'success' | 'error' | 'info'
 
@@ -26,7 +27,8 @@ export const useToastStore = defineStore('toast', () => {
   }
 
   function error(message: string) {
-    show(message, 'error', 4800)
+    // 오류 번호가 있으면 옮겨 적을 수 있게 오래 보여준다
+    show(message, 'error', message.includes(TRACE_ID_LABEL) ? 20000 : 4800)
   }
 
   function info(message: string) {
