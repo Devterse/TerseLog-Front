@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, Trash2 } from 'lucide-vue-next'
+import { Pencil, Trash2 } from '@lucide/vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import CommentForm from '@/components/comment/CommentForm.vue'

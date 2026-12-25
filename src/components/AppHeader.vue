@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isNavigationFailure, NavigationFailureType, RouterLink, useRoute, useRouter } from 'vue-router'
-import { LogOut, Moon, Shield, Sun } from 'lucide-vue-next'
+import { LogOut, Moon, Shield, Sun } from '@lucide/vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'

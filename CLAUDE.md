@@ -17,7 +17,8 @@ TerseLog 블로그의 **브라우저 SPA 프론트엔드**(Vue 3). 백엔드 RES
 - Vite 6 (dev 포트 `5173` strictPort, `/api`·`/images` → `VITE_API_PROXY_TARGET` 프록시)
 - Vue Router 4 (`createWebHistory`, 라우트 전부 lazy import), Pinia 3 (setup store)
 - Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`, `dark` = `.dark` 클래스 variant) — 설정 파일 없이 `src/styles/main.css`의 `@theme`/`@custom-variant`
-- Axios, markdown-it(`html: false`) + DOMPurify, lucide-vue-next 아이콘
+- Axios, markdown-it(`html: false`) + DOMPurify, @lucide/vue 아이콘
+- `package.json`의 `overrides`는 `@tailwindcss/typography`가 고정한 `postcss-selector-parser` 6.0.10의 보안 경고 때문이다. typography가 6.1.6 이상을 쓰면 지운다
 - 테스트는 Vitest + @vue/test-utils + jsdom(`vitest.config.ts`). 린터는 **없음**. 검증 수단은 `type-check`, `test`, `build`, 실제 기동 확인이다.
 
 ## 명령어

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight } from '@lucide/vue'
 
 // compact: 위 여백 없음(카드 하단 등 부모가 여백을 정할 때)
 const props = defineProps<{

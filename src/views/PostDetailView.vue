@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { Pencil, Trash2 } from 'lucide-vue-next'
+import { Pencil, Trash2 } from '@lucide/vue'
 import { postApi } from '@/api/post'
 import CommentSection from '@/components/CommentSection.vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'

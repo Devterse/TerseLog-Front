@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Bold, Code, Heading2, ImagePlus, Italic, Link as LinkIcon, List, Quote } from 'lucide-vue-next'
+import { Bold, Code, Heading2, ImagePlus, Italic, Link as LinkIcon, List, Quote } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import SegmentedControl from '@/components/base/SegmentedControl.vue'

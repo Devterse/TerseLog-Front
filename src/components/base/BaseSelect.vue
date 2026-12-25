@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends string | number">
 import { computed, useAttrs, useId } from 'vue'
-import { ChevronDown } from 'lucide-vue-next'
+import { ChevronDown } from '@lucide/vue'
 
 // BaseInput과 같은 모양의 select. <option>은 기본 슬롯에 넣는다.
 // - size: md 40px · sm 32px

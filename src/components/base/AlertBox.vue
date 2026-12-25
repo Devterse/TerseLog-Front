@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-vue-next'
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from '@lucide/vue'
 
 // 상태색/8 배경 + 상태색/25 테두리 + 아이콘. icon=false면 아이콘 없이 그린다
 const props = withDefaults(
