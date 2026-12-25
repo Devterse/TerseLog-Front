@@ -12,6 +12,7 @@ import IconButton from '@/components/base/IconButton.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import SegmentedControl from '@/components/base/SegmentedControl.vue'
 import { useSubmit } from '@/composables/useSubmit'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
 import { useToastStore } from '@/stores/toast'
@@ -61,6 +62,19 @@ const form = reactive({
   content: '',
 })
 
+// 불러오거나 저장한 시점의 값. 지금 값과 다르면 저장하지 않은 내용이 있는 것이다
+const savedForm = ref({ ...form })
+function markSaved() {
+  savedForm.value = { ...form }
+}
+const dirty = computed(
+  () =>
+    form.boardId !== savedForm.value.boardId ||
+    form.title !== savedForm.value.title ||
+    form.content !== savedForm.value.content,
+)
+useUnsavedGuard(dirty)
+
 // 수정 모드에서는 권한이 없어도 원래 게시판은 남긴다
 const selectableBoards = computed(() =>
   boardStore.boards.filter(
@@ -77,6 +91,7 @@ async function init() {
   loadError.value = null
   clearErrors()
   Object.assign(form, { boardId: 0, title: '', content: '' })
+  markSaved()
   originalBoardId.value = null
   try {
     await boardStore.fetchBoards()
@@ -94,6 +109,7 @@ async function init() {
       originalBoardId.value = post.board.id
       form.title = post.title
       form.content = post.content
+      markSaved()
     } else {
       const board = boardStore.getById(Number(route.params.boardId))
       if (!board) {
@@ -105,6 +121,7 @@ async function init() {
         return
       }
       form.boardId = board.id
+      markSaved()
     }
   } catch (err) {
     if (!isLatest()) return
@@ -126,10 +143,12 @@ const {
   async (title: string) => {
     if (isEditMode.value && postId.value) {
       await postApi.update(postId.value, { boardId: form.boardId, title, content: form.content })
+      markSaved()
       toast.success('게시글이 수정되었습니다.')
       router.replace({ name: 'post-detail', params: { postId: postId.value } })
     } else {
       const res = await postApi.create(form.boardId, { title, content: form.content })
+      markSaved()
       toast.success('게시글이 등록되었습니다.')
       router.replace({ name: 'post-detail', params: { postId: res.data } })
     }
