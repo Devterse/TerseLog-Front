@@ -6,7 +6,7 @@ export interface UploadedImage {
 </script>
 
 <script setup lang="ts">
-import { Trash2 } from 'lucide-vue-next'
+import { Trash2 } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import { resolveImageUrl } from '@/utils/markdown'

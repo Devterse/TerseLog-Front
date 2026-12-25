@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search, X } from 'lucide-vue-next'
+import { Search, X } from '@lucide/vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import SegmentedControl from '@/components/base/SegmentedControl.vue'

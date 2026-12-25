@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronLeft } from 'lucide-vue-next'
+import { ChevronLeft } from '@lucide/vue'
 import { postApi } from '@/api/post'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import AlertBox from '@/components/base/AlertBox.vue'

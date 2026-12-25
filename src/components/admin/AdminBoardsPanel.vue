@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { FolderPlus, Lock } from 'lucide-vue-next'
+import { FolderPlus, Lock } from '@lucide/vue'
 import { boardApi } from '@/api/board'
 import BoardFormModal from '@/components/admin/BoardFormModal.vue'
 import AlertBox from '@/components/base/AlertBox.vue'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { ImageUp } from 'lucide-vue-next'
+import { ImageUp } from '@lucide/vue'
 import EditorToolbar from '@/components/editor/EditorToolbar.vue'
 import UploadedImageList, { type UploadedImage } from '@/components/editor/UploadedImageList.vue'
 import { imageApi } from '@/api/image'

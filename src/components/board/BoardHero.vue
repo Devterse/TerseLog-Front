@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { Lock } from 'lucide-vue-next'
+import { Lock } from '@lucide/vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import type { BoardResponse, PostSummaryResponse } from '@/types/api'
