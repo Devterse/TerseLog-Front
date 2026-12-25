@@ -10,6 +10,7 @@ import { useSubmit } from '@/composables/useSubmit'
 import { useBoardStore } from '@/stores/board'
 import { useToastStore } from '@/stores/toast'
 import type { BoardResponse, BoardWritePermission } from '@/types/api'
+import { LIMITS } from '@/utils/validation'
 
 // board가 null이면 새 게시판 등록, 있으면 수정
 const props = defineProps<{ open: boolean; board: BoardResponse | null }>()
@@ -78,7 +79,7 @@ async function handleSave() {
         v-model="form.name"
         label="게시판 이름"
         size="md"
-        maxlength="255"
+        :maxlength="LIMITS.BOARD_NAME_MAX"
         placeholder="예: 개발 노트, 공지사항"
       />
       <BaseInput
@@ -86,7 +87,7 @@ async function handleSave() {
         v-model="form.description"
         label="설명"
         size="md"
-        maxlength="255"
+        :maxlength="LIMITS.BOARD_DESC_MAX"
         placeholder="게시판에 대한 간단한 설명"
       />
 

@@ -11,10 +11,6 @@ export const boardApi = {
     return api.get<BoardResponse[]>('/api/v1/boards')
   },
 
-  get(boardId: number): Promise<ResponseDto<BoardResponse>> {
-    return api.get<BoardResponse>(`/api/v1/boards/${boardId}`)
-  },
-
   create(payload: BoardCreateRequest): Promise<ResponseDto<number>> {
     return api.post<number>('/api/v1/boards', payload)
   },
