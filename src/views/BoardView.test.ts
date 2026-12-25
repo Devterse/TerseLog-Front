@@ -35,6 +35,7 @@ function post(id: number): PostSummaryResponse {
 function boardWith(totalPages: number) {
   api.on(POSTS, (req) => {
     const page = Number(req.params.page)
+    if (page > 2147483647) return { status: 400, code: '1001', message: '입력값이 올바르지 않습니다.' }
     const content = page <= totalPages ? [post(page)] : []
     return {
       data: { content, page, size: 10, totalElements: totalPages, totalPages, first: page === 1, last: page >= totalPages },
@@ -67,6 +68,15 @@ describe('없는 페이지 주소', () => {
     expect(view.text()).toContain('글 3')
     expect(view.text()).not.toContain('아직 게시글이 없습니다')
     expect(router.currentRoute.value.query).toEqual({ page: '3', sortType: 'HITS' })
+  })
+
+  it.each(['2147483648', '99999999999999999999'])('백엔드가 받을 수 없는 큰 번호(%s)여도 마지막 페이지를 보여준다', async (page) => {
+    boardWith(3)
+
+    const { view, router } = await open(`/boards/1?page=${page}`)
+
+    expect(view.text()).toContain('글 3')
+    expect(router.currentRoute.value.query.page).toBe('3')
   })
 
   it('빈 게시판이면 글이 없다고 안내한다', async () => {
