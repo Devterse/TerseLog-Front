@@ -86,7 +86,8 @@ export function useComments(postId: () => number, onChanged: () => void) {
     return repliesMap[parentId]
   }
 
-  async function loadReplies(parentId: number, page = 1) {
+  // toLast: 조회해 보니 뒤에 페이지가 더 있으면 마지막 페이지를 불러온다
+  async function loadReplies(parentId: number, page = 1, toLast = false) {
     const isLatest = nextRepliesLoad(parentId)
     const state = ensureReplyState(parentId)
     state.open = true
@@ -95,6 +96,16 @@ export function useComments(postId: () => number, onChanged: () => void) {
     try {
       const res = await commentApi.getReplies(postId(), parentId, { page, size: 20 })
       if (!isLatest()) return
+      const { totalPages, content } = res.data
+      if (toLast && totalPages > page) {
+        await loadReplies(parentId, totalPages)
+        return
+      }
+      // 삭제로 없어진 페이지면 남아 있는 마지막 페이지를 불러온다(loadComments와 같은 규칙)
+      if (!content.length && page > 1) {
+        await loadReplies(parentId, Math.max(1, Math.min(totalPages, page - 1)))
+        return
+      }
       state.data = res.data
       state.page = res.data.page
     } catch (err) {
@@ -148,7 +159,8 @@ export function useComments(postId: () => number, onChanged: () => void) {
       replyTargetId.value = null
       toast.success('답글이 등록되었습니다.')
       await loadComments(currentPage.value)
-      await loadReplies(parentId, 1)
+      // 답글은 오래된 순이라 새 답글은 마지막 페이지에 있다
+      await loadReplies(parentId, repliesMap[parentId]?.data?.totalPages || 1, true)
       onChanged()
     } catch (err) {
       toast.error(getErrorMessage(err, '답글 등록에 실패했습니다.'))
@@ -197,7 +209,9 @@ export function useComments(postId: () => number, onChanged: () => void) {
         // 삭제 표시된 부모는 마지막 답글과 함께 지워진다. 목록에 없는 부모의 답글은 조회하지 않는다
         const parentListed = pageData.value?.content.some((c) => c.id === parentIdForReload)
         if (!parentListed) delete repliesMap[parentIdForReload]
-        else if (repliesMap[parentIdForReload]?.open) await loadReplies(parentIdForReload, 1)
+        else if (repliesMap[parentIdForReload]?.open) {
+          await loadReplies(parentIdForReload, repliesMap[parentIdForReload].page)
+        }
       }
       onChanged()
     } catch (err) {
