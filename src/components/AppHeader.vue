@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { isNavigationFailure, NavigationFailureType, RouterLink, useRoute, useRouter } from 'vue-router'
 import { LogOut, Moon, Shield, Sun } from 'lucide-vue-next'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -70,9 +70,11 @@ watch(
 )
 
 async function handleLogout() {
+  // 먼저 이동한다. 쓰던 글이 있어 이동을 취소하면 로그아웃도 하지 않는다
+  const failure = await router.push({ name: 'home' })
+  if (isNavigationFailure(failure, NavigationFailureType.aborted)) return
   await auth.logout()
   toast.info('로그아웃되었습니다.')
-  router.push({ name: 'home' })
 }
 </script>
 

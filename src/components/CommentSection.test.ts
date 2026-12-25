@@ -166,6 +166,26 @@ describe('답글', () => {
     expect(section.emitted('updated')).toHaveLength(1)
   })
 
+  // 답글은 오래된 순이라 새 답글은 마지막 페이지에 있다
+  it('답글이 여러 페이지면 등록한 뒤 새 답글이 있는 마지막 페이지를 보여준다', async () => {
+    let created = false
+    api.on(REPLIES, (req) => {
+      if (Number(req.params.page) === 2) return page([comment(121, '새 답글', { parentId: 10 })], 2, 2)
+      return page([comment(100, '첫 답글', { parentId: 10 })], 1, created ? 2 : 1)
+    })
+    api.on(CREATE, () => {
+      created = true
+      return { data: 121 }
+    })
+    const section = await render()
+
+    await click(section, '답글 달기')
+    await section.get('[aria-label="답글 쓰기"]').setValue('새 답글')
+    await click(section, '답글 등록')
+
+    expect(section.text()).toContain('새 답글')
+  })
+
   it('답글을 수정하면 답글 목록만 다시 불러온다', async () => {
     api.on('PUT /api/v1/posts/1/comments/100', () => ({}))
     const section = await render()
@@ -224,6 +244,34 @@ describe('수정·삭제', () => {
     await click(section, '답글 삭제')
 
     expect(section.text()).toContain('남는 답글')
+    expect(section.text()).not.toContain('지울 답글')
+  })
+
+  it.each([
+    ['남은 답글이 있으면 보던 페이지에 머문다', [comment(122, '2페이지 답글', { parentId: 10 })], '2페이지 답글'],
+    ['그 페이지가 비면 앞 페이지를 보여준다', [], '1페이지 답글'],
+  ])('답글 2페이지에서 지운 뒤 %s', async (_name, rest, expected) => {
+    vi.stubGlobal('confirm', () => true)
+    const removed = comment(121, '지울 답글', { parentId: 10 })
+    let second = [removed, ...rest]
+    api.on(LIST, () => page([comment(10, '부모 댓글', { user: null, deleted: true, replyCount: 22 })]))
+    api.on(REPLIES, (req) => {
+      const totalPages = second.length ? 2 : 1
+      return Number(req.params.page) === 2
+        ? page(second, 2, totalPages)
+        : page([comment(100, '1페이지 답글', { parentId: 10 })], 1, totalPages)
+    })
+    api.on('DELETE /api/v1/posts/1/comments/121', () => {
+      second = rest
+      return {}
+    })
+    const section = await render()
+    await click(section, '답글 22개')
+    await click(section, '2')
+
+    await click(section, '답글 삭제')
+
+    expect(section.text()).toContain(expected)
     expect(section.text()).not.toContain('지울 답글')
   })
 

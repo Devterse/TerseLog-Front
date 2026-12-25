@@ -52,6 +52,13 @@ describe('위험한 입력 무력화', () => {
 })
 
 describe('정상 마크다운', () => {
+  it('넓은 표가 페이지를 밀지 않게 가로 스크롤 영역으로 감싼다', () => {
+    const root = render('| 가 | 나 |\n|---|---|\n| 1 | 2 |\n\n다음 문단')
+
+    expect(root.querySelector('.table-scroll > table td')?.textContent).toBe('1')
+    expect(root.querySelector('.table-scroll')?.textContent).not.toContain('다음 문단')
+  })
+
   it('제목·강조·목록·코드를 그린다', () => {
     const root = render('# 제목\n\n**굵게**\n\n- 항목\n\n```\n<b>코드</b>\n```')
 

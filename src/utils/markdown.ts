@@ -26,6 +26,10 @@ md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
   return defaultLinkOpen(tokens, idx, options, env, self)
 }
 
+// 좁은 화면에서 넓은 표가 페이지 전체를 밀지 않게, 표만 가로로 스크롤되는 영역으로 감싼다
+md.renderer.rules.table_open = () => '<div class="table-scroll thin-scroll"><table>\n'
+md.renderer.rules.table_close = () => '</table></div>\n'
+
 export function resolveImageUrl(url: string): string {
   if (!url) return ''
   if (/^https?:\/\//i.test(url)) return url

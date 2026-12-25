@@ -34,8 +34,9 @@ export function useBoardQuery(activeBoardId: MaybeRefOrGetter<number | null>) {
     page.value = Number.isInteger(qPage) && qPage >= 1 ? qPage : 1
   }
 
-  // RECENT·page 1은 생략하고, searchType은 keyValue가 있을 때만 넣는다. page를 주지 않으면 1페이지로 간다
-  function pushQuery(overrides: Partial<QueryOverrides> = {}) {
+  // RECENT·page 1은 생략하고, searchType은 keyValue가 있을 때만 넣는다. page를 주지 않으면 1페이지로 간다.
+  // replace: 잘못된 주소를 고칠 때처럼 뒤로 가기에 남기지 않는다
+  function pushQuery(overrides: Partial<QueryOverrides> = {}, { replace = false } = {}) {
     const targetBoardId = overrides.boardId ?? toValue(activeBoardId)
     if (!targetBoardId) return
 
@@ -52,7 +53,7 @@ export function useBoardQuery(activeBoardId: MaybeRefOrGetter<number | null>) {
     }
     if (nextPage > 1) query.page = String(nextPage)
 
-    router.push({ name: 'board', params: { boardId: targetBoardId }, query })
+    router.push({ name: 'board', params: { boardId: targetBoardId }, query, replace })
   }
 
   return { searchType, searchInput, sortType, page, syncFromQuery, pushQuery }

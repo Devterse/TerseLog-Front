@@ -85,6 +85,13 @@ watch(postsPage, (p) => {
   if (sortType.value === 'RECENT' && page.value === 1) latestPost.value = first
 })
 
+// 없는 페이지 주소(?page=999, 글이 지워져 줄어든 페이지)면 남아 있는 마지막 페이지로 보낸다
+const missingPage = computed(() => page.value > 1 && postsPage.value?.content.length === 0)
+watch(postsPage, (p) => {
+  if (!p || !missingPage.value || (route.name !== 'home' && route.name !== 'board')) return
+  pushQuery({ page: Math.max(1, Math.min(p.totalPages, page.value - 1)) }, { replace: true })
+})
+
 function loadBoards(force = false) {
   // 실패는 boardStore.error로 화면에 표시된다
   boardStore.fetchBoards(force).catch(() => {})
@@ -132,7 +139,7 @@ watch(
           @sort="(s) => pushQuery({ sortType: s, page: 1 })"
         />
 
-        <BaseCard v-if="loadingPosts" padding="none">
+        <BaseCard v-if="loadingPosts || missingPage" padding="none">
           <LoadingState message="글 목록을 불러오는 중..." padding="lg" />
         </BaseCard>
 
