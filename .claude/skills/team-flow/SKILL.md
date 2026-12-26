@@ -30,7 +30,7 @@ disable-model-invocation: true
 
 ### 넘겨주기 양식
 ```
-[대상] 프론트: /Users/ooks/Documents/workspace/TerseLog-Front, 백엔드(읽기 전용): /Users/ooks/Documents/workspace/TerseLog
+[대상] 프론트: <프론트 저장소 루트의 절대 경로>, 백엔드(읽기 전용): <`CLAUDE.md` "백엔드 위치"에서 찾은 절대 경로>
 [요청 원문] <그대로>
 [변경 파일] <developer 보고 원문>
 [변경 이유(계획과 다른 점)] <원문 또는 "없음">

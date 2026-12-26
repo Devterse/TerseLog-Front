@@ -1,6 +1,10 @@
 # CLAUDE.md
 
-TerseLog 블로그의 **브라우저 SPA 프론트엔드**(Vue 3). 백엔드 REST API는 `/Users/ooks/Documents/workspace/TerseLog`(이하 **백엔드**)에 있다.
+TerseLog 블로그의 **브라우저 SPA 프론트엔드**(Vue 3). 백엔드 REST API는 별도 저장소 `Devterse/TerseLog`(이하 **백엔드**)에 있다.
+- **백엔드 위치**: 아래 순서로 찾아 처음 있는 것을 쓴다. 이 문서와 `.claude/`의 "백엔드", `<백엔드>`는 모두 이 위치를 뜻한다.
+  1. `/Users/ooks/Documents/workspace/TerseLog` (Mac)
+  2. 프론트 저장소 루트 기준 `../TerseLog` (클라우드처럼 두 저장소를 나란히 받은 환경)
+  3. 둘 다 없으면 GitHub `https://github.com/Devterse/TerseLog`의 `main`을 프로젝트 밖 임시 폴더에 clone해 읽는다. 이것도 안 되면 추측하지 말고 "백엔드 확인 불가"로 보고한다.
 - 배포 계획: 프론트는 Cloudflare Pages(`blog.`), 백엔드는 Oracle Cloud(`api.`). 같은 사이트여야 Refresh Token 쿠키(`SameSite=Strict`·`Secure`)가 전달된다.
 모든 답변과 보고는 **한국어**로 한다.
 
