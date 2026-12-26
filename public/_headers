@@ -1,0 +1,16 @@
+# Cloudflare Pages 응답 헤더. 배포할 때 Pages가 읽는다(이 파일 자체는 공개되지 않는다).
+# API 주소를 바꾸면 connect-src와 .env.production을 함께 고친다(src/test/deployConfig.test.ts가 확인).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.terselog.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# 시험용 주소(*.pages.dev)는 검색에 나오지 않게 한다
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
