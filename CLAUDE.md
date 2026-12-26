@@ -5,7 +5,7 @@ TerseLog 블로그의 **브라우저 SPA 프론트엔드**(Vue 3). 백엔드 RES
   1. `/Users/ooks/Documents/workspace/TerseLog` (Mac)
   2. 프론트 저장소 루트 기준 `../TerseLog` (클라우드처럼 두 저장소를 나란히 받은 환경)
   3. 둘 다 없으면 GitHub `https://github.com/Devterse/TerseLog`의 `main`을 프로젝트 밖 임시 폴더에 clone해 읽는다. 이것도 안 되면 추측하지 말고 "백엔드 확인 불가"로 보고한다.
-- 배포 계획: 프론트는 Cloudflare Pages(`blog.`), 백엔드는 Oracle Cloud(`api.`). 같은 사이트여야 Refresh Token 쿠키(`SameSite=Strict`·`Secure`)가 전달된다.
+- 배포 계획: 프론트는 Cloudflare Pages(`blog.`), 백엔드는 Oracle Cloud(`api.`). 도메인은 `terselog.com`. 같은 사이트여야 Refresh Token 쿠키(`SameSite=Strict`·`Secure`)가 전달된다. 배포 방법과 설정 파일은 `docs/deploy.md`.
 모든 답변과 보고는 **한국어**로 한다.
 
 ## 문서 구성
@@ -76,6 +76,7 @@ src/
 - `v-html`은 **`renderSafeMarkdown()`의 결과에만** 쓴다(현재 `PostDetailView`, `MarkdownEditor` 미리보기). markdown-it `html: false`와 DOMPurify를 끄거나 우회하지 않는다.
 - 사용자 입력 URL을 `href`/`src`에 바인딩할 때는 `http(s):`·상대 경로만 허용한다(`javascript:` 차단).
 - Access Token은 **Pinia 메모리에만** 둔다. `localStorage`·`sessionStorage`·쿠키에 토큰·개인정보를 저장하지 않는다(현재 localStorage는 테마만). Refresh Token은 HttpOnly 쿠키이므로 JS로 다루지 않는다.
+- 배포 보안 헤더는 `public/_headers`다. 외부 스크립트·스타일·글꼴·API 주소를 추가하면 여기에도 넣고, `index.html`에 인라인 스크립트를 쓰지 않는다(CSP가 막는다. `src/test/deployConfig.test.ts`가 일부를 확인). `script-src`에 `unsafe-inline`·`unsafe-eval`을 넣지 않는다.
 - 라우트 가드·`canWriteToBoard`·`canManageResource`는 **UX용**이다. 권한의 최종 판단은 서버이며, 403/401 응답도 화면에서 처리한다.
 
 ### Vue / TypeScript
