@@ -31,8 +31,13 @@ npm run build
 ## 환경 변수
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `VITE_API_BASE_URL` | API 서버 절대 주소 (로컬 프록시 사용 시 비워둠) | `""` |
+| `VITE_API_BASE_URL` | API 서버 절대 주소 (로컬 프록시 사용 시 비워둠) | 개발 `""`, 운영 빌드 `https://api.terselog.com` |
 | `VITE_API_PROXY_TARGET` | Vite 개발 서버의 `/api`, `/images` 프록시 대상 | `http://localhost:8080` |
+
+운영 빌드(`npm run build`)는 `.env.production`의 `VITE_API_BASE_URL=https://api.terselog.com`을 씁니다. 다른 서버로 빌드하려면 같은 이름의 환경변수를 줍니다.
+
+## 배포
+Cloudflare Pages에 올리는 방법과 보안 헤더 설명은 [`docs/deploy.md`](docs/deploy.md)에 있습니다.
 
 ## 연동된 백엔드 API 요약
 - **인증 (`/api/v1/auth`)**: 로그인, 단일-비행 Access Token 자동 갱신(`/refresh`), 로그아웃, 모든 기기 로그아웃(`/logout-all`), 이메일 인증 요청/확인(`/email-verification`), 비밀번호 재설정 요청/확인(`/password-reset`)
