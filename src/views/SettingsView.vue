@@ -15,7 +15,7 @@ const auth = useAuthStore()
 // 왼쪽 섹션 메뉴. id는 각 카드(section)의 id와 같다
 const SECTIONS = [
   { id: 'settings-profile', label: '프로필' },
-  { id: 'settings-account', label: '계정 정보' },
+  { id: 'settings-account', label: '이메일' },
   { id: 'settings-password', label: '비밀번호' },
   { id: 'settings-session', label: '세션' },
   { id: 'settings-withdraw', label: '회원 탈퇴', danger: true },
@@ -78,12 +78,7 @@ onMounted(async () => {
               {{ auth.isAdmin ? 'ADMIN' : 'USER' }}
             </BaseBadge>
           </p>
-          <!-- 아이디·이메일은 각각 한 덩어리로 줄을 바꾸고, 그래도 넘치면 말줄임 + title -->
-          <p class="flex min-w-0 flex-wrap gap-x-1.5 font-mono text-xs text-muted">
-            <span class="max-w-full truncate" :title="`@${auth.user.username}`">@{{ auth.user.username }}</span>
-            <span aria-hidden="true">·</span>
-            <span class="max-w-full truncate" :title="auth.user.email">{{ auth.user.email }}</span>
-          </p>
+          <p class="truncate font-mono text-xs text-muted" :title="auth.user.email">{{ auth.user.email }}</p>
         </div>
         <BaseBadge v-if="auth.user.emailVerified" variant="success" dot>이메일 인증됨</BaseBadge>
         <BaseBadge v-else variant="warning" dot>이메일 미인증</BaseBadge>

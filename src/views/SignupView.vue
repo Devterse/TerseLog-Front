@@ -12,11 +12,9 @@ import {
   validateNickname,
   validatePassword,
   validatePasswordConfirm,
-  validateUsername,
 } from '@/utils/validation'
 
 const form = reactive({
-  username: '',
   email: '',
   nickname: '',
   password: '',
@@ -29,7 +27,6 @@ const { submitting, error, fieldErrors, hasFieldErrors, submit, setFieldError, c
   useSubmit(
     async () => {
       await userApi.join({
-        username: form.username.trim(),
         email: form.email.trim(),
         nickname: form.nickname.trim(),
         password: form.password,
@@ -43,7 +40,6 @@ async function handleSubmit() {
   clearErrors()
 
   const checks: [field: string, message: string | null][] = [
-    ['username', validateUsername(form.username)],
     ['email', validateEmail(form.email)],
     ['nickname', validateNickname(form.nickname)],
     ['password', validatePassword(form.password)],
@@ -91,21 +87,13 @@ async function handleSubmit() {
         <AlertBox v-if="error">{{ error }}</AlertBox>
 
         <BaseInput
-          id="signup-username"
-          v-model="form.username"
-          label="아이디"
-          size="md"
-          :error="fieldErrors.username"
-          hint="영문 소문자·숫자·밑줄(_) 4~20자"
-          autocomplete="username"
-        />
-        <BaseInput
           id="signup-email"
           v-model="form.email"
           label="이메일"
           type="email"
           size="md"
           :error="fieldErrors.email"
+          hint="로그인할 때 쓰고, 인증 메일을 보내는 주소입니다"
           autocomplete="email"
           placeholder="you@example.com"
         />

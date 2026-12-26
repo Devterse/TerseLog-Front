@@ -14,7 +14,7 @@ const auth = useAuthStore()
 const toast = useToastStore()
 
 const form = reactive({
-  username: '',
+  email: '',
   password: '',
 })
 
@@ -35,15 +35,15 @@ async function handleSubmit() {
   errorMessage.value = null
   emailNotVerified.value = false
 
-  if (!form.username.trim() || !form.password) {
-    errorMessage.value = '아이디와 비밀번호를 입력해주세요.'
+  if (!form.email.trim() || !form.password) {
+    errorMessage.value = '이메일과 비밀번호를 입력해주세요.'
     return
   }
 
   submitting.value = true
   try {
     const user = await auth.login({
-      username: form.username.trim(),
+      email: form.email.trim(),
       password: form.password,
     })
     toast.success(`${user.nickname}님, 환영합니다.`)
@@ -81,12 +81,13 @@ async function handleSubmit() {
 
       <form class="flex flex-col gap-3" @submit.prevent="handleSubmit">
         <BaseInput
-          id="login-username"
-          v-model="form.username"
-          label="아이디"
+          id="login-email"
+          v-model="form.email"
+          label="이메일"
+          type="email"
           hide-label
           autocomplete="username"
-          placeholder="아이디"
+          placeholder="이메일"
         />
         <BaseInput
           id="login-password"

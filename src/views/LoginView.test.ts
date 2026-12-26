@@ -25,15 +25,22 @@ async function login() {
   }
   await router.push('/login')
   const view = mount(LoginView, { global: { plugins: [router] } })
-  const [username, password] = view.findAll('input')
-  await username.setValue('tester')
-  await password.setValue('password1!')
+  await view.get('#login-email').setValue(' tester@example.com ')
+  await view.get('#login-password').setValue('password1!')
   await view.find('form').trigger('submit')
   await flushPromises()
   return view
 }
 
 describe('LoginView', () => {
+  it('이메일(앞뒤 공백 제거)과 비밀번호로 로그인을 요청한다', async () => {
+    api.on(LOGIN, () => ({ status: 401, code: 'a001', message: '실패' }))
+
+    await login()
+
+    expect(api.requests[0].body).toEqual({ email: 'tester@example.com', password: 'password1!' })
+  })
+
   it('서버 오류면 오류 번호를 함께 보여준다', async () => {
     api.on(LOGIN, () => ({ status: 500, code: '9999', message: '서버 오류', traceId: 'abc123' }))
 

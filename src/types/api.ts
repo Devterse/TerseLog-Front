@@ -35,7 +35,7 @@ export interface PagingParams {
 
 // Auth
 export interface LoginRequest {
-  username: string
+  email: string
   password: string
 }
 
@@ -50,7 +50,6 @@ export interface PasswordChangeRequest {
 
 export interface AccountChangeRequest {
   currentPassword: string
-  username: string
   email: string
 }
 
@@ -77,7 +76,6 @@ export interface PasswordResetConfirmRequest {
 
 // User
 export interface UserJoinRequest {
-  username: string
   email: string
   nickname: string
   password: string
@@ -98,7 +96,6 @@ export interface AuthorResponse {
 
 export interface UserResponse {
   id: number
-  username: string
   email: string
   nickname: string
   roles: Role[]

@@ -160,7 +160,7 @@ describe('세션 복원', () => {
     }))
     const restoring = auth.initialize()
 
-    const login = auth.login({ username: 'tester', password: 'pw' })
+    const login = auth.login({ email: 'tester@example.com', password: 'pw' })
     refresh.resolve({ data: { accessToken: 'fresh' } })
     await Promise.all([restoring, login])
 
@@ -176,7 +176,7 @@ describe('세션 복원', () => {
     await auth.initialize()
     api.on('POST /api/v1/auth/login', () => ({ data: { accessToken: 'login-token' } }))
 
-    await auth.login({ username: 'tester', password: 'pw' })
+    await auth.login({ email: 'tester@example.com', password: 'pw' })
     await boardApi.getList()
 
     expect(auth.accessToken).toBe('login-token')
