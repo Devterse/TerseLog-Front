@@ -116,11 +116,7 @@ async function handleSubmit() {
       </form>
 
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
-        <span class="flex items-center gap-2 text-subtle">
-          <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>
-          <span aria-hidden="true">·</span>
-          <RouterLink to="/verify-email" :class="LINK_CLASS">인증 메일 재발송</RouterLink>
-        </span>
+        <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>
         <span class="text-subtle">
           계정이 없나요?
           <RouterLink to="/signup" class="ml-0.5 rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>

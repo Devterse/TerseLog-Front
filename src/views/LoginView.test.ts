@@ -41,6 +41,16 @@ describe('LoginView', () => {
     expect(api.requests[0].body).toEqual({ email: 'tester@example.com', password: 'password1!' })
   })
 
+  it('이메일 인증을 하지 않은 계정일 때만 인증 메일 다시 받기를 보여준다', async () => {
+    api.on(LOGIN, () => ({ status: 403, code: 'a022', message: '이메일 인증이 필요합니다.' }))
+    const notVerified = await login()
+    expect(notVerified.get('[role=alert] a').attributes('href')).toBe('/verify-email')
+
+    api.on(LOGIN, () => ({ status: 401, code: 'a001', message: '실패' }))
+    const wrongPassword = await login()
+    expect(wrongPassword.find('a[href="/verify-email"]').exists()).toBe(false)
+  })
+
   it('서버 오류면 오류 번호를 함께 보여준다', async () => {
     api.on(LOGIN, () => ({ status: 500, code: '9999', message: '서버 오류', traceId: 'abc123' }))
 

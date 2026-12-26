@@ -6,6 +6,7 @@ import SignupView from '@/views/SignupView.vue'
 import { createFakeApi } from '@/test/fakeApi'
 
 const JOIN = 'POST /api/v1/users'
+const RESEND = 'POST /api/v1/auth/email-verification'
 
 let api: ReturnType<typeof createFakeApi>
 
@@ -42,6 +43,29 @@ describe('SignupView', () => {
       password: 'password1',
     })
     expect(view.text()).toContain('new@example.com 주소로 이메일 인증 링크를 발송했습니다.')
+  })
+
+  it('가입 완료 화면에서 이메일을 다시 입력하지 않고 인증 메일을 다시 받는다', async () => {
+    api.on(JOIN, () => ({ status: 201, data: 1 }))
+    api.on(RESEND, () => ({ code: 'a023' }))
+
+    const view = await signup()
+    await view.get('button').trigger('click')
+    await flushPromises()
+
+    expect(api.requests[1].body).toEqual({ email: 'new@example.com' })
+    expect(view.text()).toContain('인증 메일을 다시 요청했습니다.')
+  })
+
+  it('다시 받기가 횟수 제한에 걸리면 서버의 안내를 보여준다', async () => {
+    api.on(JOIN, () => ({ status: 201, data: 1 }))
+    api.on(RESEND, () => ({ status: 429, code: 'a026', message: '요청이 너무 많습니다.' }))
+
+    const view = await signup()
+    await view.get('button').trigger('click')
+    await flushPromises()
+
+    expect(view.get('[role=alert]').text()).toContain('요청이 너무 많습니다.')
   })
 
   it('이미 가입된 이메일이면 서버의 안내를 보여주고 입력을 유지한다', async () => {
