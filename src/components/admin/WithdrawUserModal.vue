@@ -53,7 +53,7 @@ async function handleConfirm() {
   >
     <template #description>
       <strong class="font-medium text-fg">
-        {{ target?.nickname }}({{ target?.username }})
+        {{ target?.nickname }}({{ target?.email }})
       </strong>
       계정을 탈퇴 처리합니다. 확인용으로 <strong class="font-medium text-fg-2">관리자 본인의 현재 비밀번호</strong>를 입력하세요.
     </template>

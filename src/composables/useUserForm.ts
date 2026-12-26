@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 
-type UserField = 'nickname' | 'username' | 'email'
+type UserField = 'nickname' | 'email'
 
 // auth.user로 채우는 설정 폼의 입력값.
 // auth.user가 바뀌면 사용자가 고치지 않은 칸만 새 값으로 채우고, 고친 칸은 그대로 둔다.

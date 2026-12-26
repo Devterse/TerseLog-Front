@@ -9,19 +9,18 @@ import { useSubmit } from '@/composables/useSubmit'
 import { useUserForm } from '@/composables/useUserForm'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { validateEmail, validateUsername } from '@/utils/validation'
+import { validateEmail } from '@/utils/validation'
 
 const auth = useAuthStore()
 const toast = useToastStore()
 
-const { fields: form, markSaved } = useUserForm(['username', 'email'])
+const { fields: form, markSaved } = useUserForm(['email'])
 const currentPassword = ref('')
 
 const { submitting, error, submit, clearErrors } = useSubmit(
   async (userId: number, emailChanged: boolean) => {
     const submitted = { ...form }
     await authApi.changeAccount(userId, {
-      username: submitted.username.trim(),
       email: submitted.email.trim(),
       currentPassword: currentPassword.value,
     })
@@ -30,16 +29,15 @@ const { submitting, error, submit, clearErrors } = useSubmit(
     await auth.fetchMe()
     toast.success(
       emailChanged
-        ? '계정 정보가 변경되었습니다. 새 이메일로 발송된 인증 메일을 확인해 주세요.'
-        : '계정 정보가 변경되었습니다.',
+        ? '이메일이 변경되었습니다. 새 이메일로 발송된 인증 메일을 확인해 주세요.'
+        : '이메일이 변경되었습니다.',
     )
   },
-  { fallbackError: '계정 정보 변경에 실패했습니다.' },
+  { fallbackError: '이메일 변경에 실패했습니다.' },
 )
 
 function validate(): string | null {
   return (
-    validateUsername(form.username) ??
     validateEmail(form.email) ??
     (currentPassword.value ? null : '현재 비밀번호를 입력해주세요.')
   )
@@ -67,17 +65,16 @@ async function handleSave() {
     class="scroll-mt-28 outline-none"
   >
     <h2 id="settings-account-title" class="text-[15px] font-semibold tracking-tight text-fg">
-      계정 정보
+      이메일
     </h2>
     <p class="mt-1 mb-[18px] text-[13px] leading-relaxed text-muted">
-      아이디·이메일을 바꾸려면 현재 비밀번호가 필요합니다. 이메일을 바꾸면 새 주소로 인증 메일이 발송됩니다.
+      로그인할 때 쓰는 이메일입니다. 바꾸려면 현재 비밀번호가 필요합니다. 새 주소로 보낸 인증 메일을 확인해야 다음에 로그인할 수 있으니 주소를 정확히 입력해 주세요.
     </p>
 
     <AlertBox v-if="error" size="sm" class="mb-4">{{ error }}</AlertBox>
 
     <form @submit.prevent="handleSave">
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3.5">
-        <BaseInput id="set-username" v-model="form.username" label="아이디" size="md" />
         <BaseInput id="set-email" v-model="form.email" label="이메일" type="email" size="md" />
         <BaseInput
           id="set-account-pw"
@@ -92,7 +89,7 @@ async function handleSave() {
 
       <div class="mt-[18px] flex justify-end">
         <BaseButton type="submit" variant="secondary" :loading="submitting">
-          {{ submitting ? '변경 중...' : '계정 정보 변경' }}
+          {{ submitting ? '변경 중...' : '이메일 변경' }}
         </BaseButton>
       </div>
     </form>

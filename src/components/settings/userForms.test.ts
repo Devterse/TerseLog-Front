@@ -19,7 +19,7 @@ beforeEach(() => {
   api = createFakeApi()
   auth = useAuthStore()
   auth.accessToken = 'token'
-  auth.user = makeUser({ username: 'old_id', nickname: '예전닉', email: 'old@example.com' })
+  auth.user = makeUser({ nickname: '예전닉', email: 'old@example.com' })
 })
 
 const value = (w: VueWrapper, id: string) => w.get<HTMLInputElement>(id).element.value
@@ -96,35 +96,42 @@ describe('NicknameForm', () => {
 describe('AccountForm', () => {
   const render = () => mount(AccountForm, { global: { plugins: [pinia] } })
 
-  it('고친 이메일은 유지하고 고치지 않은 아이디만 최신 값으로 채운다', async () => {
-    api.on(ME, () => ({ data: makeUser({ username: 'server_id', email: 'server@example.com' }) }))
+  it('고치지 않은 이메일은 최신 회원 정보로 채운다', async () => {
+    api.on(ME, () => ({ data: makeUser({ email: 'server@example.com' }) }))
+    const form = render()
+
+    await auth.fetchMe()
+    await flushPromises()
+
+    expect(value(form, '#set-email')).toBe('server@example.com')
+  })
+
+  it('고친 이메일은 늦게 온 회원 정보로 덮어쓰지 않는다', async () => {
+    api.on(ME, () => ({ data: makeUser({ email: 'server@example.com' }) }))
     const form = render()
 
     await form.get('#set-email').setValue('new@example.com')
     await auth.fetchMe()
     await flushPromises()
 
-    expect(value(form, '#set-username')).toBe('server_id')
     expect(value(form, '#set-email')).toBe('new@example.com')
   })
 
-  it('새 아이디·이메일과 현재 비밀번호를 보내고, 성공하면 비밀번호 칸을 비운다', async () => {
+  it('새 이메일과 현재 비밀번호를 보내고, 성공하면 비밀번호 칸을 비운다', async () => {
     api.on('PATCH /api/v1/users/1/account', () => ({}))
-    api.on(ME, () => ({ data: makeUser({ username: 'new_id', email: 'new@example.com' }) }))
+    api.on(ME, () => ({ data: makeUser({ email: 'new@example.com' }) }))
     const form = render()
 
-    await form.get('#set-username').setValue('new_id')
     await form.get('#set-email').setValue('new@example.com')
     await form.get('#set-account-pw').setValue('password1')
     await form.get('form').trigger('submit')
     await flushPromises()
 
     expect(api.requests[0].body).toEqual({
-      username: 'new_id',
       email: 'new@example.com',
       currentPassword: 'password1',
     })
-    expect(value(form, '#set-username')).toBe('new_id')
+    expect(value(form, '#set-email')).toBe('new@example.com')
     expect(value(form, '#set-account-pw')).toBe('')
   })
 })

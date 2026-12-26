@@ -1,5 +1,4 @@
 export const LIMITS = {
-  USERNAME_REGEX: /^[a-z0-9_]{4,20}$/,
   NICKNAME_REGEX: /^[가-힣a-zA-Z0-9]{2,20}$/,
   EMAIL_MAX: 255,
   PASSWORD_MIN: 8,
@@ -32,14 +31,6 @@ export function validatePassword(value: string): string | null {
 // label: 오류 문구에 쓸 이름(예: '새 비밀번호')
 export function validatePasswordConfirm(password: string, confirm: string, label = '비밀번호'): string | null {
   return password === confirm ? null : `${label}가 일치하지 않습니다.`
-}
-
-export function validateUsername(value: string): string | null {
-  if (!value || !value.trim()) return '아이디를 입력해주세요.'
-  if (!LIMITS.USERNAME_REGEX.test(value)) {
-    return '아이디는 영문 소문자·숫자·밑줄(_) 4~20자로 입력해주세요.'
-  }
-  return null
 }
 
 export function validateNickname(value: string): string | null {

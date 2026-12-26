@@ -81,7 +81,6 @@ export function deferred<T>() {
 export function makeUser(overrides: Partial<UserResponse> = {}): UserResponse {
   return {
     id: 1,
-    username: 'tester',
     nickname: '테스터',
     email: 'tester@example.com',
     emailVerified: true,

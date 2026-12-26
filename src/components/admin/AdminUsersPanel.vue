@@ -52,8 +52,8 @@ async function toggleUserRole(target: UserResponse) {
   const nextRole: Role = getUserRole(target) === 'ADMIN' ? 'USER' : 'ADMIN'
   const confirmMsg =
     nextRole === 'ADMIN'
-      ? `${target.nickname}(${target.username})님에게 ADMIN 권한을 부여할까요?`
-      : `${target.nickname}(${target.username})님의 ADMIN 권한을 회수할까요? (대상 회원의 기존 세션이 무효화됩니다)`
+      ? `${target.nickname}(${target.email})님에게 ADMIN 권한을 부여할까요?`
+      : `${target.nickname}(${target.email})님의 ADMIN 권한을 회수할까요? (대상 회원의 기존 세션이 무효화됩니다)`
 
   if (!window.confirm(confirmMsg)) return
 
@@ -111,10 +111,7 @@ onActivated(() => {
               <td class="px-[18px] py-3.5">
                 <span class="flex items-center gap-2.5">
                   <BaseAvatar :name="u.nickname" />
-                  <span class="flex min-w-0 flex-col">
-                    <span class="font-medium text-fg">{{ u.nickname }}</span>
-                    <span class="font-mono text-xs text-subtle">@{{ u.username }}</span>
-                  </span>
+                  <span class="font-medium text-fg">{{ u.nickname }}</span>
                 </span>
               </td>
               <td class="px-[18px] py-3.5 text-fg-2">{{ u.email }}</td>

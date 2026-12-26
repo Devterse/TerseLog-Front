@@ -4,7 +4,6 @@ import {
   validateNickname,
   validatePassword,
   validatePasswordConfirm,
-  validateUsername,
 } from '@/utils/validation'
 
 describe.each([
@@ -14,12 +13,6 @@ describe.each([
     valid: ['a'.repeat(8), 'a'.repeat(64), '가'.repeat(24)],
     // 한글 25자는 글자 수는 맞지만 UTF-8 75바이트라 72바이트를 넘는다
     invalid: ['', ' '.repeat(8), 'a'.repeat(7), 'a'.repeat(65), '가'.repeat(25)],
-  },
-  {
-    name: '아이디',
-    validate: validateUsername,
-    valid: ['abcd', 'a_1'.repeat(6) + 'ab'],
-    invalid: ['', 'abc', 'a'.repeat(21), 'Abcd', 'ab-cd', '한글아이디'],
   },
   {
     name: '닉네임',
