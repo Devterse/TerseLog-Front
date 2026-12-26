@@ -85,13 +85,11 @@ async function handleLogout() {
     >
       <RouterLink
         to="/"
-        class="inline-flex shrink-0 items-center gap-[9px] rounded-md text-[15px] font-semibold tracking-tight text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        class="inline-flex shrink-0 items-center gap-[9px] rounded-md font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <rect x="1" y="1" width="18" height="18" rx="5" class="fill-fg" />
-          <path d="M6 7h8M10 7v7" class="stroke-canvas" stroke-width="2" stroke-linecap="round" />
-        </svg>
-        TerseLog
+        <!-- 이름 글씨까지가 로고다(JetBrains Mono 600 소문자). 기호는 탭 아이콘과 같은 파일 -->
+        <img src="/favicon.svg" alt="" width="24" height="24" />
+        <span class="font-mono text-base tracking-[-0.055em]">terselog</span>
       </RouterLink>
 
       <!-- 게시판 내비: 데스크톱은 로고 옆, 모바일은 아래 줄에서 가로 스크롤 -->
