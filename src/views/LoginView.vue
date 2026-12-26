@@ -65,14 +65,13 @@ async function handleSubmit() {
   <div class="flex min-h-[calc(100dvh-140px)] items-center justify-center px-4 py-16">
     <div class="flex w-full max-w-[360px] flex-col gap-7">
       <div class="flex flex-col items-center gap-[18px] text-center">
-        <span
-          class="inline-flex size-12 items-center justify-center rounded-[14px] border border-line-strong bg-surface-2 text-fg shadow-[0_0_40px_color-mix(in_oklab,var(--color-accent)_25%,transparent)]"
-          aria-hidden="true"
-        >
-          <svg width="22" height="22" viewBox="0 0 20 20">
-            <path d="M5 6h10M10 6v9" class="stroke-fg" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </span>
+        <img
+          src="/favicon.svg"
+          alt=""
+          width="48"
+          height="48"
+          class="rounded-[12px] shadow-[0_0_40px_color-mix(in_oklab,var(--color-accent)_25%,transparent)]"
+        />
         <div>
           <h1 class="title-auth">TerseLog에 로그인</h1>
           <p class="mt-2 text-sm text-muted">계속하려면 계정 정보를 입력하세요.</p>
