@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Check } from '@lucide/vue'
+import { authApi } from '@/api/auth'
 import { userApi } from '@/api/user'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -35,6 +36,30 @@ const { submitting, error, fieldErrors, hasFieldErrors, submit, setFieldError, c
     },
     { fallbackError: '회원가입 중 오류가 발생했습니다.' },
   )
+
+// 가입 완료 화면에서 방금 가입한 주소로 바로 다시 보낸다
+const resendMessage = ref<string | null>(null)
+
+const {
+  submitting: resending,
+  error: resendError,
+  submit: submitResend,
+  clearErrors: clearResendErrors,
+} = useSubmit(
+  async (email: string) => {
+    await authApi.resendEmailVerification({ email })
+    // 서버 문구는 가입 여부를 숨기는 표현이라, 방금 가입한 사람에게 맞는 문구를 쓴다(이미 인증했으면 메일은 가지 않는다)
+    resendMessage.value = '인증 메일을 다시 요청했습니다. 이미 인증했다면 바로 로그인하면 됩니다.'
+  },
+  { fallbackError: '인증 메일 재발송 중 오류가 발생했습니다.' },
+)
+
+async function handleResend() {
+  if (!completedEmail.value) return
+  resendMessage.value = null
+  clearResendErrors()
+  await submitResend(completedEmail.value)
+}
 
 async function handleSubmit() {
   clearErrors()
@@ -70,10 +95,15 @@ async function handleSubmit() {
           <span class="font-medium text-fg">{{ completedEmail }}</span> 주소로 이메일 인증 링크를 발송했습니다.<br />
           메일함에서 인증을 완료한 뒤 로그인해 주세요.
         </p>
+        <p class="mt-2 text-xs text-subtle">메일이 보이지 않으면 스팸함도 확인해 주세요.</p>
       </div>
+      <AlertBox v-if="resendMessage" variant="success">{{ resendMessage }}</AlertBox>
+      <AlertBox v-if="resendError">{{ resendError }}</AlertBox>
       <div class="flex flex-wrap justify-center gap-2">
         <BaseButton to="/login">로그인하러 가기</BaseButton>
-        <BaseButton to="/verify-email" variant="secondary">인증 메일 재발송</BaseButton>
+        <BaseButton variant="secondary" :loading="resending" @click="handleResend">
+          {{ resending ? '보내는 중...' : '인증 메일 다시 받기' }}
+        </BaseButton>
       </div>
     </div>
 
