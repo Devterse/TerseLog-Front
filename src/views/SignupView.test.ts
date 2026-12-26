@@ -15,7 +15,7 @@ beforeEach(() => {
   api = createFakeApi()
 })
 
-async function signup() {
+async function signup({ agree = true } = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)*', component: {} }],
@@ -26,6 +26,9 @@ async function signup() {
   await view.get('#signup-nickname').setValue('새회원')
   await view.get('#signup-password').setValue('password1')
   await view.get('#signup-password-confirm').setValue('password1')
+  if (agree) {
+    for (const box of view.findAll('[type=checkbox]')) await box.setValue(true)
+  }
   await view.get('form').trigger('submit')
   await flushPromises()
   return view
@@ -66,6 +69,15 @@ describe('SignupView', () => {
     await flushPromises()
 
     expect(view.get('[role=alert]').text()).toContain('요청이 너무 많습니다.')
+  })
+
+  it('약관 동의와 나이 확인을 하지 않으면 가입을 요청하지 않고 이유를 알린다', async () => {
+    const view = await signup({ agree: false })
+
+    expect(api.requests).toEqual([])
+    expect(view.text()).toContain('이용약관에 동의해야 가입할 수 있습니다.')
+    expect(view.text()).toContain('만 14세 이상만 가입할 수 있습니다.')
+    expect(view.get<HTMLInputElement>('#signup-email').element.value).toBe('new@example.com')
   })
 
   it('이미 가입된 이메일이면 서버의 안내를 보여주고 입력을 유지한다', async () => {

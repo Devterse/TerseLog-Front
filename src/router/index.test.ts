@@ -12,6 +12,7 @@ vi.mock('@/views/LoginView.vue', () => ({ default: {} }))
 vi.mock('@/views/SignupView.vue', () => ({ default: {} }))
 vi.mock('@/views/SettingsView.vue', () => ({ default: {} }))
 vi.mock('@/views/AdminView.vue', () => ({ default: {} }))
+vi.mock('@/views/LegalView.vue', () => ({ default: {} }))
 
 beforeEach(() => {
   vi.stubGlobal('scrollTo', () => {})
@@ -45,6 +46,8 @@ describe('라우터 가드', () => {
     ['/login', '비로그인', '/login'],
     ['/signup', '비로그인', '/signup'],
     ['/boards/1', '비로그인', '/boards/1'],
+    ['/privacy', '비로그인', '/privacy'],
+    ['/terms', '비로그인', '/terms'],
 
     ['/settings', 'USER', '/settings'],
     ['/boards/1/write', 'USER', '/boards/1/write'],

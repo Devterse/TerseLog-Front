@@ -64,6 +64,20 @@ const router = createRouter({
       meta: { title: '비밀번호 재설정 — TerseLog' },
     },
     {
+      path: '/terms',
+      name: 'terms',
+      component: () => import('@/views/LegalView.vue'),
+      props: { doc: 'terms' },
+      meta: { title: '이용약관 — TerseLog' },
+    },
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('@/views/LegalView.vue'),
+      props: { doc: 'privacy' },
+      meta: { title: '개인정보 처리방침 — TerseLog' },
+    },
+    {
       path: '/settings',
       name: 'settings',
       component: () => import('@/views/SettingsView.vue'),

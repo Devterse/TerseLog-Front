@@ -42,6 +42,13 @@ curl -sI https://blog.terselog.com | grep -i content-security-policy
 
 `terselog.pages.dev` 같은 시험용 주소에서는 화면만 보이고 글 목록과 로그인은 안 됩니다. 서버가 `blog.terselog.com`에서 온 요청만 받기 때문이며 정상입니다.
 
+## 사람들에게 알리기 전에
+
+`src/legal/operator.ts`의 빈칸 세 개(운영자 이름, 연락 이메일, 시행일)를 채웁니다. 이용약관과 개인정보 처리방침에 들어가는 값이고, 비어 있으면 두 문서 위에 "초안" 안내가 뜹니다. 화면과 공개 저장소에 그대로 보이니 공개해도 되는 이메일을 쓰세요.
+
+- [ ] `https://blog.terselog.com/terms`와 `/privacy`에 "초안" 안내가 없다
+- [ ] 적은 이메일로 보낸 메일이 실제로 온다
+
 ## 새 버전과 되돌리기
 
 - **새 버전**: `main`에 머지하면 저절로 배포됩니다.
