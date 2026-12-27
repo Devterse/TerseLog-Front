@@ -51,7 +51,7 @@ export function normalizeApiError(err: unknown): ApiError {
 
     if (!err.response) {
       return new ApiError(
-        '서버에 연결할 수 없습니다. 백엔드 서버가 실행 중인지 확인해 주세요.',
+        '서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.',
         0,
         'NETWORK_ERROR',
       )

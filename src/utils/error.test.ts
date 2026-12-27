@@ -36,6 +36,13 @@ describe('normalizeApiError', () => {
     expect(normalizeApiError(new AxiosError('timeout'))).toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
   })
 
+  it('연결 오류 문구는 방문자가 할 수 있는 일을 알려 준다', () => {
+    const { message } = normalizeApiError(new AxiosError('Network Error'))
+
+    expect(message).toContain('인터넷 연결을 확인')
+    expect(message).not.toContain('백엔드')
+  })
+
   it('백엔드 형식이 아닌 응답(프록시 HTML 등)은 HTTP 상태로 표시한다', () => {
     expect(normalizeApiError(httpError(502, '<html>'))).toMatchObject({ status: 502, code: 'HTTP_502' })
   })
