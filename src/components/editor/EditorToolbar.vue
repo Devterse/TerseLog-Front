@@ -3,19 +3,15 @@ import { ref } from 'vue'
 import { Bold, Code, Heading2, ImagePlus, Italic, Link as LinkIcon, List, Quote } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'
-import SegmentedControl from '@/components/base/SegmentedControl.vue'
 
 defineProps<{
   uploading: boolean
-  hideViewToggle?: boolean
 }>()
 
 const emit = defineEmits<{
   insert: [before: string, after: string, placeholder: string]
   files: [files: FileList]
 }>()
-
-const viewMode = defineModel<'split' | 'write' | 'preview'>('viewMode', { required: true })
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 
@@ -28,13 +24,6 @@ const FORMAT_ACTIONS = [
   { label: '코드 블록', icon: Code, before: '\n```\n', after: '\n```\n', placeholder: '// 코드를 입력하세요' },
   { label: '링크', icon: LinkIcon, before: '[', after: '](https://)', placeholder: '링크 텍스트' },
 ]
-
-// 분할은 모바일에서 숨긴다(좁은 폭에선 위아래로 쌓여 작성과 차이가 거의 없음). 기존 동작 복원.
-const VIEW_MODES = [
-  { value: 'write', label: '작성' },
-  { value: 'split', label: '분할', class: 'hidden md:inline-block' },
-  { value: 'preview', label: '미리보기' },
-] as const
 
 function onFileSelected(event: Event) {
   const input = event.target as HTMLInputElement
@@ -84,13 +73,5 @@ function onFileSelected(event: Event) {
         @change="onFileSelected"
       />
     </div>
-
-    <SegmentedControl
-      v-if="!hideViewToggle"
-      v-model="viewMode"
-      :options="VIEW_MODES"
-      label="보기 방식"
-      variant="boxed"
-    />
   </div>
 </template>

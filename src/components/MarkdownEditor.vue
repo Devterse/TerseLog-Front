@@ -12,8 +12,8 @@ import { LIMITS } from '@/utils/validation'
 const props = defineProps<{
   modelValue: string
   error?: string | null
-  // 보기 모드 토글을 바깥(예: 글쓰기 상단 바)에 둘 때 내부 툴바의 토글을 숨긴다. 그때는 v-model:view-mode로 연결한다.
-  hideViewToggle?: boolean
+  // 보기 모드는 바깥(글쓰기 상단 바)에서 정한다
+  viewMode: 'split' | 'write' | 'preview'
 }>()
 
 const emit = defineEmits<{
@@ -23,8 +23,6 @@ const emit = defineEmits<{
 const toast = useToastStore()
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
-// 선택적 v-model:view-mode. 바깥에서 연결하지 않으면 내부 상태(기본 split)로 동작한다.
-const viewMode = defineModel<'split' | 'write' | 'preview'>('viewMode', { default: 'split' })
 // 선택적 v-model:uploading. 올리는 중인 이미지가 있는지 바깥(저장 버튼)에 알린다
 const uploading = defineModel<boolean>('uploading', { default: false })
 let pendingUploads = 0
@@ -157,9 +155,7 @@ async function deleteUploadedImage(img: UploadedImage) {
     "
   >
     <EditorToolbar
-      v-model:view-mode="viewMode"
       :uploading="uploading"
-      :hide-view-toggle="hideViewToggle"
       @insert="insertAtCursor"
       @files="handleFiles"
     />
