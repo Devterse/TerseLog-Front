@@ -12,6 +12,7 @@ let api: ReturnType<typeof createFakeApi>
 beforeEach(() => {
   setActivePinia(createPinia())
   api = createFakeApi()
+  api.on('GET /api/v1/auth/oauth/providers', () => ({ data: [] }))
 })
 
 async function login() {
@@ -38,7 +39,7 @@ describe('LoginView', () => {
 
     await login()
 
-    expect(api.requests[0].body).toEqual({ email: 'tester@example.com', password: 'password1!' })
+    expect(api.requests.find((r) => r.method === 'POST')?.body).toEqual({ email: 'tester@example.com', password: 'password1!' })
   })
 
   it('이메일 인증을 하지 않은 계정일 때만 인증 메일 다시 받기를 보여준다', async () => {

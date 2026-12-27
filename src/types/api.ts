@@ -43,6 +43,30 @@ export interface AuthResponse {
   accessToken: string
 }
 
+export type OAuthProvider = 'GOOGLE' | 'GITHUB'
+
+export interface OAuthStartResponse {
+  authorizationUrl: string
+}
+
+// 돌아온 주소의 code와 state. 로그인과 탈퇴 확인이 함께 쓴다
+export interface OAuthLoginRequest {
+  code: string
+  state: string
+}
+
+// 로그인됐으면 accessToken만, 처음 온 사람이면 signupToken과 email만 있다
+export interface OAuthLoginResponse {
+  accessToken: string | null
+  signupToken: string | null
+  email: string | null
+}
+
+export interface OAuthSignupRequest {
+  signupToken: string
+  nickname: string
+}
+
 export interface PasswordChangeRequest {
   currentPassword: string
   newPassword: string
@@ -100,6 +124,8 @@ export interface UserResponse {
   nickname: string
   roles: Role[]
   emailVerified: boolean
+  // 구글·GitHub로만 가입했으면 false. 비밀번호를 묻는 기능 대신 다른 방법을 보여준다
+  hasPassword: boolean
 }
 
 // Board

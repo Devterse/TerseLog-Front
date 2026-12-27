@@ -10,9 +10,12 @@ const RESEND = 'POST /api/v1/auth/email-verification'
 
 let api: ReturnType<typeof createFakeApi>
 
+const posts = () => api.requests.filter((r) => r.method === 'POST')
+
 beforeEach(() => {
   setActivePinia(createPinia())
   api = createFakeApi()
+  api.on('GET /api/v1/auth/oauth/providers', () => ({ data: [] }))
 })
 
 async function signup({ agree = true } = {}) {
@@ -40,7 +43,7 @@ describe('SignupView', () => {
 
     const view = await signup()
 
-    expect(api.requests[0].body).toEqual({
+    expect(posts()[0].body).toEqual({
       email: 'new@example.com',
       nickname: '새회원',
       password: 'password1',
@@ -56,7 +59,7 @@ describe('SignupView', () => {
     await view.get('button').trigger('click')
     await flushPromises()
 
-    expect(api.requests[1].body).toEqual({ email: 'new@example.com' })
+    expect(posts()[1].body).toEqual({ email: 'new@example.com' })
     expect(view.text()).toContain('인증 메일을 다시 요청했습니다.')
   })
 
@@ -74,7 +77,7 @@ describe('SignupView', () => {
   it('약관 동의와 나이 확인을 하지 않으면 가입을 요청하지 않고 이유를 알린다', async () => {
     const view = await signup({ agree: false })
 
-    expect(api.requests).toEqual([])
+    expect(posts()).toEqual([])
     expect(view.text()).toContain('이용약관에 동의해야 가입할 수 있습니다.')
     expect(view.text()).toContain('만 14세 이상만 가입할 수 있습니다.')
     expect(view.get<HTMLInputElement>('#signup-email').element.value).toBe('new@example.com')

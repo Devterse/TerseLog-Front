@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { ApiError, getErrorMessage } from '@/utils/error'
+import { safeRedirect } from '@/utils/safeRedirect'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,11 +27,6 @@ const emailNotVerified = ref(false)
 
 const LINK_CLASS =
   'rounded-sm text-fg-2 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent'
-
-// 같은 사이트 안의 경로만 허용한다('//host'처럼 다른 오리진으로 가는 값은 차단)
-function safeRedirect(value: unknown): string {
-  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/'
-}
 
 async function handleSubmit() {
   errorMessage.value = null
@@ -113,6 +110,8 @@ async function handleSubmit() {
           {{ submitting ? '로그인 중...' : '로그인' }}
         </BaseButton>
       </form>
+
+      <SocialLogin :redirect="safeRedirect(route.query.redirect)" />
 
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
         <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>

@@ -2,8 +2,17 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { authApi } from '@/api/auth'
 import { bindAuthHandlers } from '@/api/client'
+import { oauthApi } from '@/api/oauth'
 import { userApi } from '@/api/user'
-import type { BoardResponse, LoginRequest, UserResponse } from '@/types/api'
+import type {
+  BoardResponse,
+  LoginRequest,
+  OAuthLoginRequest,
+  OAuthLoginResponse,
+  OAuthProvider,
+  OAuthSignupRequest,
+  UserResponse,
+} from '@/types/api'
 import { ApiError } from '@/utils/error'
 import { latestCall } from '@/utils/latestCall'
 
@@ -104,18 +113,33 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // 받은 토큰으로 회원 정보까지 불러와 로그인 상태로 만든다
+  async function openSession(token: string): Promise<UserResponse> {
+    accessToken.value = token
+    const me = await fetchMe()
+    if (!me) {
+      clearSession()
+      throw new Error('로그인 후 사용자 정보를 불러오지 못했습니다.')
+    }
+    initialized.value = true
+    return me
+  }
+
   function login(payload: LoginRequest): Promise<UserResponse> {
+    return changeSession(async () => openSession((await authApi.login(payload)).data.accessToken))
+  }
+
+  // 구글·GitHub에서 돌아온 뒤의 로그인. 처음 온 사람이면 로그인하지 않고 signupToken을 돌려준다
+  function loginWithOAuth(provider: OAuthProvider, payload: OAuthLoginRequest): Promise<OAuthLoginResponse> {
     return changeSession(async () => {
-      const res = await authApi.login(payload)
-      accessToken.value = res.data.accessToken
-      const me = await fetchMe()
-      if (!me) {
-        clearSession()
-        throw new Error('로그인 후 사용자 정보를 불러오지 못했습니다.')
-      }
-      initialized.value = true
-      return me
+      const { data } = await oauthApi.login(provider, payload)
+      if (data.accessToken) await openSession(data.accessToken)
+      return data
     })
+  }
+
+  function signupWithOAuth(payload: OAuthSignupRequest): Promise<UserResponse> {
+    return changeSession(async () => openSession((await oauthApi.signup(payload)).data.accessToken))
   }
 
   function logout(): Promise<void> {
@@ -156,6 +180,8 @@ export const useAuthStore = defineStore('auth', () => {
     initialize,
     fetchMe,
     login,
+    loginWithOAuth,
+    signupWithOAuth,
     logout,
     logoutAll,
     clearSession,

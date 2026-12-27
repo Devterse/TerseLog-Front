@@ -84,6 +84,7 @@ export function makeUser(overrides: Partial<UserResponse> = {}): UserResponse {
     nickname: '테스터',
     email: 'tester@example.com',
     emailVerified: true,
+    hasPassword: true,
     roles: ['USER'],
     ...overrides,
   }

@@ -4,11 +4,15 @@ import AccountForm from '@/components/settings/AccountForm.vue'
 import DangerZone from '@/components/settings/DangerZone.vue'
 import NicknameForm from '@/components/settings/NicknameForm.vue'
 import PasswordForm from '@/components/settings/PasswordForm.vue'
+import PasswordSetup from '@/components/settings/PasswordSetup.vue'
+import { oauthApi } from '@/api/oauth'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
+import { useRequest } from '@/composables/useRequest'
 import { useScrollSpy } from '@/composables/useScrollSpy'
 import { useAuthStore } from '@/stores/auth'
+import { OAUTH_PROVIDER_LABEL } from '@/utils/oauth'
 
 const auth = useAuthStore()
 
@@ -23,9 +27,15 @@ const SECTIONS = [
 
 const { activeId, goTo, start, refresh } = useScrollSpy(SECTIONS.map((s) => s.id))
 
+// 연결된 구글·GitHub. 부가 정보라 불러오지 못해도 다른 설정은 그대로 쓴다
+const { data: linkedProviders, execute: loadLinkedProviders } = useRequest(
+  async () => (await oauthApi.getLinkedProviders()).data,
+)
+
 // 각 폼은 auth.user를 기준으로 값을 채운다(이미 고친 칸은 유지, useUserForm)
 onMounted(async () => {
   start()
+  void loadLinkedProviders()
   await auth.fetchMe()
   // 프로필 카드는 user가 생긴 뒤에 그려질 수 있으므로 다시 관찰한다
   await nextTick()
@@ -80,14 +90,18 @@ onMounted(async () => {
           </p>
           <p class="truncate font-mono text-xs text-muted" :title="auth.user.email">{{ auth.user.email }}</p>
         </div>
+        <BaseBadge v-for="provider in linkedProviders" :key="provider">
+          {{ OAUTH_PROVIDER_LABEL[provider] }} 연결됨
+        </BaseBadge>
         <BaseBadge v-if="auth.user.emailVerified" variant="success" dot>이메일 인증됨</BaseBadge>
         <BaseBadge v-else variant="warning" dot>이메일 미인증</BaseBadge>
       </BaseCard>
 
       <NicknameForm />
       <AccountForm />
-      <PasswordForm />
-      <DangerZone />
+      <PasswordSetup v-if="auth.user?.hasPassword === false" />
+      <PasswordForm v-else />
+      <DangerZone :linked-providers="linkedProviders ?? []" />
     </div>
   </div>
 </template>
