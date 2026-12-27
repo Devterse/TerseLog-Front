@@ -33,6 +33,9 @@ const loading = ref(true)
 const loadError = ref<string | null>(null)
 const originalBoardId = ref<number | null>(null)
 
+// 이미지를 올리는 중에 저장하면 그 이미지가 글에서 빠지므로 끝날 때까지 저장을 막는다
+const uploading = ref(false)
+
 // 보기 모드는 상단 바에서 바꾸고 MarkdownEditor에 v-model로 넘긴다(에디터 안 토글은 숨김). 라벨은 에디터와 같게
 type ViewMode = 'split' | 'write' | 'preview'
 const viewMode = ref<ViewMode>('split')
@@ -90,6 +93,7 @@ async function init() {
   loading.value = true
   loadError.value = null
   clearErrors()
+  uploading.value = false
   Object.assign(form, { boardId: 0, title: '', content: '' })
   markSaved()
   originalBoardId.value = null
@@ -157,6 +161,7 @@ const {
 )
 
 async function handleSubmit() {
+  if (uploading.value) return
   clearErrors()
 
   const trimmedTitle = form.title.trim()
@@ -241,8 +246,8 @@ watch(
 
           <div class="flex items-center gap-3">
             <SegmentedControl v-model="viewMode" :options="VIEW_OPTIONS" label="보기 방식" variant="boxed" />
-            <BaseButton type="submit" :loading="submitting">
-              {{ submitting ? '저장 중...' : isEditMode ? '수정 완료' : '게시하기' }}
+            <BaseButton type="submit" :loading="submitting || uploading">
+              {{ submitting ? '저장 중...' : uploading ? '이미지 올리는 중...' : isEditMode ? '수정 완료' : '게시하기' }}
             </BaseButton>
           </div>
         </div>
@@ -275,6 +280,7 @@ watch(
         <MarkdownEditor
           v-model="form.content"
           v-model:view-mode="viewMode"
+          v-model:uploading="uploading"
           hide-view-toggle
           :error="fieldErrors.content"
         />

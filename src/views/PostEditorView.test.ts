@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-
 import AppHeader from '@/components/AppHeader.vue'
 import PostEditorView from '@/views/PostEditorView.vue'
 import { useAuthStore } from '@/stores/auth'
-import { createFakeApi, makeUser } from '@/test/fakeApi'
+import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 
 const LOGOUT = 'POST /api/v1/auth/logout'
 const board = { id: 1, name: '개발', description: '', writePermission: 'USER' as const }
@@ -168,5 +168,68 @@ describe('묻지 않는 경우', () => {
 
     expect(confirm).toHaveBeenCalledOnce()
     expect(path()).toBe('/posts/7/edit')
+  })
+})
+
+describe('이미지를 올리는 중에 저장할 때', () => {
+  const UPLOAD = 'POST /api/v1/images'
+  const CREATE = 'POST /api/v1/boards/1/posts'
+  const submitButton = () => app.get<HTMLButtonElement>('button[type="submit"]').element
+  const body = () => app.get<HTMLTextAreaElement>('textarea')
+
+  async function drop(...names: string[]) {
+    const files = names.map((name) => new File(['x'], name, { type: 'image/png' }))
+    await body().trigger('drop', { dataTransfer: { files } })
+    await flushPromises()
+  }
+
+  it('끝날 때까지 저장하지 않고, 끝나면 이미지가 든 글을 저장한다', async () => {
+    const upload = deferred<{ data: { url: string } }>()
+    api.on(UPLOAD, () => upload.promise)
+    api.on(CREATE, () => ({ status: 201, data: 9 }))
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    await body().setValue('본문')
+
+    await drop('a.png')
+    expect(submitButton().disabled).toBe(true)
+    await app.get('form').trigger('submit')
+    await flushPromises()
+    expect(api.count(CREATE)).toBe(0)
+
+    upload.resolve({ data: { url: '/images/a.png' } })
+    await flushPromises()
+    expect(submitButton().disabled).toBe(false)
+    await app.get('form').trigger('submit')
+    await flushPromises()
+
+    const sent = api.requests.find((r) => r.method === 'POST' && r.url.endsWith('/posts'))
+    expect(sent?.body).toMatchObject({ content: expect.stringContaining('/images/a.png') })
+  })
+
+  it('나눠서 올린 이미지가 모두 끝나야 저장할 수 있다', async () => {
+    const uploads = [deferred<{ data: { url: string } }>(), deferred<{ data: { url: string } }>()]
+    let next = 0
+    api.on(UPLOAD, () => uploads[next++].promise)
+    await open('/boards/1/write')
+
+    await drop('a.png')
+    await drop('b.png')
+    uploads[0].resolve({ data: { url: '/images/a.png' } })
+    await flushPromises()
+    expect(submitButton().disabled).toBe(true)
+
+    uploads[1].resolve({ data: { url: '/images/b.png' } })
+    await flushPromises()
+    expect(submitButton().disabled).toBe(false)
+  })
+
+  it('올리기에 실패하면 다시 저장할 수 있다', async () => {
+    api.on(UPLOAD, () => ({ status: 500 }))
+    await open('/boards/1/write')
+
+    await drop('a.png')
+
+    expect(submitButton().disabled).toBe(false)
   })
 })

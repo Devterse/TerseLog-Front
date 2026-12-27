@@ -40,7 +40,7 @@ src/
   api/        도메인별 API 모듈(auth, user, board, post, comment, image) + client.ts(axios, 인터셉터)
   types/api.ts  백엔드 요청/응답 DTO의 TS 미러 (단일 파일)
   stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), theme, toast
-  router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize())
+  router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize()), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
   views/      라우트 단위 화면
   components/ 재사용 UI(AppHeader, CommentSection, MarkdownEditor, PaginationBar, ToastContainer)
     base/     기본 UI(BaseInput, BaseCheckbox, BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, BaseAvatar, SegmentedControl, LoadingState, EmptyState, ErrorState)
