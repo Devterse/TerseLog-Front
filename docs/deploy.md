@@ -1,6 +1,6 @@
 # 화면 배포하기 (Cloudflare Workers)
 
-`https://blog.terselog.com`에 이 저장소의 화면을 올리는 안내서입니다. 서버(`api.terselog.com`)까지 포함한 전체 순서는 백엔드 저장소의 [처음 배포하기](https://github.com/Devterse/TerseLog/blob/main/docs/deploy.md)에 있고, 이 문서는 그중 8단계입니다. 서버보다 먼저 올려도 되지만, 서버가 켜지기 전에는 글 목록이 나오지 않습니다.
+`https://terselog.com`에 이 저장소의 화면을 올리는 안내서입니다. 서버(`api.terselog.com`)까지 포함한 전체 순서는 백엔드 저장소의 [처음 배포하기](https://github.com/Devterse/TerseLog/blob/main/docs/deploy.md)에 있고, 이 문서는 그중 8단계입니다. 서버보다 먼저 올려도 되지만, 서버가 켜지기 전에는 글 목록이 나오지 않습니다.
 
 ## 1. 프로젝트 만들기
 
@@ -21,32 +21,33 @@
 
 변수를 넣을 필요가 없는 이유는 API 주소가 저장소의 `.env.production`에, Node 버전이 `.node-version`에 이미 있기 때문입니다. Preview builds를 끄는 이유는 시험용 주소에서는 서버에 연결되지 않아 볼 것이 없기 때문입니다.
 
-몇 분 뒤 배포가 끝나면 `https://terselog-front.<계정 이름>.workers.dev`에서 화면이 열립니다. 이 시험용 주소에서는 화면만 보이고 글 목록과 로그인은 안 됩니다. 서버가 `blog.terselog.com`에서 온 요청만 받기 때문이며 정상입니다.
+몇 분 뒤 배포가 끝나면 `https://terselog-front.<계정 이름>.workers.dev`에서 화면이 열립니다. 이 시험용 주소에서는 화면만 보이고 글 목록과 로그인은 안 됩니다. 서버가 `terselog.com`에서 온 요청만 받기 때문이며 정상입니다.
 
 ## 2. 주소 연결하기
 
-1. 만든 프로젝트 → **Settings** → **Domains & Routes** → **Add** → **Custom Domain**
-2. `blog.terselog.com`을 넣고 **Add Custom Domain**
+1. 만든 프로젝트 → 위쪽 **Domains** 탭 → **Add Domain**
+2. 도메인 `terselog.com`을 고르고 **Subdomain** 칸은 **비워 둡니다**(비우면 `terselog.com` 그대로 연결됩니다). **Production**은 그대로 둡니다.
+3. **Add domain**
 
-DNS 기록과 인증서는 Cloudflare가 자동으로 만듭니다. DNS 화면에서 `blog`를 손으로 먼저 만들지 마세요. 이미 CNAME 기록이 있으면 연결이 거절되니 그 기록을 지우고 다시 합니다.
+DNS 기록과 인증서는 Cloudflare가 자동으로 만듭니다. DNS 화면에서 `terselog.com`(Name이 `@`)의 A·CNAME 기록을 손으로 먼저 만들지 마세요. 이미 CNAME 기록이 있으면 연결이 거절되니 그 기록을 지우고 다시 합니다.
 
 ## 3. 확인하기
 
-- [ ] `https://blog.terselog.com`이 열린다
-- [ ] `https://blog.terselog.com/login`을 주소창에 직접 넣어도 열린다
+- [ ] `https://terselog.com`이 열린다
+- [ ] `https://terselog.com/login`을 주소창에 직접 넣어도 열린다
 - [ ] 로그인한 뒤 새로고침해도 로그인이 유지된다(서버가 켜진 뒤)
 
 **[Mac]** 터미널에서 보안 헤더가 붙었는지 봅니다. 한 줄이 나오면 됩니다.
 
 ```bash
-curl -sI https://blog.terselog.com | grep -i content-security-policy
+curl -sI https://terselog.com | grep -i content-security-policy
 ```
 
 ## 사람들에게 알리기 전에
 
 `src/legal/operator.ts`의 빈칸 세 개(운영자 이름, 연락 이메일, 시행일)를 채웁니다. 이용약관과 개인정보 처리방침에 들어가는 값이고, 비어 있으면 두 문서 위에 "초안" 안내가 뜹니다. 화면과 공개 저장소에 그대로 보이니 공개해도 되는 이메일을 쓰세요.
 
-- [ ] `https://blog.terselog.com/terms`와 `/privacy`에 "초안" 안내가 없다
+- [ ] `https://terselog.com/terms`와 `/privacy`에 "초안" 안내가 없다
 - [ ] 적은 이메일로 보낸 메일이 실제로 온다
 
 ## 새 버전과 되돌리기
