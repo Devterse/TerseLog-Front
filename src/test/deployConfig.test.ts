@@ -32,4 +32,11 @@ describe('배포 설정', () => {
     expect(styles.length).toBeGreaterThan(0)
     for (const [, href] of styles) expect(directive('style-src')).toContain(new URL(href).origin)
   })
+
+  it('빌드 결과를 올리고, 주소를 직접 열어도 화면을 주게 한다', () => {
+    const wrangler = readFileSync('wrangler.jsonc', 'utf8')
+
+    expect(wrangler).toMatch(/^\s*"directory": "\.\/dist"/m)
+    expect(wrangler).toMatch(/^\s*"not_found_handling": "single-page-application"/m)
+  })
 })
