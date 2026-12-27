@@ -36,7 +36,7 @@ const originalBoardId = ref<number | null>(null)
 // 이미지를 올리는 중에 저장하면 그 이미지가 글에서 빠지므로 끝날 때까지 저장을 막는다
 const uploading = ref(false)
 
-// 보기 모드는 상단 바에서 바꾸고 MarkdownEditor에 v-model로 넘긴다(에디터 안 토글은 숨김). 라벨은 에디터와 같게
+// 보기 모드는 상단 바에서 바꾸고 MarkdownEditor에 넘긴다
 type ViewMode = 'split' | 'write' | 'preview'
 const viewMode = ref<ViewMode>('split')
 // "분할"은 md(768px) 이상에서만 보인다. 모바일 폭에서 분할이 선택돼 있으면 작성으로 바꿔 선택 표시가 사라지지 않게 한다
@@ -218,7 +218,7 @@ watch(
     </div>
 
     <form v-else class="pb-24" @submit.prevent="handleSubmit">
-      <!-- 상단 바: 돌아가기 · 게시판 선택 · 보기 모드(작성/분할/미리보기) · 저장. 보기 모드는 MarkdownEditor에 v-model로 넘기고 에디터 안 토글은 숨긴다 -->
+      <!-- 상단 바: 돌아가기 · 게시판 선택 · 보기 모드(작성/분할/미리보기) · 저장. 보기 모드는 MarkdownEditor에 넘긴다 -->
       <div class="border-b border-line">
         <div
           class="mx-auto flex min-h-14 max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6"
@@ -279,9 +279,8 @@ watch(
 
         <MarkdownEditor
           v-model="form.content"
-          v-model:view-mode="viewMode"
+          :view-mode="viewMode"
           v-model:uploading="uploading"
-          hide-view-toggle
           :error="fieldErrors.content"
         />
       </div>

@@ -12,9 +12,6 @@ withDefaults(defineProps<{ title?: string; message?: string; size?: 'sm' | 'md' 
     class="rounded-2xl border border-dashed border-line-strong bg-surface px-6 text-center"
     :class="size === 'sm' ? 'py-10' : 'py-16'"
   >
-    <div v-if="$slots.icon" class="mx-auto mb-4 inline-flex size-10 items-center justify-center rounded-xl border border-line bg-surface-2 text-muted">
-      <slot name="icon" />
-    </div>
     <h3 v-if="title" class="mb-1.5 text-[15px] font-semibold tracking-tight text-fg">{{ title }}</h3>
     <p v-if="message" class="mb-5 text-sm text-muted">{{ message }}</p>
     <slot name="action" />
