@@ -25,8 +25,10 @@ const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
 // 선택적 v-model:view-mode. 바깥에서 연결하지 않으면 내부 상태(기본 split)로 동작한다.
 const viewMode = defineModel<'split' | 'write' | 'preview'>('viewMode', { default: 'split' })
+// 선택적 v-model:uploading. 올리는 중인 이미지가 있는지 바깥(저장 버튼)에 알린다
+const uploading = defineModel<boolean>('uploading', { default: false })
+let pendingUploads = 0
 const textareaId = useId()
-const uploading = ref(false)
 const dragOver = ref(false)
 const uploadedImages = ref<UploadedImage[]>([])
 
@@ -64,7 +66,19 @@ async function handleFiles(files: FileList | File[]) {
   const list = Array.from(files)
   if (!list.length) return
 
-  for (const file of list) {
+  // 올리는 동안 다른 이미지를 또 끌어 놓을 수 있다. 모두 끝나야 uploading이 풀린다
+  pendingUploads++
+  uploading.value = true
+  try {
+    await uploadAll(list)
+  } finally {
+    pendingUploads--
+    uploading.value = pendingUploads > 0
+  }
+}
+
+async function uploadAll(files: File[]) {
+  for (const file of files) {
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
       toast.error('JPEG 또는 PNG 이미지만 업로드할 수 있습니다.')
       continue
@@ -74,7 +88,6 @@ async function handleFiles(files: FileList | File[]) {
       continue
     }
 
-    uploading.value = true
     try {
       const res = await imageApi.upload(file)
       const url = res.data.url
@@ -84,8 +97,6 @@ async function handleFiles(files: FileList | File[]) {
       toast.success('이미지가 업로드되어 본문에 삽입되었습니다.')
     } catch (err) {
       toast.error(getErrorMessage(err, '이미지 업로드에 실패했습니다.'))
-    } finally {
-      uploading.value = false
     }
   }
 }
