@@ -4,9 +4,10 @@ import { RouterLink } from 'vue-router'
 import { Check } from '@lucide/vue'
 import { authApi } from '@/api/auth'
 import { userApi } from '@/api/user'
+import SignupConsent from '@/components/auth/SignupConsent.vue'
+import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import {
@@ -162,34 +163,21 @@ async function handleSubmit() {
         </div>
         <p class="-mt-1 text-xs text-muted">비밀번호는 8~64자 (UTF-8 기준 72바이트 이하)</p>
 
-        <div class="flex flex-col gap-2 border-t border-line pt-3.5">
-          <!-- 문서는 새 탭으로 연다. 같은 탭에서 열면 입력한 내용이 사라진다 -->
-          <BaseCheckbox v-model="form.termsAgreed" :error="fieldErrors.terms">
-            <RouterLink
-              to="/terms"
-              target="_blank"
-              class="rounded-sm font-medium text-fg underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >이용약관</RouterLink
-            >에 동의합니다 (필수)
-          </BaseCheckbox>
-          <BaseCheckbox v-model="form.ageConfirmed" :error="fieldErrors.age">
-            만 14세 이상입니다 (필수)
-          </BaseCheckbox>
-          <p class="mt-1 text-xs leading-relaxed text-muted">
-            이메일, 닉네임, 비밀번호는 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다. 자세한 내용은
-            <RouterLink
-              to="/privacy"
-              target="_blank"
-              class="rounded-sm font-medium text-fg underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >개인정보 처리방침</RouterLink
-            >에 있습니다.
-          </p>
-        </div>
+        <SignupConsent
+          v-model:terms-agreed="form.termsAgreed"
+          v-model:age-confirmed="form.ageConfirmed"
+          :terms-error="fieldErrors.terms"
+          :age-error="fieldErrors.age"
+        >
+          이메일, 닉네임, 비밀번호는 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다.
+        </SignupConsent>
 
         <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
           {{ submitting ? '가입 처리 중...' : '회원가입' }}
         </BaseButton>
       </form>
+
+      <SocialLogin redirect="/" />
 
       <p class="text-center text-[13px] text-subtle">
         이미 계정이 있나요?

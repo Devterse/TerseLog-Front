@@ -68,12 +68,15 @@ async function handleSave() {
       이메일
     </h2>
     <p class="mt-1 mb-[18px] text-[13px] leading-relaxed text-muted">
-      로그인할 때 쓰는 이메일입니다. 바꾸려면 현재 비밀번호가 필요합니다. 새 주소로 보낸 인증 메일을 확인해야 다음에 로그인할 수 있으니 주소를 정확히 입력해 주세요.
+      <template v-if="auth.user?.hasPassword === false">
+        이메일을 바꾸려면 비밀번호로 본인 확인을 해야 합니다. 아래에서 비밀번호를 먼저 설정해 주세요.
+      </template>
+      <template v-else>로그인할 때 쓰는 이메일입니다. 바꾸려면 현재 비밀번호가 필요합니다. 새 주소로 보낸 인증 메일을 확인해야 다음에 로그인할 수 있으니 주소를 정확히 입력해 주세요.</template>
     </p>
 
     <AlertBox v-if="error" size="sm" class="mb-4">{{ error }}</AlertBox>
 
-    <form @submit.prevent="handleSave">
+    <form v-if="auth.user?.hasPassword !== false" @submit.prevent="handleSave">
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3.5">
         <BaseInput id="set-email" v-model="form.email" label="이메일" type="email" size="md" />
         <BaseInput

@@ -52,6 +52,13 @@ const router = createRouter({
       meta: { guestOnly: true, title: '회원가입 — TerseLog' },
     },
     {
+      // 구글·GitHub에 등록하는 돌아올 주소. 바꾸면 두 곳의 설정과 백엔드 APP_OAUTH_REDIRECT_BASE도 바꾼다
+      path: '/oauth/callback/:provider',
+      name: 'oauth-callback',
+      component: () => import('@/views/OAuthCallbackView.vue'),
+      meta: { title: '로그인 — TerseLog' },
+    },
+    {
       path: '/verify-email',
       name: 'verify-email',
       component: () => import('@/views/VerifyEmailView.vue'),

@@ -7,11 +7,13 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
+import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { validateEmail, validatePassword, validatePasswordConfirm } from '@/utils/validation'
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
 const toast = useToastStore()
 
 const token = computed(() =>
@@ -61,6 +63,8 @@ const {
       token: token.value,
       newPassword: confirmForm.newPassword,
     })
+    // 서버가 모든 기기의 로그인을 끝냈다. 로그인한 채 비밀번호를 정한 경우(구글·GitHub 가입) 이 화면의 로그인 표시도 지운다
+    auth.clearSession()
     toast.success(res.message)
     router.replace({ name: 'login' })
   },

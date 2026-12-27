@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { LogOut } from '@lucide/vue'
 import { authApi } from '@/api/auth'
@@ -11,7 +11,12 @@ import BaseModal from '@/components/base/BaseModal.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
+import type { OAuthProvider } from '@/types/api'
 import { getErrorMessage } from '@/utils/error'
+import { goToProvider, OAUTH_PROVIDER_LABEL } from '@/utils/oauth'
+
+// 내 계정에 연결된 구글·GitHub. 비밀번호가 없는 회원은 이 계정으로 본인 확인을 하고 탈퇴한다
+const props = defineProps<{ linkedProviders: OAuthProvider[] }>()
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -49,10 +54,34 @@ const { submitting: withdrawing, error: withdrawError, submit, clearErrors } = u
   { fallbackError: '회원 탈퇴에 실패했습니다.' },
 )
 
+const passwordless = computed(() => auth.user?.hasPassword === false)
+const withdrawDescription = computed(() => {
+  const warning = '탈퇴 후에는 계정을 복구할 수 없습니다.'
+  if (!passwordless.value) return `${warning} 본인 확인을 위해 현재 비밀번호를 입력하세요.`
+  return props.linkedProviders.length
+    ? `${warning} 아래 버튼을 눌러 가입한 계정으로 본인 확인을 마치면 바로 탈퇴됩니다.`
+    : '연결된 계정을 불러오지 못했습니다. 새로고침한 뒤 다시 시도하거나, 비밀번호를 먼저 설정해 주세요.'
+})
+
+const {
+  submitting: leaving,
+  error: leaveError,
+  submit: submitProviderWithdraw,
+  clearErrors: clearLeaveErrors,
+} = useSubmit((provider: OAuthProvider) => goToProvider(provider, { purpose: 'withdraw', redirect: '/' }), {
+  fallbackError: '본인 확인 화면을 열지 못했습니다.',
+})
+
+async function handleProviderWithdraw(provider: OAuthProvider) {
+  clearLeaveErrors()
+  await submitProviderWithdraw(provider)
+}
+
 function openWithdraw() {
   withdrawOpen.value = true
   withdrawPassword.value = ''
   clearErrors()
+  clearLeaveErrors()
 }
 
 async function handleWithdraw() {
@@ -111,14 +140,26 @@ async function handleWithdraw() {
 
   <BaseModal
     :open="withdrawOpen"
-    :closable="!withdrawing"
+    :closable="!withdrawing && !leaving"
     title="정말 탈퇴하시겠습니까?"
-    description="탈퇴 후에는 계정을 복구할 수 없습니다. 본인 확인을 위해 현재 비밀번호를 입력하세요."
+    :description="withdrawDescription"
     @close="withdrawOpen = false"
   >
-    <AlertBox v-if="withdrawError" size="sm" class="mb-4">{{ withdrawError }}</AlertBox>
+    <AlertBox v-if="withdrawError || leaveError" size="sm" class="mb-4">{{ withdrawError || leaveError }}</AlertBox>
 
-    <div class="mb-5">
+    <div v-if="passwordless" class="mb-5 flex flex-col gap-2">
+      <BaseButton
+        v-for="provider in linkedProviders"
+        :key="provider"
+        variant="danger-outline"
+        block
+        :disabled="leaving"
+        @click="handleProviderWithdraw(provider)"
+      >
+        {{ OAUTH_PROVIDER_LABEL[provider] }}로 확인하고 탈퇴
+      </BaseButton>
+    </div>
+    <div v-else class="mb-5">
       <BaseInput
         id="withdraw-pw"
         v-model="withdrawPassword"
@@ -129,10 +170,11 @@ async function handleWithdraw() {
     </div>
 
     <template #footer>
-      <BaseButton variant="ghost" size="sm" :disabled="withdrawing" @click="withdrawOpen = false">
+      <BaseButton variant="ghost" size="sm" :disabled="withdrawing || leaving" @click="withdrawOpen = false">
         취소
       </BaseButton>
       <BaseButton
+        v-if="!passwordless"
         variant="danger"
         size="sm"
         :disabled="!withdrawPassword"
