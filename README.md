@@ -46,4 +46,5 @@ Cloudflare Workers에 올리는 방법과 보안 헤더 설명은 [`docs/deploy.
 - **게시판 (`/api/v1/boards`)**: 공개 목록 조회 및 관리자 등록·수정·삭제 (`writePermission: USER | ADMIN` 지원)
 - **게시글 (`/api/v1/boards/{boardId}/posts`, `/api/v1/posts/{postId}`)**: 검색(`TITLE`/`CONTENT`), 정렬(`RECENT`/`COMMENT`/`HITS`), 페이징, 마크다운 작성·수정·삭제 (좋아요 제거 반영)
 - **댓글 (`/api/v1/posts/{postId}/comments`)**: 부모 댓글(최신순)·대댓글(오래된 순) 페이징 조회, 작성·수정·삭제, 삭제 표시 부모 댓글 처리
+- **임시저장 (`/api/v1/drafts`)**: 새 글 자동 저장(10초)·수동 저장, 목록(`/drafts` 화면), 이어 쓰기(`/boards/{boardId}/write?draft={id}`), 삭제. 게시할 때 `draftId`를 함께 보내 지운다
 - **이미지 (`/api/v1/images`)**: JPEG/PNG(최대 5MB) 드래그·붙여넣기·파일 선택 업로드 및 삭제

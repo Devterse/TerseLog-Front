@@ -5,6 +5,7 @@ import { h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import PostEditorView from '@/views/PostEditorView.vue'
+import { AUTOSAVE_DELAY_MS } from '@/composables/usePostDraft'
 import { useAuthStore } from '@/stores/auth'
 import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 
@@ -20,6 +21,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   api = createFakeApi()
   api.on('GET /api/v1/boards', () => ({ data: [board] }))
+  api.on('GET /api/v1/drafts', () => ({ data: [] }))
   api.on('GET /api/v1/posts/7', () => ({
     data: { id: 7, title: '원래 제목', content: '원래 본문', viewCnt: 0, commentCnt: 0, board, user: { id: 1, nickname: '테스터' }, createAt: '', updateAt: '' },
   }))
@@ -47,7 +49,8 @@ async function open(path: string) {
       { path: '/login', name: 'login', component: page },
       { path: '/settings', name: 'settings', component: page, beforeEnter: () => ({ name: 'login' }) },
       { path: '/boards/:boardId', name: 'board', component: page },
-      { path: '/boards/:boardId/write', name: 'post-create', component: PostEditorView },
+      { path: '/boards/:boardId(\\d+)?/write', name: 'post-create', component: PostEditorView },
+      { path: '/drafts', name: 'drafts', component: page },
       { path: '/posts/:postId', name: 'post-detail', component: page },
       { path: '/posts/:postId/edit', name: 'post-edit', component: PostEditorView },
     ],
@@ -231,5 +234,171 @@ describe('이미지를 올리는 중에 저장할 때', () => {
     await drop('a.png')
 
     expect(submitButton().disabled).toBe(false)
+  })
+})
+
+describe('임시저장', () => {
+  const CREATE_DRAFT = 'POST /api/v1/drafts'
+  const UPDATE_DRAFT = 'PUT /api/v1/drafts/5'
+  const PUBLISH = 'POST /api/v1/boards/1/posts'
+  const draft = { id: 5, title: '쓰던 제목', content: '쓰던 본문', boardId: 1, updateAt: '2026-12-28T01:00:00Z' }
+  const body = () => app.get<HTMLTextAreaElement>('textarea')
+  const sent = (route: string) => api.requests.filter((r) => `${r.method} ${r.url}` === route).map((r) => r.body)
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    api.on(CREATE_DRAFT, () => ({ status: 201, data: 5 }))
+    api.on(UPDATE_DRAFT, () => ({}))
+    api.on('GET /api/v1/drafts/5', () => ({ data: draft }))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  async function autosave() {
+    vi.advanceTimersByTime(AUTOSAVE_DELAY_MS)
+    await flushPromises()
+  }
+  async function clickSave() {
+    const button = app.findAll('button').find((b) => b.text() === '임시저장')
+    await button!.trigger('click')
+    await flushPromises()
+  }
+
+  it('쓰는 동안 자동으로 저장하고, 그 뒤로는 같은 임시저장을 고친다', async () => {
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    await autosave()
+    expect(sent(CREATE_DRAFT)).toEqual([{ boardId: 1, title: '제목', content: '' }])
+
+    await body().setValue('본문')
+    await autosave()
+
+    expect(api.count(CREATE_DRAFT)).toBe(1)
+    expect(sent(UPDATE_DRAFT)).toEqual([{ boardId: 1, title: '제목', content: '본문' }])
+  })
+
+  it('저장하면 새로고침해도 이어 쓰게 주소에 남기고, 쓰던 내용은 그대로 둔다', async () => {
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    await clickSave()
+
+    expect(router.currentRoute.value.fullPath).toBe('/boards/1/write?draft=5')
+    expect(title().element.value).toBe('제목')
+    expect(confirm).not.toHaveBeenCalled()
+
+    await router.push('/')
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('저장하는 동안 더 쓴 내용은 저장되지 않은 것으로 남아 다음에 저장한다', async () => {
+    const first = deferred<{ status: number; data: number }>()
+    api.on(CREATE_DRAFT, () => first.promise)
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    await autosave()
+    await title().setValue('제목 더')
+    first.resolve({ status: 201, data: 5 })
+    await flushPromises()
+
+    expect(title().element.value).toBe('제목 더')
+    expect(reloadAsks()).toBe(true)
+
+    await autosave()
+    expect(sent(UPDATE_DRAFT)).toEqual([{ boardId: 1, title: '제목 더', content: '' }])
+    expect(reloadAsks()).toBe(false)
+  })
+
+  it('아무것도 쓰지 않았거나 공개된 글을 고치는 중이면 저장하지 않는다', async () => {
+    await open('/boards/1/write')
+    await title().setValue('   ')
+    await autosave()
+    app.unmount()
+
+    await open('/posts/7/edit')
+    await title().setValue('고친 제목')
+    await autosave()
+
+    expect(api.count(CREATE_DRAFT)).toBe(0)
+  })
+
+  it('자동 저장에 실패하면 알리고, 내용을 둔 채 다시 저장한다', async () => {
+    api.on(CREATE_DRAFT, () => ({ status: 409, code: 'p019', message: '임시저장한 글이 너무 많습니다.' }))
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    await autosave()
+    expect(app.text()).toContain('임시저장한 글이 너무 많습니다.')
+    expect(reloadAsks()).toBe(true)
+
+    api.on(CREATE_DRAFT, () => ({ status: 201, data: 5 }))
+    await autosave()
+    expect(app.text()).toContain('임시저장됨')
+    expect(reloadAsks()).toBe(false)
+  })
+
+  it('다른 탭에서 지운 임시저장이면 새로 저장한다', async () => {
+    await open('/boards/1/write?draft=5')
+    api.on(UPDATE_DRAFT, () => ({ status: 404, code: 'p018' }))
+    api.on(CREATE_DRAFT, () => ({ status: 201, data: 6 }))
+    await title().setValue('계속 쓰는 제목')
+    await autosave()
+
+    expect(sent(CREATE_DRAFT)).toEqual([{ boardId: 1, title: '계속 쓰는 제목', content: '쓰던 본문' }])
+    expect(router.currentRoute.value.query.draft).toBe('6')
+    expect(title().element.value).toBe('계속 쓰는 제목')
+  })
+
+  it('저장해 둔 글을 불러와 이어 쓰고, 게시하면 그 임시저장을 함께 지운다', async () => {
+    api.on(PUBLISH, () => ({ status: 201, data: 9 }))
+    await open('/boards/1/write?draft=5')
+    expect(title().element.value).toBe('쓰던 제목')
+    expect(body().element.value).toBe('쓰던 본문')
+
+    await app.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(sent(PUBLISH)).toEqual([{ title: '쓰던 제목', content: '쓰던 본문', draftId: 5 }])
+    expect(path()).toBe('/posts/9')
+  })
+
+  it('저장하는 중에 게시하면 저장이 끝난 뒤 게시해 임시저장이 남지 않는다', async () => {
+    const saving = deferred<{ status: number; data: number }>()
+    api.on(CREATE_DRAFT, () => saving.promise)
+    api.on(PUBLISH, () => ({ status: 201, data: 9 }))
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    await body().setValue('본문')
+    await autosave()
+
+    await app.get('form').trigger('submit')
+    await flushPromises()
+    expect(api.count(PUBLISH)).toBe(0)
+
+    saving.resolve({ status: 201, data: 5 })
+    await flushPromises()
+    expect(sent(PUBLISH)).toEqual([{ title: '제목', content: '본문', draftId: 5 }])
+    expect(path()).toBe('/posts/9')
+  })
+
+  it('게시판이 없는 임시저장은 게시판을 골라야 게시된다', async () => {
+    api.on('GET /api/v1/drafts/5', () => ({ data: { ...draft, boardId: null } }))
+    api.on(PUBLISH, () => ({ status: 201, data: 9 }))
+    await open('/boards/write?draft=5')
+
+    await app.get('form').trigger('submit')
+    await flushPromises()
+    expect(app.text()).toContain('게시판을 선택해주세요.')
+    expect(api.count(PUBLISH)).toBe(0)
+
+    await app.get('#post-board').setValue(1)
+    await app.get('form').trigger('submit')
+    await flushPromises()
+    expect(api.count(PUBLISH)).toBe(1)
+  })
+
+  it('없는 임시저장이면 빈 글쓰기 화면 대신 알려 준다', async () => {
+    api.on('GET /api/v1/drafts/5', () => ({ status: 404, code: 'p018', message: '임시저장한 글이 없습니다.' }))
+    await open('/boards/1/write?draft=5')
+
+    expect(app.text()).toContain('임시저장한 글이 없습니다.')
+    expect(app.find('#post-title').exists()).toBe(false)
   })
 })

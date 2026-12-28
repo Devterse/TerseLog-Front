@@ -22,10 +22,17 @@ const router = createRouter({
       meta: { title: '게시판 — TerseLog' },
     },
     {
-      path: '/boards/:boardId(\\d+)/write',
+      // 임시저장을 이어 쓸 때는 ?draft=번호. 게시판을 고르지 않은 임시저장이면 boardId가 없다
+      path: '/boards/:boardId(\\d+)?/write',
       name: 'post-create',
       component: () => import('@/views/PostEditorView.vue'),
       meta: { requiresAuth: true, title: '새 글 작성 — TerseLog' },
+    },
+    {
+      path: '/drafts',
+      name: 'drafts',
+      component: () => import('@/views/DraftsView.vue'),
+      meta: { requiresAuth: true, title: '임시저장 목록 — TerseLog' },
     },
     {
       path: '/posts/:postId(\\d+)',
