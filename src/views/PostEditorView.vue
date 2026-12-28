@@ -4,7 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ChevronLeft } from '@lucide/vue'
 import { draftApi } from '@/api/draft'
 import { postApi } from '@/api/post'
-import MarkdownEditor from '@/components/MarkdownEditor.vue'
+import MarkdownEditor, { type ViewMode } from '@/components/MarkdownEditor.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
@@ -41,7 +41,6 @@ const originalBoardId = ref<number | null>(null)
 const uploading = ref(false)
 
 // 보기 모드는 상단 바에서 바꾸고 MarkdownEditor에 넘긴다
-type ViewMode = 'split' | 'write' | 'preview'
 const viewMode = ref<ViewMode>('split')
 // "분할"은 md(768px) 이상에서만 보인다. 모바일 폭에서 분할이 선택돼 있으면 작성으로 바꿔 선택 표시가 사라지지 않게 한다
 const VIEW_OPTIONS: readonly { value: ViewMode; label: string; class?: string }[] = [
@@ -237,7 +236,7 @@ async function handleSubmit() {
 
   if (!form.content.trim()) {
     setFieldError('content', '내용을 입력해주세요.')
-  } else if (form.content.length > LIMITS.POST_CONTENT_MAX) {
+  } else if (isTooLong.value) {
     setFieldError('content', `내용은 ${LIMITS.POST_CONTENT_MAX.toLocaleString()}자 이하로 입력해주세요.`)
   }
 

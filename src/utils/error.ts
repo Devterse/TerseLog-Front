@@ -5,7 +5,6 @@ export class ApiError extends Error {
   status: number
   code: string
   fieldErrors: Record<string, string>
-  validationErrors: ValidationError[]
   traceId: string | null
 
   constructor(
@@ -19,7 +18,6 @@ export class ApiError extends Error {
     this.name = 'ApiError'
     this.status = status
     this.code = code
-    this.validationErrors = validationErrors
     this.traceId = traceId
     this.fieldErrors = validationErrors.reduce<Record<string, string>>((acc, err) => {
       if (!acc[err.field]) {

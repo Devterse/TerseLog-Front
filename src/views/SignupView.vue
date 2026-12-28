@@ -11,10 +11,14 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import {
+  NICKNAME_HINT,
+  PASSWORD_HINT,
+  validateAgeConfirmed,
   validateEmail,
   validateNickname,
   validatePassword,
   validatePasswordConfirm,
+  validateTermsAgreed,
 } from '@/utils/validation'
 
 const form = reactive({
@@ -73,8 +77,8 @@ async function handleSubmit() {
     ['nickname', validateNickname(form.nickname)],
     ['password', validatePassword(form.password)],
     ['passwordConfirm', validatePasswordConfirm(form.password, form.passwordConfirm)],
-    ['terms', form.termsAgreed ? null : '이용약관에 동의해야 가입할 수 있습니다.'],
-    ['age', form.ageConfirmed ? null : '만 14세 이상만 가입할 수 있습니다.'],
+    ['terms', validateTermsAgreed(form.termsAgreed)],
+    ['age', validateAgeConfirmed(form.ageConfirmed)],
   ]
   for (const [field, message] of checks) {
     if (message) setFieldError(field, message)
@@ -139,7 +143,7 @@ async function handleSubmit() {
           label="닉네임"
           size="md"
           :error="fieldErrors.nickname"
-          hint="한글·영문·숫자 2~20자"
+          :hint="NICKNAME_HINT"
         />
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-2.5">
           <BaseInput
@@ -161,7 +165,7 @@ async function handleSubmit() {
             autocomplete="new-password"
           />
         </div>
-        <p class="-mt-1 text-xs text-muted">비밀번호는 8~64자 (UTF-8 기준 72바이트 이하)</p>
+        <p class="-mt-1 text-xs text-muted">비밀번호는 {{ PASSWORD_HINT }}</p>
 
         <SignupConsent
           v-model:terms-agreed="form.termsAgreed"

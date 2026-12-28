@@ -13,7 +13,7 @@ import { useToastStore } from '@/stores/toast'
 import type { OAuthLoginRequest, OAuthProvider } from '@/types/api'
 import { ApiError, getErrorMessage } from '@/utils/error'
 import { OAUTH_PROVIDER_LABEL, parseOAuthProvider, takeOAuthIntent } from '@/utils/oauth'
-import { validateNickname } from '@/utils/validation'
+import { NICKNAME_HINT, validateAgeConfirmed, validateNickname, validateTermsAgreed } from '@/utils/validation'
 
 // 구글·GitHub에서 돌아오는 화면(/oauth/callback/google?code=...&state=...).
 // 로그인을 끝내거나, 처음 온 사람에게 닉네임과 동의를 받거나, 탈퇴를 끝낸다
@@ -95,10 +95,14 @@ const { submitting, error, fieldErrors, hasFieldErrors, submit, setFieldError, c
 async function handleSignup() {
   if (!pending.value) return
   clearErrors()
-  const nicknameError = validateNickname(form.nickname)
-  if (nicknameError) setFieldError('nickname', nicknameError)
-  if (!form.termsAgreed) setFieldError('terms', '이용약관에 동의해야 가입할 수 있습니다.')
-  if (!form.ageConfirmed) setFieldError('age', '만 14세 이상만 가입할 수 있습니다.')
+  const checks: [field: string, message: string | null][] = [
+    ['nickname', validateNickname(form.nickname)],
+    ['terms', validateTermsAgreed(form.termsAgreed)],
+    ['age', validateAgeConfirmed(form.ageConfirmed)],
+  ]
+  for (const [field, message] of checks) {
+    if (message) setFieldError(field, message)
+  }
   if (hasFieldErrors.value) return
   await submit(pending.value.signupToken)
 }
@@ -140,7 +144,7 @@ const providerLabel = () => {
           label="닉네임"
           size="md"
           :error="fieldErrors.nickname"
-          hint="한글·영문·숫자 2~20자"
+          :hint="NICKNAME_HINT"
         />
         <SignupConsent
           v-model:terms-agreed="form.termsAgreed"

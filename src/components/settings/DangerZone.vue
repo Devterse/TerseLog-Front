@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { LogOut } from '@lucide/vue'
 import { authApi } from '@/api/auth'
+import { oauthApi } from '@/api/oauth'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
@@ -68,9 +69,13 @@ const {
   error: leaveError,
   submit: submitProviderWithdraw,
   clearErrors: clearLeaveErrors,
-} = useSubmit((provider: OAuthProvider) => goToProvider(provider, { purpose: 'withdraw', redirect: '/' }), {
-  fallbackError: '본인 확인 화면을 열지 못했습니다.',
-})
+} = useSubmit(
+  async (provider: OAuthProvider) => {
+    const { data } = await oauthApi.startWithdraw(provider)
+    goToProvider(data.authorizationUrl, { purpose: 'withdraw', redirect: '/' })
+  },
+  { fallbackError: '본인 확인 화면을 열지 못했습니다.' },
+)
 
 async function handleProviderWithdraw(provider: OAuthProvider) {
   clearLeaveErrors()

@@ -3,6 +3,7 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import AccountForm from '@/components/settings/AccountForm.vue'
 import NicknameForm from '@/components/settings/NicknameForm.vue'
+import PasswordForm from '@/components/settings/PasswordForm.vue'
 import { useAuthStore } from '@/stores/auth'
 import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 
@@ -133,5 +134,14 @@ describe('AccountForm', () => {
     })
     expect(value(form, '#set-email')).toBe('new@example.com')
     expect(value(form, '#set-account-pw')).toBe('')
+  })
+})
+
+describe('PasswordForm', () => {
+  it('글자 수만 맞고 72바이트를 넘는 비밀번호가 있으므로 두 제한을 모두 안내한다', () => {
+    const view = mount(PasswordForm, { global: { plugins: [pinia] } })
+
+    expect(view.text()).toContain('8~64자')
+    expect(view.text()).toContain('72바이트')
   })
 })

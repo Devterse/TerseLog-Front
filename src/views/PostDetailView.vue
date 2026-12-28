@@ -17,6 +17,7 @@ import { formatDateTime } from '@/utils/date'
 import { getErrorMessage } from '@/utils/error'
 import { latestCall } from '@/utils/latestCall'
 import { renderSafeMarkdown } from '@/utils/markdown'
+import { setPageTitle } from '@/utils/pageTitle'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,7 +45,7 @@ async function fetchPost() {
     return
   }
   const result = await execute(postId.value)
-  if (result) document.title = `${result.title} — TerseLog`
+  if (result) setPageTitle(result.title)
 }
 
 // 댓글 변경 후 댓글 수 등을 조용히 갱신한다. 실패하거나 그 사이 다른 글로 이동했으면 보고 있던 화면을 그대로 둔다
@@ -82,7 +83,7 @@ watch(postId, () => fetchPost(), { immediate: true })
 </script>
 
 <template>
-  <!-- 읽기 진행선: 헤더(W0 소유) 위에 겹치는 페이지 상단 1px 선 -->
+  <!-- 읽기 진행선: 헤더 위에 겹치는 페이지 상단 1px 선 -->
   <div class="pointer-events-none fixed inset-x-0 top-0 z-50 h-px" aria-hidden="true">
     <div
       class="h-full origin-left bg-accent transition-transform duration-75"

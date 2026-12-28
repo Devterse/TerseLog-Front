@@ -10,10 +10,14 @@ export const LIMITS = {
   POST_CONTENT_MAX: 10000,
   COMMENT_CONTENT_MAX: 1000,
   SEARCH_KEYWORD_MAX: 100,
-  IMAGE_MAX_BYTES: 5 * 1024 * 1024,
+  IMAGE_MAX_MB: 5,
 } as const
 
-export function utf8ByteLength(value: string): number {
+// 입력칸 옆에 보여주는 안내
+export const NICKNAME_HINT = '한글·영문·숫자 2~20자'
+export const PASSWORD_HINT = `${LIMITS.PASSWORD_MIN}~${LIMITS.PASSWORD_MAX}자 (UTF-8 기준 ${LIMITS.PASSWORD_MAX_BYTES}바이트 이하)`
+
+function utf8ByteLength(value: string): number {
   return new TextEncoder().encode(value).length
 }
 
@@ -36,7 +40,7 @@ export function validatePasswordConfirm(password: string, confirm: string, label
 export function validateNickname(value: string): string | null {
   if (!value || !value.trim()) return '닉네임을 입력해주세요.'
   if (!LIMITS.NICKNAME_REGEX.test(value)) {
-    return '닉네임은 한글·영문·숫자 2~20자로 입력해주세요.'
+    return `닉네임은 ${NICKNAME_HINT}로 입력해주세요.`
   }
   return null
 }
@@ -50,4 +54,13 @@ export function validateEmail(value: string): string | null {
     return '이메일 형식이 올바르지 않습니다.'
   }
   return null
+}
+
+// 가입할 때 받는 필수 동의(SignupConsent)
+export function validateTermsAgreed(agreed: boolean): string | null {
+  return agreed ? null : '이용약관에 동의해야 가입할 수 있습니다.'
+}
+
+export function validateAgeConfirmed(confirmed: boolean): string | null {
+  return confirmed ? null : '만 14세 이상만 가입할 수 있습니다.'
 }

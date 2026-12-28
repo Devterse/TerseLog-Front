@@ -41,7 +41,6 @@ export const useToastStore = defineStore('toast', () => {
 
   return {
     items,
-    show,
     success,
     error,
     info,

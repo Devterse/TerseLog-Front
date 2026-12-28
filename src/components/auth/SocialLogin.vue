@@ -23,7 +23,8 @@ async function handleClick(provider: OAuthProvider) {
   starting.value = provider
   error.value = null
   try {
-    await goToProvider(provider, { purpose: 'login', redirect: props.redirect })
+    const { data } = await oauthApi.startLogin(provider)
+    goToProvider(data.authorizationUrl, { purpose: 'login', redirect: props.redirect })
   } catch (err) {
     error.value = getErrorMessage(err, '로그인 화면을 열지 못했습니다.')
   }

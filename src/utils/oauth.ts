@@ -1,4 +1,3 @@
-import { oauthApi } from '@/api/oauth'
 import type { OAuthProvider } from '@/types/api'
 import { safeRedirect } from '@/utils/safeRedirect'
 
@@ -14,11 +13,8 @@ export interface OAuthIntent {
 
 const DEFAULT_INTENT: OAuthIntent = { purpose: 'login', redirect: '/' }
 
-// 제공자의 화면으로 보낸다. 성공하면 이 페이지를 떠난다
-export async function goToProvider(provider: OAuthProvider, intent: OAuthIntent): Promise<void> {
-  const res =
-    intent.purpose === 'withdraw' ? await oauthApi.startWithdraw(provider) : await oauthApi.startLogin(provider)
-  const url = res.data.authorizationUrl
+// 서버가 준 제공자 화면 주소로 보낸다. 성공하면 이 페이지를 떠난다
+export function goToProvider(url: string, intent: OAuthIntent): void {
   if (!/^https?:\/\//.test(url)) throw new Error('이동할 주소가 올바르지 않습니다.')
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(intent))
   window.location.assign(url)
