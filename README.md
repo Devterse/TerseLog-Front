@@ -1,6 +1,6 @@
 # TerseLog Front
 
-`TerseLog` 백엔드 API(`/Users/ooks/Documents/workspace/TerseLog`)와 연동되는 Vue 3 + TypeScript + Tailwind CSS v4 프론트엔드입니다.
+[TerseLog 백엔드 API](https://github.com/Devterse/TerseLog)와 연동되는 Vue 3 + TypeScript + Tailwind CSS v4 프론트엔드입니다.
 
 ## 기술 스택
 - **Vue 3** (`<script setup>` Composition API) + **TypeScript**
