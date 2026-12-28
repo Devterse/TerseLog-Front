@@ -81,11 +81,12 @@ async function handleLogout() {
 <template>
   <header class="glass sticky top-0 z-40">
     <div
-      class="mx-auto flex min-h-[60px] max-w-[1080px] flex-wrap items-center justify-between gap-x-7 gap-y-0 px-4 sm:flex-nowrap sm:px-6"
+      class="mx-auto flex min-h-[60px] max-w-[1080px] flex-wrap items-center justify-between gap-x-2 gap-y-0 px-4 sm:flex-nowrap sm:gap-x-7 sm:px-6"
     >
+      <!-- 좁은 폰(320px)에서도 한 줄에 들어가게 간격을 줄인다. 그래도 줄이 바뀌면 my-3이 로고의 위아래 여백을 지킨다 -->
       <RouterLink
         to="/"
-        class="inline-flex shrink-0 items-center gap-[9px] rounded-md font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        class="my-3 inline-flex shrink-0 items-center gap-[9px] rounded-md font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <!-- 이름 글씨까지가 로고다(JetBrains Mono 600 소문자). 기호는 탭 아이콘과 같은 파일 -->
         <img src="/favicon.svg" alt="" width="24" height="24" />
@@ -145,7 +146,7 @@ async function handleLogout() {
         <template v-else-if="auth.initialized || auth.restoreAttempted">
           <RouterLink
             to="/login"
-            class="inline-flex h-[34px] items-center rounded-lg px-2.5 text-sm text-fg-2 transition-colors hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-3"
+            class="inline-flex h-[34px] items-center rounded-lg px-1.5 text-sm text-fg-2 transition-colors hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-3"
           >
             로그인
           </RouterLink>
