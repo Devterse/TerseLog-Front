@@ -8,7 +8,7 @@ import { useSubmit } from '@/composables/useSubmit'
 import { useUserForm } from '@/composables/useUserForm'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { validateNickname } from '@/utils/validation'
+import { NICKNAME_HINT, validateNickname } from '@/utils/validation'
 
 const auth = useAuthStore()
 const toast = useToastStore()
@@ -52,7 +52,7 @@ async function handleSave() {
         label="닉네임"
         hide-label
         size="md"
-        placeholder="한글·영문·숫자 2~20자"
+        :placeholder="NICKNAME_HINT"
         class="min-w-0 flex-1"
       />
       <BaseButton type="submit" size="field" :loading="submitting">

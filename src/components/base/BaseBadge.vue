@@ -3,7 +3,7 @@
 // - dot=true면 앞에 상태 점(배지와 같은 색). dotVariant를 주면 그 색의 점을 그린다(dot 생략 가능)
 //   예: <BaseBadge size="md" dot-variant="accent">새 글 …</BaseBadge> → 중립 배지 + accent glow 점
 // - size: xs 20px·11px(기본) / sm 26px·12px / md 30px·13px
-type Tone = 'default' | 'accent' | 'danger' | 'success' | 'warning'
+type Tone = 'default' | 'accent' | 'success' | 'warning'
 
 const props = withDefaults(
   defineProps<{
@@ -18,14 +18,12 @@ const props = withDefaults(
 const VARIANT = {
   default: 'border border-line bg-surface text-fg-2',
   accent: 'bg-accent/14 text-accent',
-  danger: 'bg-danger/12 text-danger',
   success: 'bg-success/12 text-success',
   warning: 'bg-warning/12 text-warning',
 } as const
 const DOT = {
   default: 'bg-muted',
   accent: 'bg-accent shadow-[0_0_10px_var(--color-accent)]',
-  danger: 'bg-danger',
   success: 'bg-success',
   warning: 'bg-warning',
 } as const

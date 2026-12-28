@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { Bold, Code, Heading2, ImagePlus, Italic, Link as LinkIcon, List, Quote } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'
+import { LIMITS } from '@/utils/validation'
 
 defineProps<{
   uploading: boolean
@@ -57,7 +58,7 @@ function onFileSelected(event: Event) {
         variant="ghost"
         size="xs"
         :loading="uploading"
-        title="이미지 업로드 (JPEG·PNG, 최대 5MB)"
+        :title="`이미지 업로드 (JPEG·PNG, 최대 ${LIMITS.IMAGE_MAX_MB}MB)`"
         @click="fileInputRef?.click()"
       >
         <ImagePlus :size="15" aria-hidden="true" />

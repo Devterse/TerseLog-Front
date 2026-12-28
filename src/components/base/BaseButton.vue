@@ -12,7 +12,7 @@ const props = withDefaults(
     size?: 'xs' | 'sm' | 'md' | 'field' | 'lg'
     block?: boolean
     loading?: boolean
-    type?: 'button' | 'submit' | 'reset'
+    type?: 'button' | 'submit'
     disabled?: boolean
     to?: RouteLocationRaw
   }>(),

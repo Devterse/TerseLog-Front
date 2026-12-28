@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { setPageTitle } from '@/utils/pageTitle'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -13,101 +14,102 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: () => import('@/views/BoardView.vue'),
-      meta: { title: 'TerseLog' },
     },
     {
       path: '/boards/:boardId(\\d+)',
       name: 'board',
       component: () => import('@/views/BoardView.vue'),
-      meta: { title: '게시판 — TerseLog' },
+      meta: { title: '게시판' },
     },
     {
       // 임시저장을 이어 쓸 때는 ?draft=번호. 게시판을 고르지 않은 임시저장이면 boardId가 없다
       path: '/boards/:boardId(\\d+)?/write',
       name: 'post-create',
       component: () => import('@/views/PostEditorView.vue'),
-      meta: { requiresAuth: true, title: '새 글 작성 — TerseLog' },
+      meta: { requiresAuth: true, title: '새 글 작성' },
     },
     {
       path: '/drafts',
       name: 'drafts',
       component: () => import('@/views/DraftsView.vue'),
-      meta: { requiresAuth: true, title: '임시저장 목록 — TerseLog' },
+      meta: { requiresAuth: true, title: '임시저장 목록' },
     },
     {
       path: '/posts/:postId(\\d+)',
       name: 'post-detail',
       component: () => import('@/views/PostDetailView.vue'),
-      meta: { title: '게시글 — TerseLog' },
+      meta: { title: '게시글' },
     },
     {
       path: '/posts/:postId(\\d+)/edit',
       name: 'post-edit',
       component: () => import('@/views/PostEditorView.vue'),
-      meta: { requiresAuth: true, title: '글 수정 — TerseLog' },
+      meta: { requiresAuth: true, title: '글 수정' },
     },
     {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { guestOnly: true, title: '로그인 — TerseLog' },
+      meta: { guestOnly: true, title: '로그인' },
     },
     {
       path: '/signup',
       name: 'signup',
       component: () => import('@/views/SignupView.vue'),
-      meta: { guestOnly: true, title: '회원가입 — TerseLog' },
+      meta: { guestOnly: true, title: '회원가입' },
     },
     {
       // 구글·GitHub에 등록하는 돌아올 주소. 바꾸면 두 곳의 설정과 백엔드 APP_OAUTH_REDIRECT_BASE도 바꾼다
       path: '/oauth/callback/:provider',
       name: 'oauth-callback',
       component: () => import('@/views/OAuthCallbackView.vue'),
-      meta: { title: '로그인 — TerseLog' },
+      meta: { title: '로그인' },
     },
     {
+      // 백엔드가 보내는 메일의 링크 주소. 바꾸면 백엔드 APP_EMAIL_VERIFICATION_LINK_BASE도 바꾼다
       path: '/verify-email',
       name: 'verify-email',
       component: () => import('@/views/VerifyEmailView.vue'),
-      meta: { title: '이메일 인증 — TerseLog' },
+      meta: { title: '이메일 인증' },
     },
     {
+      // 백엔드가 보내는 메일의 링크 주소. 바꾸면 백엔드 APP_PASSWORD_RESET_LINK_BASE도 바꾼다
       path: '/password-reset',
       name: 'password-reset',
       component: () => import('@/views/PasswordResetView.vue'),
-      meta: { title: '비밀번호 재설정 — TerseLog' },
+      meta: { title: '비밀번호 재설정' },
     },
     {
       path: '/terms',
       name: 'terms',
       component: () => import('@/views/LegalView.vue'),
       props: { doc: 'terms' },
-      meta: { title: '이용약관 — TerseLog' },
+      meta: { title: '이용약관' },
     },
     {
       path: '/privacy',
       name: 'privacy',
       component: () => import('@/views/LegalView.vue'),
       props: { doc: 'privacy' },
-      meta: { title: '개인정보 처리방침 — TerseLog' },
+      meta: { title: '개인정보 처리방침' },
     },
     {
       path: '/settings',
       name: 'settings',
       component: () => import('@/views/SettingsView.vue'),
-      meta: { requiresAuth: true, title: '계정 설정 — TerseLog' },
+      meta: { requiresAuth: true, title: '계정 설정' },
     },
     {
       path: '/admin',
       name: 'admin',
       component: () => import('@/views/AdminView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true, title: '관리자 콘솔 — TerseLog' },
+      meta: { requiresAuth: true, requiresAdmin: true, title: '관리자 콘솔' },
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
-      meta: { title: '페이지를 찾을 수 없습니다 — TerseLog' },
+      meta: { title: '페이지를 찾을 수 없습니다' },
     },
   ],
 })
@@ -141,9 +143,7 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
-  if (typeof to.meta.title === 'string') {
-    document.title = to.meta.title
-  }
+  setPageTitle(typeof to.meta.title === 'string' ? to.meta.title : undefined)
 })
 
 export default router

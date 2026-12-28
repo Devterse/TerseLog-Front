@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
+// public/theme.js도 같은 이름으로 읽는다(첫 화면이 그려지기 전에 테마 적용). 바꾸면 함께 고친다
 const STORAGE_KEY = 'terselog-theme'
 export type ThemeMode = 'light' | 'dark'
 
@@ -9,9 +10,7 @@ export const useThemeStore = defineStore('theme', () => {
 
   function apply(next: ThemeMode) {
     mode.value = next
-    const root = document.documentElement
-    root.classList.toggle('dark', next === 'dark')
-    root.setAttribute('data-theme', next)
+    document.documentElement.classList.toggle('dark', next === 'dark')
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {

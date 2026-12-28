@@ -37,21 +37,22 @@ npm run build        # vue-tsc -b && vite build → dist/
 ## 구조
 ```
 src/
-  api/        도메인별 API 모듈(auth, user, board, post, draft, comment, image) + client.ts(axios, 인터셉터)
+  api/        도메인별 API 모듈(auth, user, board, post, draft, comment, image, oauth) + client.ts(axios, 인터셉터)
   types/api.ts  백엔드 요청/응답 DTO의 TS 미러 (단일 파일)
   stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), theme, toast
   router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize()), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
   views/      라우트 단위 화면
   components/ 재사용 UI(AppHeader, CommentSection, MarkdownEditor, PaginationBar, ToastContainer)
     base/     기본 UI(BaseInput, BaseCheckbox, BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, BaseAvatar, SegmentedControl, LoadingState, EmptyState, ErrorState)
+    auth/     로그인·가입 조각(SocialLogin, ProviderIcon, SignupConsent)
     admin/    관리자 화면 패널·모달(AdminBoardsPanel, AdminUsersPanel, BoardFormModal, WithdrawUserModal)
     board/    게시판 화면 조각(BoardHero, PostListItem, PostListToolbar)
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem)
     editor/   마크다운 에디터 조각(EditorToolbar, UploadedImageList)
-    settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, DangerZone)
+    settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), DangerZone(모든 기기 로그아웃·탈퇴))
   legal/      이용약관·개인정보 처리방침 본문(*.md)과 운영자 정보(operator.ts). 수집 항목·보관 기간·외부 업체가 바뀌면 같은 변경에서 privacy.md도 고친다
   composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
-  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial), latestCall(마지막 호출만 반영)
+  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation(LIMITS·입력 검증·안내 문구), date, oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영)
   test/       테스트 도우미(fakeApi). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```
 `worker/`(src 밖): Cloudflare에서 실행되는 코드. `/posts/*`·`/boards/*`의 HTML에 공유 미리보기 정보를 넣고 `/sitemap.xml`을 만든다. API가 실패해도 원래 화면을 그대로 줘야 하고, 서버 문자열은 `escapeHtml`을 거친다. `src`에서는 타입만 가져온다. 동작과 한도는 `docs/deploy.md` "공유 미리보기와 검색".

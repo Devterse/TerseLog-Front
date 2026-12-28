@@ -9,7 +9,7 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { validatePassword, validatePasswordConfirm } from '@/utils/validation'
+import { PASSWORD_HINT, validatePassword, validatePasswordConfirm } from '@/utils/validation'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -84,7 +84,7 @@ async function handleSave() {
           type="password"
           size="md"
           autocomplete="new-password"
-          placeholder="8~64자"
+          :hint="PASSWORD_HINT"
         />
         <BaseInput
           id="pw-confirm"

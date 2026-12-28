@@ -1,3 +1,7 @@
+<script lang="ts">
+export type ViewMode = 'split' | 'write' | 'preview'
+</script>
+
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import { ImageUp } from '@lucide/vue'
@@ -13,7 +17,7 @@ const props = defineProps<{
   modelValue: string
   error?: string | null
   // 보기 모드는 바깥(글쓰기 상단 바)에서 정한다
-  viewMode: 'split' | 'write' | 'preview'
+  viewMode: ViewMode
 }>()
 
 const emit = defineEmits<{
@@ -60,6 +64,10 @@ function insertAtCursor(before: string, after = '', placeholder = '') {
   })
 }
 
+function insertImage(url: string) {
+  insertAtCursor(`\n![이미지](${url})\n`)
+}
+
 async function handleFiles(files: FileList | File[]) {
   const list = Array.from(files)
   if (!list.length) return
@@ -81,8 +89,8 @@ async function uploadAll(files: File[]) {
       toast.error('JPEG 또는 PNG 이미지만 업로드할 수 있습니다.')
       continue
     }
-    if (file.size > LIMITS.IMAGE_MAX_BYTES) {
-      toast.error('이미지는 최대 5MB까지 업로드할 수 있습니다.')
+    if (file.size > LIMITS.IMAGE_MAX_MB * 1024 * 1024) {
+      toast.error(`이미지는 최대 ${LIMITS.IMAGE_MAX_MB}MB까지 업로드할 수 있습니다.`)
       continue
     }
 
@@ -91,7 +99,7 @@ async function uploadAll(files: File[]) {
       const url = res.data.url
       const filename = extractImageFilename(url)
       uploadedImages.value.unshift({ url, filename })
-      insertAtCursor(`\n![이미지](${url})\n`)
+      insertImage(url)
       toast.success('이미지가 업로드되어 본문에 삽입되었습니다.')
     } catch (err) {
       toast.error(getErrorMessage(err, '이미지 업로드에 실패했습니다.'))
@@ -189,7 +197,7 @@ async function deleteUploadedImage(img: UploadedImage) {
           :class="dragOver ? 'border-accent/55 bg-accent/8 text-accent' : 'border-line-strong text-subtle'"
         >
           <ImageUp :size="16" class="shrink-0" aria-hidden="true" />
-          <span>이미지를 끌어 놓거나 붙여넣기(Ctrl/Cmd+V) · JPEG·PNG 5MB까지</span>
+          <span>이미지를 끌어 놓거나 붙여넣기(Ctrl/Cmd+V) · JPEG·PNG {{ LIMITS.IMAGE_MAX_MB }}MB까지</span>
         </div>
       </section>
 
@@ -207,7 +215,7 @@ async function deleteUploadedImage(img: UploadedImage) {
     <UploadedImageList
       v-if="uploadedImages.length > 0"
       :images="uploadedImages"
-      @insert="(url) => insertAtCursor(`\n![이미지](${url})\n`)"
+      @insert="insertImage"
       @remove="deleteUploadedImage"
     />
 

@@ -6,9 +6,9 @@ import { latestCall } from '@/utils/latestCall'
 // keepDataOnError: true면 실패해도 이전 data를 비우지 않는다(기본 false = 실패 시 null)
 export function useRequest<T, A extends unknown[] = []>(
   fetcher: (...args: A) => Promise<T>,
-  options: { fallbackError?: string; initialData?: T | null; keepDataOnError?: boolean } = {},
+  options: { fallbackError?: string; keepDataOnError?: boolean } = {},
 ) {
-  const data = ref<T | null>(options.initialData ?? null) as Ref<T | null>
+  const data = ref<T | null>(null) as Ref<T | null>
   const loading = ref(false)
   const error = ref<string | null>(null)
   const nextCall = latestCall()

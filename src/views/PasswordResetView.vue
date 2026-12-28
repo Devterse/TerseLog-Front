@@ -9,7 +9,7 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { validateEmail, validatePassword, validatePasswordConfirm } from '@/utils/validation'
+import { PASSWORD_HINT, validateEmail, validatePassword, validatePasswordConfirm } from '@/utils/validation'
 
 const route = useRoute()
 const router = useRouter()
@@ -116,7 +116,7 @@ async function handleConfirm() {
             label="새 비밀번호"
             type="password"
             autocomplete="new-password"
-            placeholder="8~64자 (UTF-8 기준 72바이트 이하)"
+            :placeholder="PASSWORD_HINT"
           />
           <BaseInput
             id="reset-new-pw-confirm"
