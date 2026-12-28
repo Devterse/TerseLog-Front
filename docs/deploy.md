@@ -50,6 +50,22 @@ curl -sI https://terselog.com | grep -i content-security-policy
 - [ ] `https://terselog.com/terms`와 `/privacy`에 "초안" 안내가 없다
 - [ ] 적은 이메일로 보낸 메일이 실제로 온다
 
+## 공유 미리보기와 검색
+
+카카오톡 같은 앱과 일부 검색 로봇은 화면의 JS를 실행하지 않습니다. 그래서 글·게시판 주소를 열면 Cloudflare에서 `worker/index.ts`가 먼저 실행되어, 서버(API)에서 읽은 제목·설명·이미지를 HTML에 넣어 줍니다. 설명은 본문 앞부분, 이미지는 글의 첫 이미지이고 없으면 `public/og-default.png`입니다.
+
+- **서버가 꺼져 있거나 1.5초 안에 답하지 않으면** 미리보기 정보 없이 원래 화면을 그대로 줍니다.
+- **없는 글·게시판**은 같은 화면을 404로 답해 검색 결과에 남지 않게 합니다.
+- **조회수는 늘지 않습니다.** 서버에 `countView=false`로 요청합니다(백엔드 `docs/post.md` "조회수").
+- **`/sitemap.xml`**은 모든 게시판과 글의 주소 목록입니다. 한 시간 동안 저장해 두고, 서버가 답하지 않으면 503을 줍니다. 글이 약 4천 개를 넘으면 나눠야 합니다(`SITEMAP_MAX_API_CALLS`).
+- **요금**: 무료 요금제는 코드 실행이 하루 10만 번까지입니다. 넘으면 그날은 글·게시판 주소를 직접 여는 요청이 429로 실패합니다. 첫 화면과 화면 안에서 이동하는 것은 영향이 없습니다. 방문이 그만큼 늘면 유료 요금제로 바꾸거나 `run_worker_first`를 줄입니다.
+
+서버가 켜진 뒤 확인할 것:
+
+- [ ] 글 주소를 카카오톡 "나와의 채팅"에 보내면 제목과 이미지가 나온다. 예전 모습이 나오면 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 캐시를 지웁니다.
+- [ ] `https://terselog.com/sitemap.xml`에 글 주소가 나온다
+- [ ] [Google Search Console](https://search.google.com/search-console)과 [네이버 서치어드바이저](https://searchadvisor.naver.com)에 `terselog.com`을 등록하고 사이트맵 주소를 냈다
+
 ## 새 버전과 되돌리기
 
 - **새 버전**: `main`에 머지하면 저절로 배포됩니다.
@@ -59,13 +75,15 @@ curl -sI https://terselog.com | grep -i content-security-policy
 
 | 파일 | 하는 일 |
 |---|---|
-| `wrangler.jsonc` | Cloudflare 배포 설정. 프로젝트 이름, 올릴 폴더(`dist`), 주소를 직접 열었을 때의 동작 |
+| `wrangler.jsonc` | Cloudflare 배포 설정. 프로젝트 이름, 올릴 폴더(`dist`), 주소를 직접 열었을 때의 동작, 코드를 거칠 주소 |
+| `worker/` | 공유 미리보기 정보와 사이트맵을 만드는 코드(위 "공유 미리보기와 검색") |
+| `public/robots.txt` | 검색 로봇에게 사이트맵 위치와 볼 필요 없는 화면을 알린다 |
 | `.env.production` | 운영 빌드가 쓸 API 주소. 브라우저에 공개되는 값만 둔다 |
 | `public/_headers` | 보안 헤더. 허용한 곳 외의 스크립트·스타일·요청을 브라우저가 막는다 |
 | `public/theme.js` | 화면이 그려지기 전에 테마를 적용한다. 보안 헤더가 HTML 안의 스크립트를 막아서 파일로 뺐다 |
 | `.node-version` | Cloudflare 빌드의 Node 버전(CI와 같은 22) |
 
-- **API 주소를 바꾸면** `.env.production`과 `public/_headers`의 `connect-src`를 함께 고칩니다. 어긋나면 `npm test`가 실패합니다.
+- **API 주소를 바꾸면** `.env.production`, `public/_headers`의 `connect-src`, `wrangler.jsonc`의 `API_BASE_URL`을 함께 고칩니다. 어긋나면 `npm test`가 실패합니다.
 - **외부 글꼴·스크립트·분석 도구를 추가하면** `public/_headers`에도 그 주소를 넣어야 합니다. 안 넣으면 브라우저가 조용히 막습니다(개발자 도구 Console에 `Content Security Policy`로 표시). Cloudflare의 Web Analytics나 Rocket Loader처럼 화면에 스크립트를 끼워 넣는 기능도 마찬가지입니다. `npm run dev`에는 이 헤더가 없으니 배포와 같은 상태는 `npm run build` 뒤 `npx wrangler dev`로 봅니다.
 - **`/posts/1` 같은 주소를 직접 열 때**는 `wrangler.jsonc`의 `not_found_handling`이 `index.html`을 주게 합니다. 이 줄을 지우면 첫 화면 말고는 모두 404가 됩니다.
-- **Cloudflare Pages가 아니라 Workers를 쓰는 이유**: Cloudflare가 새 프로젝트에는 Workers를 권하고, 대시보드의 **Create application**에서도 Pages가 보이지 않았습니다(2026년 12월). 정적 파일만 올리므로 요청 수에 따른 요금은 없습니다.
+- **Cloudflare Pages가 아니라 Workers를 쓰는 이유**: Cloudflare가 새 프로젝트에는 Workers를 권하고, 대시보드의 **Create application**에서도 Pages가 보이지 않았습니다(2026년 12월). 정적 파일 요청에는 요금이 없고, 코드를 거치는 주소만 위의 하루 한도에 듭니다.

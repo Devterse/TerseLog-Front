@@ -44,6 +44,6 @@ Cloudflare Workers에 올리는 방법과 보안 헤더 설명은 [`docs/deploy.
 - **소셜 로그인 (`/api/v1/auth/oauth`)**: 쓸 수 있는 제공자(`/providers`), 구글·GitHub 로그인 시작·완료(`/{provider}/start`, `/{provider}/login`), 처음 온 사람의 가입(`/signup`), 연결된 계정(`/accounts`), 비밀번호 없는 회원의 탈퇴(`/{provider}/withdraw`). 돌아오는 화면은 `/oauth/callback/:provider`
 - **회원·자격증명 (`/api/v1/users`)**: 회원가입, 내 정보 조회(`/me`), 닉네임 수정, 이메일 변경(`/{id}/account`), 비밀번호 변경(`/{id}/password`), 회원 탈퇴(`DELETE /{id}`), 관리자 회원 목록·권한 변경(`/{id}/role`)
 - **게시판 (`/api/v1/boards`)**: 공개 목록 조회 및 관리자 등록·수정·삭제 (`writePermission: USER | ADMIN` 지원)
-- **게시글 (`/api/v1/boards/{boardId}/posts`, `/api/v1/posts/{postId}`)**: 검색(`TITLE`/`CONTENT`), 정렬(`RECENT`/`COMMENT`/`HITS`), 페이징, 마크다운 작성·수정·삭제 (좋아요 제거 반영)
+- **게시글 (`/api/v1/boards/{boardId}/posts`, `/api/v1/posts/{postId}`)**: 검색(`TITLE`/`CONTENT`), 정렬(`RECENT`/`COMMENT`/`HITS`), 페이징, 마크다운 작성·수정·삭제 (좋아요 제거 반영). 공유 미리보기는 `worker/`가 `?countView=false`로 읽음
 - **댓글 (`/api/v1/posts/{postId}/comments`)**: 부모 댓글(최신순)·대댓글(오래된 순) 페이징 조회, 작성·수정·삭제, 삭제 표시 부모 댓글 처리
 - **이미지 (`/api/v1/images`)**: JPEG/PNG(최대 5MB) 드래그·붙여넣기·파일 선택 업로드 및 삭제
