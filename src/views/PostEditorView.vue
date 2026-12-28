@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ChevronLeft } from '@lucide/vue'
+import { draftApi } from '@/api/draft'
 import { postApi } from '@/api/post'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
@@ -11,11 +12,14 @@ import ErrorState from '@/components/base/ErrorState.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import SegmentedControl from '@/components/base/SegmentedControl.vue'
+import { usePostDraft } from '@/composables/usePostDraft'
+import { useRequest } from '@/composables/useRequest'
 import { useSubmit } from '@/composables/useSubmit'
 import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
 import { useToastStore } from '@/stores/toast'
+import { formatDateTime } from '@/utils/date'
 import { getErrorMessage } from '@/utils/error'
 import { latestCall } from '@/utils/latestCall'
 import { LIMITS } from '@/utils/validation'
@@ -78,6 +82,49 @@ const dirty = computed(
 )
 useUnsavedGuard(dirty)
 
+// 새 글만 임시저장한다(이미 공개된 글의 수정은 하지 않는다)
+const isBlank = computed(() => !form.title.trim() && !form.content.trim())
+const isTooLong = computed(() => form.content.length > LIMITS.POST_CONTENT_MAX)
+const {
+  draftId,
+  saving: savingDraft,
+  savedAt: draftSavedAt,
+  error: draftError,
+  save: saveDraft,
+  settle: settleDraft,
+  reset: resetDraft,
+} = usePostDraft({
+  dirty,
+  read: () => ({ boardId: form.boardId || null, title: form.title, content: form.content }),
+  canAutosave: () => !isEditMode.value && !loading.value && !submitting.value && !isBlank.value && !isTooLong.value,
+  onSaved: (saved) => {
+    savedForm.value = { ...saved, boardId: saved.boardId ?? 0 }
+    // 새로고침해도 이어 쓰게 주소에 남긴다
+    if (route.name === 'post-create' && draftIdInUrl() !== draftId.value) {
+      void router.replace({ params: route.params, query: { ...route.query, draft: draftId.value } })
+    }
+  },
+})
+
+function draftIdInUrl(): number | null {
+  return Number(route.query.draft) || null
+}
+
+async function handleSaveDraft() {
+  if (isBlank.value) {
+    toast.info('저장할 내용이 없습니다.')
+  } else if (isTooLong.value) {
+    toast.error(`내용은 ${LIMITS.POST_CONTENT_MAX.toLocaleString()}자까지 저장할 수 있습니다.`)
+  } else if (await saveDraft()) {
+    toast.success('임시저장했습니다.')
+  } else if (draftError.value) {
+    toast.error(draftError.value)
+  }
+}
+
+// 이어 쓸 글이 있는지 알려 주는 부가 정보라 불러오지 못해도 알리지 않는다
+const { data: drafts, execute: loadDrafts } = useRequest(async () => (await draftApi.getList()).data)
+
 // 수정 모드에서는 권한이 없어도 원래 게시판은 남긴다
 const selectableBoards = computed(() =>
   boardStore.boards.filter(
@@ -97,6 +144,7 @@ async function init() {
   Object.assign(form, { boardId: 0, title: '', content: '' })
   markSaved()
   originalBoardId.value = null
+  resetDraft()
   try {
     await boardStore.fetchBoards()
     if (!isLatest()) return
@@ -114,7 +162,18 @@ async function init() {
       form.title = post.title
       form.content = post.content
       markSaved()
+    } else if (draftIdInUrl()) {
+      const { data: draft } = await draftApi.get(draftIdInUrl()!)
+      if (!isLatest()) return
+      const board = draft.boardId === null ? undefined : boardStore.getById(draft.boardId)
+      // 그 사이 쓸 수 없게 된 게시판이면 다시 고르게 비워 둔다
+      form.boardId = board && auth.canWriteToBoard(board) ? board.id : 0
+      form.title = draft.title
+      form.content = draft.content
+      markSaved()
+      resetDraft(draft.id, draft.updateAt)
     } else {
+      void loadDrafts()
       const board = boardStore.getById(Number(route.params.boardId))
       if (!board) {
         loadError.value = '존재하지 않는 게시판입니다.'
@@ -151,7 +210,12 @@ const {
       toast.success('게시글이 수정되었습니다.')
       router.replace({ name: 'post-detail', params: { postId: postId.value } })
     } else {
-      const res = await postApi.create(form.boardId, { title, content: form.content })
+      await settleDraft()
+      const res = await postApi.create(form.boardId, {
+        title,
+        content: form.content,
+        draftId: draftId.value ?? undefined,
+      })
       markSaved()
       toast.success('게시글이 등록되었습니다.')
       router.replace({ name: 'post-detail', params: { postId: res.data } })
@@ -197,8 +261,11 @@ function goBack() {
 
 // 작성 ↔ 수정, 다른 글로 주소가 바뀌어도(같은 컴포넌트 재사용) 다시 초기화한다. 편집 화면을 떠날 때는 무시
 watch(
-  [() => route.name, () => route.params.boardId, () => route.params.postId],
-  () => {
+  [() => route.name, () => route.params.boardId, () => route.params.postId, () => route.query.draft],
+  ([name, boardId, postId], previous) => {
+    // 방금 임시저장한 번호를 주소에 남긴 것이다(onSaved). 쓰던 내용을 그대로 둔다
+    const sameParams = name === previous[0] && boardId === previous[1] && postId === previous[2]
+    if (sameParams && draftIdInUrl() !== null && draftIdInUrl() === draftId.value) return
     if (route.name === 'post-create' || route.name === 'post-edit') init()
   },
   { immediate: true },
@@ -238,14 +305,18 @@ watch(
               :error="fieldErrors.boardId"
               class="min-w-0 max-w-[12rem]"
             >
+              <option v-if="!form.boardId" :value="0" disabled>게시판 선택</option>
               <option v-for="board in selectableBoards" :key="board.id" :value="board.id">
                 {{ board.name }}
               </option>
             </BaseSelect>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
             <SegmentedControl v-model="viewMode" :options="VIEW_OPTIONS" label="보기 방식" variant="boxed" />
+            <BaseButton v-if="!isEditMode" variant="secondary" :disabled="savingDraft || submitting" @click="handleSaveDraft">
+              임시저장
+            </BaseButton>
             <BaseButton type="submit" :loading="submitting || uploading">
               {{ submitting ? '저장 중...' : uploading ? '이미지 올리는 중...' : isEditMode ? '수정 완료' : '게시하기' }}
             </BaseButton>
@@ -254,6 +325,22 @@ watch(
       </div>
 
       <div class="mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 sm:pt-12">
+        <div v-if="!isEditMode" class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
+          <p :class="draftError ? 'text-danger' : 'text-subtle'">
+            <template v-if="savingDraft">임시저장 중...</template>
+            <template v-else-if="draftError">{{ draftError }}</template>
+            <template v-else-if="isTooLong">글이 너무 길어 임시저장되지 않습니다.</template>
+            <template v-else-if="draftSavedAt">{{ formatDateTime(draftSavedAt) }} 임시저장됨</template>
+            <template v-else>쓰는 동안 자동으로 임시저장됩니다.</template>
+          </p>
+          <RouterLink
+            :to="{ name: 'drafts' }"
+            class="rounded-sm text-muted transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            임시저장 목록<template v-if="!draftId && drafts?.length"> ({{ drafts.length }})</template>
+          </RouterLink>
+        </div>
+
         <AlertBox v-if="formError" class="mb-6">{{ formError }}</AlertBox>
 
         <div class="mb-6">

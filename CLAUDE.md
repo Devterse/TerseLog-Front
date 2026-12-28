@@ -37,7 +37,7 @@ npm run build        # vue-tsc -b && vite build → dist/
 ## 구조
 ```
 src/
-  api/        도메인별 API 모듈(auth, user, board, post, comment, image) + client.ts(axios, 인터셉터)
+  api/        도메인별 API 모듈(auth, user, board, post, draft, comment, image) + client.ts(axios, 인터셉터)
   types/api.ts  백엔드 요청/응답 DTO의 TS 미러 (단일 파일)
   stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), theme, toast
   router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize()), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
@@ -50,7 +50,7 @@ src/
     editor/   마크다운 에디터 조각(EditorToolbar, UploadedImageList)
     settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, DangerZone)
   legal/      이용약관·개인정보 처리방침 본문(*.md)과 운영자 정보(operator.ts). 수집 항목·보관 기간·외부 업체가 바뀌면 같은 변경에서 privacy.md도 고친다
-  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
+  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
   utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial), latestCall(마지막 호출만 반영)
   test/       테스트 도우미(fakeApi). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```

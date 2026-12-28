@@ -182,12 +182,38 @@ export interface PostResponse {
 export interface PostCreateRequest {
   title: string
   content: string
+  // 이어 쓰던 임시저장. 등록하면서 함께 지운다
+  draftId?: number
 }
 
 export interface PostEditRequest {
   boardId: number
   title: string
   content: string
+}
+
+// 임시저장(쓰는 중인 새 글). boardId는 고르지 않았거나 그 게시판이 지워졌으면 null
+export interface PostDraftSaveRequest {
+  boardId: number | null
+  title: string
+  content: string
+}
+
+export interface PostDraftResponse {
+  id: number
+  title: string
+  content: string
+  boardId: number | null
+  updateAt: string
+}
+
+export interface PostDraftSummaryResponse {
+  id: number
+  title: string
+  preview: string
+  boardId: number | null
+  boardName: string | null
+  updateAt: string
 }
 
 // Comment
