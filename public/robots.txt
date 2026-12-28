@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin
+Disallow: /settings
+Disallow: /oauth/
+Disallow: /verify-email
+Disallow: /password-reset
+Disallow: /posts/*/edit
+Disallow: /boards/*/write
+
+Sitemap: https://terselog.com/sitemap.xml

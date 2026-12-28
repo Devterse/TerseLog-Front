@@ -54,6 +54,8 @@ src/
   utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation, date, avatar(avatarInitial), latestCall(마지막 호출만 반영)
   test/       테스트 도우미(fakeApi). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```
+`worker/`(src 밖): Cloudflare에서 실행되는 코드. `/posts/*`·`/boards/*`의 HTML에 공유 미리보기 정보를 넣고 `/sitemap.xml`을 만든다. API가 실패해도 원래 화면을 그대로 줘야 하고, 서버 문자열은 `escapeHtml`을 거친다. `src`에서는 타입만 가져온다. 동작과 한도는 `docs/deploy.md` "공유 미리보기와 검색".
+
 의존 방향: `views/components → stores → api → client`, `types`·`utils`는 어디서나. `api`는 `stores`를 import하지 않는다(client는 `bindAuthHandlers` 콜백으로 순환을 피한다).
 
 ## 코드 규칙

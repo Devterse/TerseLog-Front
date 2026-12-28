@@ -3,12 +3,18 @@
   // Cloudflare 대시보드의 프로젝트 이름과 같아야 한다. 다르면 배포가 실패한다
   "name": "terselog-front",
   "compatibility_date": "2026-12-01",
-  // 서버 코드 없이 빌드 결과(dist)만 올린다
+  // 글·게시판 주소에 공유 미리보기 정보를 넣고 사이트맵을 만드는 코드. 나머지 주소는 빌드 결과(dist)를 그대로 준다
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // 이 주소만 코드를 거친다. 무료 요금제는 코드 실행이 하루 10만 번까지라 필요한 주소만 넣는다
+    "run_worker_first": ["/posts/*", "/boards/*", "/sitemap.xml"],
     // /posts/1 같은 주소를 직접 열어도 index.html을 준다. 빼면 첫 화면 말고는 404가 난다
     "not_found_handling": "single-page-application"
   },
+  // .env.production의 VITE_API_BASE_URL과 같은 값(src/test/deployConfig.test.ts가 확인)
+  "vars": { "API_BASE_URL": "https://api.terselog.com" },
   // 시험용 주소(terselog-front.<계정 이름>.workers.dev). 검색에는 나오지 않게 public/_headers가 막는다
   "workers_dev": true
 }

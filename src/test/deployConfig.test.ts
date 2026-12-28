@@ -33,6 +33,14 @@ describe('배포 설정', () => {
     for (const [, href] of styles) expect(directive('style-src')).toContain(new URL(href).origin)
   })
 
+  it('공유 미리보기 코드가 화면과 같은 API 주소를 쓰고, 필요한 주소에서만 실행된다', () => {
+    const apiUrl = readFileSync('.env.production', 'utf8').match(/^VITE_API_BASE_URL=(.+)$/m)?.[1]
+    const wrangler = readFileSync('wrangler.jsonc', 'utf8')
+
+    expect(wrangler.match(/"API_BASE_URL": "([^"]+)"/)?.[1]).toBe(apiUrl)
+    expect(wrangler).toContain('"run_worker_first": ["/posts/*", "/boards/*", "/sitemap.xml"]')
+  })
+
   it('빌드 결과를 올리고, 주소를 직접 열어도 화면을 주게 한다', () => {
     const wrangler = readFileSync('wrangler.jsonc', 'utf8')
 
