@@ -131,6 +131,44 @@ const selectableBoards = computed(() =>
   ),
 )
 
+function fillForm(values: typeof form) {
+  Object.assign(form, values)
+  markSaved()
+}
+
+async function openPost(id: number, isLatest: () => boolean) {
+  const { data: post } = await postApi.get(id)
+  if (!isLatest()) return
+  if (!auth.canManageResource(post.user.id)) {
+    loadError.value = '이 게시글을 수정할 권한이 없습니다.'
+    return
+  }
+  originalBoardId.value = post.board.id
+  fillForm({ boardId: post.board.id, title: post.title, content: post.content })
+}
+
+async function openDraft(id: number, isLatest: () => boolean) {
+  const { data: draft } = await draftApi.get(id)
+  if (!isLatest()) return
+  const board = draft.boardId === null ? undefined : boardStore.getById(draft.boardId)
+  // 그 사이 쓸 수 없게 된 게시판이면 다시 고르게 비워 둔다
+  const boardId = board && auth.canWriteToBoard(board) ? board.id : 0
+  fillForm({ boardId, title: draft.title, content: draft.content })
+  resetDraft(draft.id, draft.updateAt)
+}
+
+function openNewPost() {
+  void loadDrafts()
+  const board = boardStore.getById(Number(route.params.boardId))
+  if (!board) {
+    loadError.value = '존재하지 않는 게시판입니다.'
+  } else if (!auth.canWriteToBoard(board)) {
+    loadError.value = '이 게시판에 글을 쓸 권한이 없습니다.'
+  } else {
+    fillForm({ boardId: board.id, title: '', content: '' })
+  }
+}
+
 // 라우트가 연달아 바뀌면 init이 겹쳐 불린다. 마지막 호출의 결과만 폼에 반영한다
 const nextInit = latestCall()
 
@@ -140,51 +178,17 @@ async function init() {
   loadError.value = null
   clearErrors()
   uploading.value = false
-  Object.assign(form, { boardId: 0, title: '', content: '' })
-  markSaved()
+  fillForm({ boardId: 0, title: '', content: '' })
   originalBoardId.value = null
   resetDraft()
   try {
     await boardStore.fetchBoards()
     if (!isLatest()) return
 
-    if (isEditMode.value && postId.value) {
-      const res = await postApi.get(postId.value)
-      if (!isLatest()) return
-      const post = res.data
-      if (!auth.canManageResource(post.user.id)) {
-        loadError.value = '이 게시글을 수정할 권한이 없습니다.'
-        return
-      }
-      form.boardId = post.board.id
-      originalBoardId.value = post.board.id
-      form.title = post.title
-      form.content = post.content
-      markSaved()
-    } else if (draftIdInUrl()) {
-      const { data: draft } = await draftApi.get(draftIdInUrl()!)
-      if (!isLatest()) return
-      const board = draft.boardId === null ? undefined : boardStore.getById(draft.boardId)
-      // 그 사이 쓸 수 없게 된 게시판이면 다시 고르게 비워 둔다
-      form.boardId = board && auth.canWriteToBoard(board) ? board.id : 0
-      form.title = draft.title
-      form.content = draft.content
-      markSaved()
-      resetDraft(draft.id, draft.updateAt)
-    } else {
-      void loadDrafts()
-      const board = boardStore.getById(Number(route.params.boardId))
-      if (!board) {
-        loadError.value = '존재하지 않는 게시판입니다.'
-        return
-      }
-      if (!auth.canWriteToBoard(board)) {
-        loadError.value = '이 게시판에 글을 쓸 권한이 없습니다.'
-        return
-      }
-      form.boardId = board.id
-      markSaved()
-    }
+    const urlDraftId = draftIdInUrl()
+    if (isEditMode.value && postId.value) await openPost(postId.value, isLatest)
+    else if (urlDraftId) await openDraft(urlDraftId, isLatest)
+    else openNewPost()
   } catch (err) {
     if (!isLatest()) return
     loadError.value = getErrorMessage(err, '화면 초기화에 실패했습니다.')

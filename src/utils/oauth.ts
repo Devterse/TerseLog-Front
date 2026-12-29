@@ -6,7 +6,7 @@ export const OAUTH_PROVIDER_LABEL: Record<OAuthProvider, string> = { GOOGLE: '�
 // 구글·GitHub 화면에 다녀오는 동안 무엇을 하던 중인지 이 탭에만 기억한다(개인정보·토큰은 넣지 않는다)
 const STORAGE_KEY = 'terselog-oauth'
 
-export interface OAuthIntent {
+interface OAuthIntent {
   purpose: 'login' | 'withdraw'
   redirect: string // 로그인한 뒤 돌아갈 경로
 }
