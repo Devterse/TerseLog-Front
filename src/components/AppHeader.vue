@@ -3,7 +3,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isNavigationFailure, NavigationFailureType, RouterLink, useRoute, useRouter } from 'vue-router'
 import { LogOut, Moon, Shield, Sun } from '@lucide/vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
@@ -142,16 +141,14 @@ async function handleLogout() {
           </IconButton>
         </template>
 
-        <!-- 첫 복원이 끝나 로그인 여부를 알 때까지는 비워 둔다 -->
-        <template v-else-if="auth.initialized || auth.restoreAttempted">
-          <RouterLink
-            to="/login"
-            class="inline-flex h-[34px] items-center rounded-lg px-1.5 text-sm text-fg-2 transition-colors hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-3"
-          >
-            로그인
-          </RouterLink>
-          <BaseButton to="/signup" size="sm">시작하기</BaseButton>
-        </template>
+        <!-- 첫 복원이 끝나 로그인 여부를 알 때까지는 비워 둔다. 회원가입은 로그인 화면에 있다 -->
+        <RouterLink
+          v-else-if="auth.initialized || auth.restoreAttempted"
+          to="/login"
+          class="inline-flex h-[34px] items-center rounded-lg px-1.5 text-sm text-fg-2 transition-colors hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-3"
+        >
+          로그인
+        </RouterLink>
 
         <IconButton :label="isDark ? '라이트 모드로 전환' : '다크 모드로 전환'" @click="theme.toggle()">
           <Sun v-if="isDark" :size="16" />
