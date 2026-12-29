@@ -17,7 +17,7 @@ const props = withDefaults(
 
 const VARIANT = {
   default: 'border border-line bg-surface text-fg-2',
-  accent: 'bg-accent/14 text-accent',
+  accent: 'bg-accent/12 text-accent',
   success: 'bg-success/12 text-success',
   warning: 'bg-warning/12 text-warning',
 } as const
