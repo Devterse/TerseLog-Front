@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { authApi } from '@/api/auth'
-import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
+import SettingsSection from '@/components/settings/SettingsSection.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useUserForm } from '@/composables/useUserForm'
 import { useAuthStore } from '@/stores/auth'
@@ -46,35 +45,21 @@ function validate(): string | null {
 async function handleSave() {
   if (!auth.user) return
   clearErrors()
-  const err = validate()
-  if (err) {
-    error.value = err
-    return
-  }
+  error.value = validate()
+  if (error.value) return
   const emailChanged = form.email.trim().toLowerCase() !== auth.user.email.toLowerCase()
   await submit(auth.user.id, emailChanged)
 }
 </script>
 
 <template>
-  <BaseCard
-    id="settings-account"
-    as="section"
-    tabindex="-1"
-    aria-labelledby="settings-account-title"
-    class="scroll-mt-28 outline-none"
-  >
-    <h2 id="settings-account-title" class="text-[15px] font-semibold tracking-tight text-fg">
-      이메일
-    </h2>
-    <p class="mt-1 mb-[18px] text-[13px] leading-relaxed text-muted">
+  <SettingsSection id="settings-account" title="이메일" :error="error">
+    <template #description>
       <template v-if="auth.user?.hasPassword === false">
         이메일을 바꾸려면 비밀번호로 본인 확인을 해야 합니다. 아래에서 비밀번호를 먼저 설정해 주세요.
       </template>
       <template v-else>로그인할 때 쓰는 이메일입니다. 바꾸려면 현재 비밀번호가 필요합니다. 새 주소로 보낸 인증 메일을 확인해야 다음에 로그인할 수 있으니 주소를 정확히 입력해 주세요.</template>
-    </p>
-
-    <AlertBox v-if="error" size="sm" class="mb-4">{{ error }}</AlertBox>
+    </template>
 
     <form v-if="auth.user?.hasPassword !== false" @submit.prevent="handleSave">
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3.5">
@@ -96,5 +81,5 @@ async function handleSave() {
         </BaseButton>
       </div>
     </form>
-  </BaseCard>
+  </SettingsSection>
 </template>

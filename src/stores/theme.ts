@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 
 // public/theme.js도 같은 이름으로 읽는다(첫 화면이 그려지기 전에 테마 적용). 바꾸면 함께 고친다
 const STORAGE_KEY = 'terselog-theme'
-export type ThemeMode = 'light' | 'dark'
+type ThemeMode = 'light' | 'dark'
 
 export const useThemeStore = defineStore('theme', () => {
   const mode = ref<ThemeMode>('dark')

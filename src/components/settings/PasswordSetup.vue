@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { authApi } from '@/api/auth'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
+import SettingsSection from '@/components/settings/SettingsSection.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 
@@ -30,22 +30,11 @@ async function handleSend() {
 </script>
 
 <template>
-  <BaseCard
-    id="settings-password"
-    as="section"
-    tabindex="-1"
-    aria-labelledby="settings-password-title"
-    class="scroll-mt-28 outline-none"
-  >
-    <h2 id="settings-password-title" class="text-[15px] font-semibold tracking-tight text-fg">
-      비밀번호 설정
-    </h2>
-    <p class="mt-1 mb-[18px] text-[13px] leading-relaxed text-muted">
+  <SettingsSection id="settings-password" title="비밀번호 설정" :error="error">
+    <template #description>
       아직 비밀번호가 없습니다. 설정하면 이메일로도 로그인할 수 있고, 지금 쓰는 로그인 방법도 그대로 쓸 수 있습니다.
       메일로 받은 링크에서 비밀번호를 정하면 모든 기기에서 로그아웃됩니다.
-    </p>
-
-    <AlertBox v-if="error" size="sm" class="mb-4">{{ error }}</AlertBox>
+    </template>
     <AlertBox v-if="sentTo" variant="success" size="sm" class="mb-4">
       {{ sentTo }} 주소로 메일을 요청했습니다. 메일의 링크에서 비밀번호를 정해 주세요.
     </AlertBox>
@@ -55,5 +44,5 @@ async function handleSend() {
         {{ submitting ? '요청 중...' : '비밀번호 설정 메일 받기' }}
       </BaseButton>
     </div>
-  </BaseCard>
+  </SettingsSection>
 </template>

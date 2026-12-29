@@ -22,7 +22,7 @@ color: red
 2. **보안**: `v-html`이 `renderSafeMarkdown()` 외 값에 쓰였는지, markdown-it `html`/DOMPurify 설정 약화, 사용자 URL의 `href/src` 바인딩(`javascript:`), 토큰·개인정보의 스토리지 저장, `rawClient` 오용, 오픈 리다이렉트(`?redirect=`가 외부 URL 허용), 콘솔 로그에 토큰.
 3. **API 계약**: 변경된 호출·타입을 백엔드 컨트롤러·DTO·`XxxCode`와 직접 대조한다(URL, 메서드, 필드, nullable, 분기하는 code 존재 여부). PUT 전체 필드 전송. 401/403/404/409/429 처리.
 4. **규칙**: `CLAUDE.md` 코드 규칙(HTTP는 `api/*`에서만, `any` 금지, 기존 utils 재사용, toast 사용), "완료 기준" 표에서 빠진 항목, README API 요약 갱신.
-5. **UI**: `dark:` 짝 누락, 모바일 가로 넘침, 아이콘 버튼 `aria-label`, 로딩/빈/오류 상태 누락, 포커스 가능 여부.
+5. **UI**: 토큰이 아닌 색, 모바일 가로 넘침, 아이콘 버튼 `aria-label`, 로딩/빈/오류 상태 누락, 포커스 가능 여부.
 6. **구조**: 의존 방향(`views/components → stores → api → client`, api가 stores를 import하지 않음), 한 파일에 여러 책임이 쌓이는지(대략 250줄을 넘으면 분리 검토), base 컴포넌트·`useRequest`/`useSubmit`을 두고 같은 마크업·상태 처리를 다시 쓰는 중복 로직. 해당 없으면 "구조: 이상 없음".
 - `npm run type-check`를 실행해 결과를 붙인다(가벼운 리뷰는 생략).
 - 지적은 `파일:줄`, 기준, 실패·공격 시나리오, 대안을 쓴다.

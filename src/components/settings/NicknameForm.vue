@@ -29,11 +29,8 @@ const { submitting, error, submit, clearErrors } = useSubmit(
 async function handleSave() {
   if (!auth.user) return
   clearErrors()
-  const err = validateNickname(form.nickname)
-  if (err) {
-    error.value = err
-    return
-  }
+  error.value = validateNickname(form.nickname)
+  if (error.value) return
   await submit(auth.user.id)
 }
 </script>

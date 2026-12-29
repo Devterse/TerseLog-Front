@@ -2,9 +2,9 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { TRACE_ID_LABEL } from '@/utils/error'
 
-export type ToastType = 'success' | 'error' | 'info'
+type ToastType = 'success' | 'error' | 'info'
 
-export interface ToastItem {
+interface ToastItem {
   id: number
   type: ToastType
   message: string

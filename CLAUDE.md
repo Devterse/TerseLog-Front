@@ -47,13 +47,13 @@ src/
     auth/     로그인·가입 조각(SocialLogin, ProviderIcon, SignupConsent)
     admin/    관리자 화면 패널·모달(AdminBoardsPanel, AdminUsersPanel, BoardFormModal, WithdrawUserModal)
     board/    게시판 화면 조각(BoardHero, PostListItem, PostListToolbar)
-    comment/  댓글 조각(CommentComposer, CommentForm, CommentItem)
+    comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
     editor/   마크다운 에디터 조각(EditorToolbar, UploadedImageList)
-    settings/ 설정 화면 폼(AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), DangerZone(모든 기기 로그아웃·탈퇴))
+    settings/ 설정 화면 폼(SettingsSection(제목·설명·오류가 있는 카드), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), DangerZone(모든 기기 로그아웃·탈퇴))
   legal/      이용약관·개인정보 처리방침 본문(*.md)과 운영자 정보(operator.ts). 수집 항목·보관 기간·외부 업체가 바뀌면 같은 변경에서 privacy.md도 고친다
   composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
   utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation(LIMITS·입력 검증·안내 문구), date, oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영)
-  test/       테스트 도우미(fakeApi). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
+  test/       테스트 도우미(fakeApi), 소스 검사(sourceConvention.test.ts), 배포 설정 검사(deployConfig.test.ts). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```
 `worker/`(src 밖): Cloudflare에서 실행되는 코드. `/posts/*`·`/boards/*`의 HTML에 공유 미리보기 정보를 넣고 `/sitemap.xml`을 만든다. API가 실패해도 원래 화면을 그대로 줘야 하고, 서버 문자열은 `escapeHtml`을 거친다. `src`에서는 타입만 가져온다. 동작과 한도는 `docs/deploy.md` "공유 미리보기와 검색".
 
@@ -110,10 +110,20 @@ src/
 - 모바일(≤640px)에서 가로 스크롤이 생기지 않게 한다. 아이콘 버튼에는 `aria-label`.
 - 사용자 알림은 `stores/toast`로 한다(`alert()` 금지).
 
+### 자동 소스 검사와 정리
+- `src/test/sourceConvention.test.ts`가 `npm test`와 CI에서 `src`·`worker`의 소스를 검사한다.
+  - 함수 코드 30줄 이하(빈 줄·주석·안쪽 함수 제외, `useXxx`와 스토어는 안의 함수만), 이어진 주석 8줄 이하
+  - 같은 코드·화면 태그 6줄 이상 반복 금지(`src/types/`는 백엔드 DTO를 옮긴 것이라 제외)
+  - 의존 방향과 axios를 쓰는 곳, 다른 파일이 쓰지 않는 `export`, 원시 색(`dark:`·팔레트·hex)
+  - 주석·문서가 가리키는 파일과 `함수()`가 실제로 있는지, 위 "구조" 목록에 빠진 파일이 없는지
+- 걸리면 코드를 고친다. **기준 숫자를 늘리거나 예외를 추가해 통과시키지 않는다.**
+- 기능·이름·조건을 바꾸면 그 때문에 낡은 주석·문서와 겹치게 된 코드를 **같은 변경에서** 고친다.
+- 자동으로 못 잡는 것은 정리 분석 때 `docs/cleanup-checklist.md`를 매번 전부 본다. 알고도 미룬 것은 사용자에게 말하고 그 목록에 적는다.
+
 ## 완료 기준 (Definition of Done)
 | 변경 종류 | 확인 |
 |---|---|
-| 모든 코드 변경 | `npm run type-check`, `npm test`, `npm run build` 통과 |
+| 모든 코드 변경 | `npm run type-check`, `npm test`, `npm run build` 통과, 이번 변경으로 낡은 설명·중복 없음 |
 | API 호출·타입 변경 | 백엔드 컨트롤러·DTO·`XxxCode`와 대조(contract-checker 또는 직접), README API 요약 갱신 여부 |
 | 화면·라우트 변경 | 실제 기동 확인(qa): 해당 라우트 렌더, 로딩/빈/오류 상태, 라이트·다크, 모바일 폭 |
 | 인증·권한 흐름 | 비로그인/USER/ADMIN 각각의 가드 동작, 401 갱신·재시도, 403 표시 |

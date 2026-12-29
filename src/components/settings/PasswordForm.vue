@@ -2,10 +2,9 @@
 import { reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
-import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
+import SettingsSection from '@/components/settings/SettingsSection.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
@@ -41,31 +40,17 @@ function validate(): string | null {
 async function handleSave() {
   if (!auth.user) return
   clearErrors()
-  const err = validate()
-  if (err) {
-    error.value = err
-    return
-  }
+  error.value = validate()
+  if (error.value) return
   await submit(auth.user.id)
 }
 </script>
 
 <template>
-  <BaseCard
-    id="settings-password"
-    as="section"
-    tabindex="-1"
-    aria-labelledby="settings-password-title"
-    class="scroll-mt-28 outline-none"
-  >
-    <h2 id="settings-password-title" class="text-[15px] font-semibold tracking-tight text-fg">
-      비밀번호 변경
-    </h2>
-    <p class="mt-1 mb-[18px] text-[13px] leading-relaxed text-muted">
+  <SettingsSection id="settings-password" title="비밀번호 변경" :error="error">
+    <template #description>
       변경하면 보안을 위해 모든 기기의 세션이 만료되며 다시 로그인해야 합니다.
-    </p>
-
-    <AlertBox v-if="error" size="sm" class="mb-4">{{ error }}</AlertBox>
+    </template>
 
     <form @submit.prevent="handleSave">
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3.5">
@@ -102,5 +87,5 @@ async function handleSave() {
         </BaseButton>
       </div>
     </form>
-  </BaseCard>
+  </SettingsSection>
 </template>
