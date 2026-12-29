@@ -20,7 +20,7 @@ const props = withDefaults(
 )
 
 const VARIANT = {
-  primary: 'bg-inverse text-on-inverse hover:opacity-90',
+  primary: 'bg-accent text-on-accent hover:opacity-90',
   secondary: 'border border-line-strong bg-surface text-fg hover:bg-surface-2',
   ghost: 'text-fg-2 hover:bg-surface-2 hover:text-fg',
   danger: 'bg-danger-solid text-on-danger hover:bg-danger-solid-hover',

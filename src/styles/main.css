@@ -7,6 +7,7 @@
  * Midnight 디자인 토큰
  * - 값은 :root(라이트)와 .dark(다크)에서 바뀌고, 클래스는 하나(bg-canvas, text-fg ...)로 쓴다.
  * - 화면에서는 토큰 클래스만 쓰고 dark: 짝이나 원시 팔레트(slate-*, indigo-* ...)는 쓰지 않는다.
+ * - 대표 색은 연보라 #8b83d0(다크 accent, 로고 그라데이션의 가운데). 흰 바탕에서는 글씨가 흐려서(3.4:1) 라이트 accent는 더 진한 색이다.
  * - 투명도 수식어(bg-danger/8, border-accent/55 등)는 Tailwind가 color-mix로 만들어 준다.
  */
 :root {
@@ -19,9 +20,10 @@
   --c-fg: #0a0a0a;
   --c-fg-2: #4d4d4d;
   --c-muted: #666666;
-  /* 상태색·accent·subtle은 자기 색 /8~/14 배경과 surface-2 위에서도 4.5:1 이상 */
+  /* 상태색·accent·subtle은 자기 색 /8~/12 배경과 surface-2 위에서도 4.5:1 이상 */
   --c-subtle: #6e6e6e;
-  --c-accent: #4f46e5;
+  --c-accent: #5d53ab;
+  --c-on-accent: #ffffff;
   --c-danger: #b91c1c;
   --c-success: #137336;
   --c-warning: #9a4507;
@@ -29,8 +31,6 @@
   --c-danger-solid-hover: #b8262b;
   --c-on-danger: #ffffff;
   --c-scrim: rgba(10, 10, 10, 0.4);
-  --c-inverse: #0a0a0a;
-  --c-on-inverse: #ffffff;
   --c-glow: transparent;
   --c-shadow: rgba(0, 0, 0, 0.12);
   color-scheme: light;
@@ -47,7 +47,8 @@
   --c-fg-2: #b4bcd0;
   --c-muted: #8a8f98;
   --c-subtle: #83888f;
-  --c-accent: #8b8bff;
+  --c-accent: #8b83d0;
+  --c-on-accent: #08090a;
   --c-danger: #f28b82;
   --c-success: #4cc38a;
   --c-warning: #f5c77a;
@@ -55,9 +56,7 @@
   --c-danger-solid-hover: #b8262b;
   --c-on-danger: #ffffff;
   --c-scrim: rgba(0, 0, 0, 0.6);
-  --c-inverse: #f7f8f8;
-  --c-on-inverse: #08090a;
-  --c-glow: rgba(130, 128, 255, 0.2);
+  --c-glow: rgba(139, 131, 208, 0.2);
   --c-shadow: rgba(0, 0, 0, 0.8);
   color-scheme: dark;
 }
@@ -74,6 +73,7 @@
   --color-muted: var(--c-muted);
   --color-subtle: var(--c-subtle);
   --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
   --color-danger: var(--c-danger);
   --color-success: var(--c-success);
   --color-warning: var(--c-warning);
@@ -81,8 +81,6 @@
   --color-danger-solid-hover: var(--c-danger-solid-hover);
   --color-on-danger: var(--c-on-danger);
   --color-scrim: var(--c-scrim);
-  --color-inverse: var(--c-inverse);
-  --color-on-inverse: var(--c-on-inverse);
   --shadow-overlay: 0 24px 60px -20px var(--c-shadow);
 }
 
