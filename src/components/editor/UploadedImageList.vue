@@ -9,6 +9,7 @@ export interface UploadedImage {
 import { Trash2 } from '@lucide/vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import IconButton from '@/components/base/IconButton.vue'
+import { usePrivateImages } from '@/composables/usePrivateImages'
 import { resolveImageUrl } from '@/utils/markdown'
 
 defineProps<{
@@ -19,6 +20,9 @@ const emit = defineEmits<{
   insert: [url: string]
   remove: [image: UploadedImage]
 }>()
+
+// 방금 올린 이미지는 아직 공개된 글에 없어 올린 사람만 볼 수 있다
+const { images: privateImages, loadPrivate } = usePrivateImages()
 </script>
 
 <template>
@@ -30,7 +34,12 @@ const emit = defineEmits<{
         :key="img.url"
         class="flex items-center gap-1.5 rounded-xl border border-line bg-surface py-1.5 pr-1.5 pl-1.5"
       >
-        <img :src="resolveImageUrl(img.url)" alt="업로드 이미지" class="size-9 rounded-lg border border-line object-cover" />
+        <img
+          :src="privateImages.get(img.filename ?? '') ?? resolveImageUrl(img.url)"
+          alt="업로드 이미지"
+          class="size-9 rounded-lg border border-line object-cover"
+          @error="loadPrivate(img.url)"
+        />
         <BaseButton variant="ghost" size="xs" @click="emit('insert', img.url)">삽입</BaseButton>
         <IconButton v-if="img.filename" size="sm" tone="danger" label="서버에서 삭제" @click="emit('remove', img)">
           <Trash2 :size="13" />

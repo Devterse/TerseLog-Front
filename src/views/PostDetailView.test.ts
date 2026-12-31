@@ -3,8 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import PostDetailView from '@/views/PostDetailView.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { createFakeApi, deferred } from '@/test/fakeApi'
+import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 import type { PostResponse } from '@/types/api'
 
 let api: ReturnType<typeof createFakeApi>
@@ -155,4 +156,62 @@ it('나만 보기 글에는 표시가 붙는다', async () => {
   await open('/posts/1')
 
   expect(app.get('header').text()).toContain('나만 보기')
+})
+
+describe('공개되지 않은 이미지', () => {
+  const NAME = '0f0e0d0c-0b0a-4908-8706-050403020100.png'
+  const FILE = `GET /images/${NAME}`
+
+  beforeEach(() => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:mine'), revokeObjectURL: vi.fn() }))
+    onPost(1, { visibility: 'PRIVATE', content: `![그림](/images/${NAME}) ![밖](https://example.com/${NAME})` })
+    api.on(FILE, () => ({}))
+  })
+
+  function login() {
+    const auth = useAuthStore()
+    auth.accessToken = 'token'
+    auth.user = makeUser()
+  }
+
+  async function failToLoad(alt: string) {
+    await app.get(`.prose img[alt="${alt}"]`).trigger('error')
+    await flushPromises()
+  }
+
+  const src = (alt: string) => app.get(`.prose img[alt="${alt}"]`).attributes('src')
+
+  it('열리지 않은 이미지를 로그인 정보로 다시 받아 보여 주고, 화면을 떠나면 비운다', async () => {
+    login()
+    await open('/posts/1')
+    expect(src('그림')).toBe(`/images/${NAME}`)
+
+    await failToLoad('그림')
+
+    expect(api.requests.at(-1)?.authorization).toBe('Bearer token')
+    expect(src('그림')).toBe('blob:mine')
+    await router.push('/')
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mine')
+  })
+
+  it('없는 이미지는 한 번만 다시 받아 본다', async () => {
+    login()
+    api.on(FILE, () => ({ status: 404 }))
+    await open('/posts/1')
+
+    await failToLoad('그림')
+    await failToLoad('그림')
+
+    expect(api.count(FILE)).toBe(1)
+    expect(src('그림')).toBe(`/images/${NAME}`)
+  })
+
+  it('다른 사이트의 이미지에는 로그인 정보를 보내지 않고, 비로그인이면 다시 받지 않는다', async () => {
+    await open('/posts/1')
+    await failToLoad('그림')
+    login()
+    await failToLoad('밖')
+
+    expect(api.count(FILE)).toBe(0)
+  })
 })

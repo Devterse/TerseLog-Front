@@ -87,16 +87,50 @@ export async function refreshAccessTokenSingleFlight(): Promise<string | null> {
   return refreshPromise
 }
 
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+// 토큰을 미리 갱신하지도, 401에 갱신해 재시도하지도 않는 공개 경로. /logout-all은 로그인이 필요한 API라 갱신 대상이다
+const AUTH_SKIP_PATHS = ['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout']
+
+// 만료되기 이만큼 전부터 미리 갱신한다
+const REFRESH_MARGIN_MS = 30_000
+
+// 지금 토큰을 언제 갱신할지. 기기 시계가 서버와 다를 수 있어 만료 시각이 아니라 처음 쓴 때부터의 수명으로 센다
+let refreshPlan = { token: '', at: Infinity }
+
+function shouldRefreshSoon(token: string): boolean {
+  if (refreshPlan.token !== token) {
+    refreshPlan = { token, at: Date.now() + readLifetimeMs(token) - REFRESH_MARGIN_MS }
+  }
+  return Date.now() >= refreshPlan.at
+}
+
+function readLifetimeMs(token: string): number {
+  try {
+    const { iat, exp } = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return Number.isFinite(exp - iat) ? (exp - iat) * 1000 : Infinity
+  } catch {
+    return Infinity // 읽을 수 없으면 미리 갱신하지 않고 401을 받았을 때 갱신한다
+  }
+}
+
+// 공개 조회는 만료된 토큰에 401이 아니라 비로그인 응답을 준다(본인의 나만 보기 글이 404가 된다). 그래서 만료 전에 갱신한다
+async function refreshIfExpiring() {
+  const token = accessTokenGetter()
+  if (!token || !shouldRefreshSoon(token)) return
+  try {
+    await refreshAccessTokenSingleFlight()
+  } catch {
+    // 일시적인 실패면 지금 토큰으로 그대로 보낸다
+  }
+}
+
+apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  if (!AUTH_SKIP_PATHS.includes(config.url ?? '')) await refreshIfExpiring()
   const token = accessTokenGetter()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
 })
-
-// 401이어도 토큰을 갱신해 재시도하지 않는 공개 경로. /logout-all은 로그인이 필요한 API라 재시도 대상이다
-const AUTH_SKIP_PATHS = ['/api/v1/auth/login', '/api/v1/auth/refresh', '/api/v1/auth/logout']
 
 interface RetryableConfig extends InternalAxiosRequestConfig {
   _retry?: boolean
