@@ -7,6 +7,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import PostEditorView from '@/views/PostEditorView.vue'
 import { AUTOSAVE_DELAY_MS } from '@/composables/usePostDraft'
 import { useAuthStore } from '@/stores/auth'
+import { useToastStore } from '@/stores/toast'
 import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 
 const LOGOUT = 'POST /api/v1/auth/logout'
@@ -135,6 +136,25 @@ describe('쓰던 글을 두고 떠날 때', () => {
     expect(api.count(LOGOUT)).toBe(0)
     expect(useAuthStore().isAuthenticated).toBe(true)
     expect(title().element.value).toBe('쓰던 제목')
+  })
+})
+
+describe('로그아웃 요청이 실패할 때', () => {
+  it('실패를 알리고 로그인 상태를 유지해 다시 시도할 수 있다', async () => {
+    api.on(LOGOUT, () => ({ status: 503, message: '잠시 후 다시 시도해 주세요.' }))
+    await open('/boards/1')
+
+    await app.get('[aria-label="로그아웃"]').trigger('click')
+    await flushPromises()
+
+    expect(useAuthStore().isAuthenticated).toBe(true)
+    expect(useToastStore().items.map((t) => t.type)).toEqual(['error'])
+
+    api.on(LOGOUT, () => ({}))
+    await app.get('[aria-label="로그아웃"]').trigger('click')
+    await flushPromises()
+
+    expect(useAuthStore().isAuthenticated).toBe(false)
   })
 })
 

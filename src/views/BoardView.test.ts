@@ -97,3 +97,34 @@ describe('없는 페이지 주소', () => {
     expect(router.currentRoute.value.query.keyValue).toBe('없는말')
   })
 })
+
+describe('검색어를 치고 제출하지 않았을 때', () => {
+  const lastList = () => api.requests.filter((r) => r.url === '/api/v1/boards/1/posts').at(-1)
+
+  it.each([
+    ['페이지를 옮기면', '[aria-label="2 페이지"]', { keyValue: '스프링', page: '2' }],
+    ['정렬을 바꾸면', '[aria-label="정렬 기준"] button:last-child', { keyValue: '스프링', sortType: 'HITS' }],
+  ])('%s 제출한 검색어를 유지한다', async (_name, selector, query) => {
+    boardWith(3)
+    const { view, router } = await open('/boards/1?keyValue=스프링')
+    await view.get('[aria-label="검색어"]').setValue('치다 만 말')
+
+    await view.get(selector).trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual(query)
+    expect(lastList()?.params.keyValue).toBe('스프링')
+  })
+
+  it('검색을 제출하면 새 검색어로 1페이지를 찾는다', async () => {
+    boardWith(3)
+    const { view, router } = await open('/boards/1?keyValue=스프링&page=2')
+    await view.get('[aria-label="검색어"]').setValue('자바')
+
+    await view.get('[role="search"]').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({ keyValue: '자바' })
+    expect(lastList()?.params.keyValue).toBe('자바')
+  })
+})

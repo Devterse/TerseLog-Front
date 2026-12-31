@@ -142,14 +142,12 @@ export const useAuthStore = defineStore('auth', () => {
     return changeSession(async () => openSession((await oauthApi.signup(payload)).data.accessToken))
   }
 
+  // 실패하면 refresh 쿠키가 남아 새로고침 때 다시 로그인되므로, 다시 시도할 수 있게 세션을 유지한다
   function logout(): Promise<void> {
     return changeSession(async () => {
-      try {
-        await authApi.logout()
-      } finally {
-        clearSession()
-        initialized.value = true
-      }
+      await authApi.logout()
+      clearSession()
+      initialized.value = true
     })
   }
 
