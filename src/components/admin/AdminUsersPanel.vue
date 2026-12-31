@@ -40,8 +40,15 @@ const rangeLabel = computed(() => {
   return `${start}–${end} / ${p.totalElements}`
 })
 
+// 마지막으로 요청한 페이지. 실패했을 때 "다시 시도"가 그 페이지를 다시 부른다
+let requestedPage = 1
+function openPage(page: number) {
+  requestedPage = page
+  return loadUsers(page)
+}
+
 function reloadCurrentPage() {
-  return loadUsers(usersPage.value?.page ?? 1)
+  return openPage(usersPage.value?.page ?? 1)
 }
 
 function getUserRole(user: UserResponse): Role {
@@ -73,7 +80,7 @@ function onWithdrawn() {
 
 // AdminView의 KeepAlive 안에서 탭이 열릴 때마다 호출된다. 목록이 없을 때(첫 진입·이전 실패)만 불러온다
 onActivated(() => {
-  if (!usersPage.value) loadUsers(1)
+  if (!usersPage.value) openPage(1)
 })
 </script>
 
@@ -86,11 +93,12 @@ onActivated(() => {
       <span v-if="rangeLabel" class="font-mono text-xs text-subtle">{{ rangeLabel }}</span>
     </div>
 
-    <LoadingState v-if="loading && !usersPage" message="회원 목록을 불러오는 중..." padding="lg" />
-    <div v-else-if="error" class="p-[18px]">
-      <AlertBox>{{ error }}</AlertBox>
+    <!-- 이전에 받은 목록이 있으면 오류 안내 아래에 그대로 보여준다 -->
+    <div v-if="error" class="flex flex-col items-start gap-3 p-[18px]">
+      <AlertBox class="w-full">{{ error }}</AlertBox>
+      <BaseButton variant="secondary" size="sm" @click="openPage(requestedPage)">다시 시도</BaseButton>
     </div>
-
+    <LoadingState v-if="loading && !usersPage" message="회원 목록을 불러오는 중..." padding="lg" />
     <template v-else-if="usersPage">
       <p v-if="usersPage.content.length === 0" class="px-6 py-14 text-center text-sm text-muted">
         회원이 없습니다.
@@ -161,7 +169,7 @@ onActivated(() => {
           compact
           :page="usersPage.page"
           :total-pages="usersPage.totalPages"
-          @change="loadUsers"
+          @change="openPage"
         />
       </div>
     </template>
