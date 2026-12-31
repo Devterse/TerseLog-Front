@@ -21,6 +21,8 @@ export function useBoardQuery(activeBoardId: MaybeRefOrGetter<number | null>) {
 
   const searchType = ref<'' | PostSearchType>('')
   const searchInput = ref('')
+  // 제출해서 URL에 있는 검색 조건. searchType·searchInput은 아직 제출하지 않은 입력일 수 있다
+  const appliedSearch = ref<{ type: '' | PostSearchType; keyword: string }>({ type: '', keyword: '' })
   const sortType = ref<PostSortType>('RECENT')
   const page = ref(1)
 
@@ -32,20 +34,22 @@ export function useBoardQuery(activeBoardId: MaybeRefOrGetter<number | null>) {
     searchType.value = qSearchType === 'TITLE' || qSearchType === 'CONTENT' ? qSearchType : ''
 
     searchInput.value = typeof route.query.keyValue === 'string' ? route.query.keyValue : ''
+    appliedSearch.value = { type: searchType.value, keyword: searchInput.value.trim() }
 
     const qPage = Number(route.query.page)
     page.value = Number.isInteger(qPage) && qPage >= 1 ? Math.min(qPage, MAX_PAGE) : 1
   }
 
-  // RECENT·page 1은 생략하고, searchType은 keyValue가 있을 때만 넣는다. page를 주지 않으면 1페이지로 간다.
+  // 주지 않은 정렬·검색 조건은 지금 URL의 값을 유지하고, page를 주지 않으면 1페이지로 간다.
+  // RECENT·page 1은 생략하고, searchType은 keyValue가 있을 때만 넣는다.
   // replace: 잘못된 주소를 고칠 때처럼 뒤로 가기에 남기지 않는다
   function pushQuery(overrides: Partial<QueryOverrides> = {}, { replace = false } = {}) {
     const targetBoardId = overrides.boardId ?? toValue(activeBoardId)
     if (!targetBoardId) return
 
     const nextSort = overrides.sortType ?? sortType.value
-    const nextSearchType = overrides.searchType ?? searchType.value
-    const nextKeyValue = (overrides.keyValue ?? searchInput.value).trim()
+    const nextSearchType = overrides.searchType ?? appliedSearch.value.type
+    const nextKeyValue = (overrides.keyValue ?? appliedSearch.value.keyword).trim()
     const nextPage = overrides.page ?? 1
 
     const query: Record<string, string> = {}
@@ -59,5 +63,9 @@ export function useBoardQuery(activeBoardId: MaybeRefOrGetter<number | null>) {
     router.push({ name: 'board', params: { boardId: targetBoardId }, query, replace })
   }
 
-  return { searchType, searchInput, sortType, page, syncFromQuery, pushQuery }
+  function submitSearch() {
+    pushQuery({ searchType: searchType.value, keyValue: searchInput.value })
+  }
+
+  return { searchType, searchInput, appliedSearch, sortType, page, syncFromQuery, pushQuery, submitSearch }
 }

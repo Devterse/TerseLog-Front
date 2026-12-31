@@ -34,7 +34,7 @@ const activeBoard = computed(() =>
 
 const canWrite = computed(() => auth.canWriteToBoard(activeBoard.value))
 
-const { searchType, searchInput, sortType, page, syncFromQuery, pushQuery } =
+const { searchType, searchInput, appliedSearch, sortType, page, syncFromQuery, pushQuery, submitSearch } =
   useBoardQuery(activeBoardId)
 
 const {
@@ -56,8 +56,8 @@ function fetchPosts() {
     page: page.value,
     size: 10,
     sortType: sortType.value,
-    searchType: searchType.value || undefined,
-    keyValue: searchInput.value.trim() || undefined,
+    searchType: appliedSearch.value.type || undefined,
+    keyValue: appliedSearch.value.keyword || undefined,
   })
 }
 
@@ -134,7 +134,7 @@ watch(
           v-model:search-type="searchType"
           v-model:keyword="searchInput"
           :sort-type="sortType"
-          @search="pushQuery({ page: 1 })"
+          @search="submitSearch"
           @clear="clearSearch"
           @sort="(s) => pushQuery({ sortType: s, page: 1 })"
         />
