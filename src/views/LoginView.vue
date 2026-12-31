@@ -79,7 +79,7 @@ async function handleSubmit() {
         />
         <div>
           <h1 class="title-auth">TerseLog</h1>
-          <p class="mt-2 text-sm text-muted">계속하려면 계정 정보를 입력하세요.</p>
+          <p class="mt-2 text-sm text-muted">간결하게 쓰고, 오래 읽히는 기록</p>
         </div>
       </div>
 
@@ -123,10 +123,7 @@ async function handleSubmit() {
 
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
         <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>
-        <span class="text-subtle">
-          계정이 없나요?
-          <RouterLink to="/signup" class="ml-0.5 rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>
-        </span>
+        <RouterLink to="/signup" class="rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>
       </div>
     </div>
   </div>

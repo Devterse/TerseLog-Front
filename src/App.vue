@@ -59,7 +59,8 @@ onMounted(() => {
               >개인정보 처리방침</RouterLink
             >
           </nav>
-          <span>간결하게 쓰고, 오래 읽히는 기록</span>
+          <!-- 같은 문구가 로그인 화면 제목 아래에 있다 -->
+          <span v-if="!route.meta.noMenu">간결하게 쓰고, 오래 읽히는 기록</span>
         </div>
       </footer>
     </div>
