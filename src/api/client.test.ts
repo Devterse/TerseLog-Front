@@ -128,3 +128,54 @@ describe('401 자동 갱신', () => {
     expect(server.count('POST /api/v1/auth/logout-all')).toBe(2)
   })
 })
+
+describe('곧 만료될 토큰', () => {
+  const LIFETIME_MS = 10 * 60 * 1000
+
+  // 서버가 발급하는 토큰처럼 발급·만료 시각이 든 토큰. 이 기기의 시계와 서버의 시계는 다를 수 있다
+  function issueToken(serverNow = Date.now()) {
+    const iat = Math.floor(serverNow / 1000)
+    return `h.${btoa(JSON.stringify({ iat, exp: iat + LIFETIME_MS / 1000 }))}.s`
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    return () => vi.useRealTimers()
+  })
+
+  // 공개 조회는 만료된 토큰에 401이 아니라 비로그인 응답을 준다. 그러면 본인의 나만 보기 글이 없는 글로 보인다
+  it('만료되기 전에 갱신해, 공개 조회도 로그인한 회원으로 보낸다', async () => {
+    token = issueToken()
+    server.on(REFRESH, () => ({ data: { accessToken: 'fresh' } }))
+    server.on('GET /secret', (req) => (req.authorization === 'Bearer fresh' ? { data: 'mine' } : { status: 404 }))
+    server.on('GET /warmup', () => ({}))
+    await http.get('/warmup')
+
+    vi.advanceTimersByTime(LIFETIME_MS)
+
+    expect((await http.get('/secret')).data).toBe('mine')
+    expect(server.count(REFRESH)).toBe(1)
+  })
+
+  it('기기 시계가 서버와 달라도 방금 받은 토큰은 갱신하지 않는다', async () => {
+    token = issueToken(Date.now() - 24 * 60 * 60 * 1000)
+    server.on('GET /a', () => ({}))
+
+    await http.get('/a')
+    await http.get('/a')
+
+    expect(server.count(REFRESH)).toBe(0)
+  })
+
+  it('갱신이 일시적으로 실패하면 세션을 지우지 않고 원래 요청을 보낸다', async () => {
+    token = issueToken()
+    server.on(REFRESH, () => ({ status: 503 }))
+    server.on('GET /a', () => ({ data: 'ok' }))
+    await http.get('/a')
+
+    vi.advanceTimersByTime(LIFETIME_MS)
+
+    expect((await http.get('/a')).data).toBe('ok')
+    expect(clearSession).not.toHaveBeenCalled()
+  })
+})
