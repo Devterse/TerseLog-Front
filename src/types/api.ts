@@ -1,6 +1,8 @@
 export type Role = 'USER' | 'ADMIN'
 export type BoardWritePermission = 'USER' | 'ADMIN'
 export type PostSearchType = 'TITLE' | 'CONTENT'
+// 글을 볼 수 있는 사람. PRIVATE은 작성자만(관리자도 볼 수 없다)
+export type PostVisibility = 'PUBLIC' | 'PRIVATE'
 export type PostSortType = 'RECENT' | 'COMMENT' | 'HITS'
 
 export interface ResponseDto<T> {
@@ -159,6 +161,7 @@ export interface PostSummaryResponse {
   id: number
   title: string
   preview: string
+  visibility: PostVisibility
   viewCnt: number
   commentCnt: number
   board: BoardResponse
@@ -171,6 +174,7 @@ export interface PostResponse {
   id: number
   title: string
   content: string
+  visibility: PostVisibility
   viewCnt: number
   commentCnt: number
   board: BoardResponse
@@ -179,17 +183,32 @@ export interface PostResponse {
   updateAt: string
 }
 
+export interface PostLinkResponse {
+  id: number
+  title: string
+}
+
+// 같은 게시판에서 바로 전에 쓴 글과 바로 뒤에 쓴 글. 없으면 null
+export interface AdjacentPostsResponse {
+  previous: PostLinkResponse | null
+  next: PostLinkResponse | null
+}
+
 export interface PostCreateRequest {
   title: string
   content: string
   // 이어 쓰던 임시저장. 등록하면서 함께 지운다
   draftId?: number
+  // 생략하면 PUBLIC
+  visibility?: PostVisibility
 }
 
 export interface PostEditRequest {
   boardId: number
   title: string
   content: string
+  // 생략하면 지금 값을 유지한다. 작성자만 바꿀 수 있다
+  visibility?: PostVisibility
 }
 
 // 임시저장(쓰는 중인 새 글). boardId는 고르지 않았거나 그 게시판이 지워졌으면 null
@@ -197,6 +216,7 @@ export interface PostDraftSaveRequest {
   boardId: number | null
   title: string
   content: string
+  visibility: PostVisibility
 }
 
 export interface PostDraftResponse {
@@ -204,6 +224,7 @@ export interface PostDraftResponse {
   title: string
   content: string
   boardId: number | null
+  visibility: PostVisibility
   updateAt: string
 }
 

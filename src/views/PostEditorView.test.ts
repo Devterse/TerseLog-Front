@@ -24,7 +24,7 @@ beforeEach(() => {
   api.on('GET /api/v1/boards', () => ({ data: [board] }))
   api.on('GET /api/v1/drafts', () => ({ data: [] }))
   api.on('GET /api/v1/posts/7', () => ({
-    data: { id: 7, title: '원래 제목', content: '원래 본문', viewCnt: 0, commentCnt: 0, board, user: { id: 1, nickname: '테스터' }, createAt: '', updateAt: '' },
+    data: { id: 7, title: '원래 제목', content: '원래 본문', visibility: 'PRIVATE', viewCnt: 0, commentCnt: 0, board, user: { id: 1, nickname: '테스터' }, createAt: '', updateAt: '' },
   }))
   const auth = useAuthStore()
   auth.accessToken = 'token'
@@ -261,7 +261,7 @@ describe('임시저장', () => {
   const CREATE_DRAFT = 'POST /api/v1/drafts'
   const UPDATE_DRAFT = 'PUT /api/v1/drafts/5'
   const PUBLISH = 'POST /api/v1/boards/1/posts'
-  const draft = { id: 5, title: '쓰던 제목', content: '쓰던 본문', boardId: 1, updateAt: '2026-12-28T01:00:00Z' }
+  const draft = { id: 5, title: '쓰던 제목', content: '쓰던 본문', boardId: 1, visibility: 'PRIVATE', updateAt: '2026-12-28T01:00:00Z' }
   const body = () => app.get<HTMLTextAreaElement>('textarea')
   const sent = (route: string) => api.requests.filter((r) => `${r.method} ${r.url}` === route).map((r) => r.body)
 
@@ -287,13 +287,13 @@ describe('임시저장', () => {
     await open('/boards/1/write')
     await title().setValue('제목')
     await autosave()
-    expect(sent(CREATE_DRAFT)).toEqual([{ boardId: 1, title: '제목', content: '' }])
+    expect(sent(CREATE_DRAFT)).toEqual([{ boardId: 1, title: '제목', content: '', visibility: 'PUBLIC' }])
 
     await body().setValue('본문')
     await autosave()
 
     expect(api.count(CREATE_DRAFT)).toBe(1)
-    expect(sent(UPDATE_DRAFT)).toEqual([{ boardId: 1, title: '제목', content: '본문' }])
+    expect(sent(UPDATE_DRAFT)).toEqual([{ boardId: 1, title: '제목', content: '본문', visibility: 'PUBLIC' }])
   })
 
   it('저장하면 새로고침해도 이어 쓰게 주소에 남기고, 쓰던 내용은 그대로 둔다', async () => {
@@ -323,7 +323,7 @@ describe('임시저장', () => {
     expect(reloadAsks()).toBe(true)
 
     await autosave()
-    expect(sent(UPDATE_DRAFT)).toEqual([{ boardId: 1, title: '제목 더', content: '' }])
+    expect(sent(UPDATE_DRAFT)).toEqual([{ boardId: 1, title: '제목 더', content: '', visibility: 'PUBLIC' }])
     expect(reloadAsks()).toBe(false)
   })
 
@@ -361,7 +361,7 @@ describe('임시저장', () => {
     await title().setValue('계속 쓰는 제목')
     await autosave()
 
-    expect(sent(CREATE_DRAFT)).toEqual([{ boardId: 1, title: '계속 쓰는 제목', content: '쓰던 본문' }])
+    expect(sent(CREATE_DRAFT)).toEqual([{ boardId: 1, title: '계속 쓰는 제목', content: '쓰던 본문', visibility: 'PRIVATE' }])
     expect(router.currentRoute.value.query.draft).toBe('6')
     expect(title().element.value).toBe('계속 쓰는 제목')
   })
@@ -375,7 +375,7 @@ describe('임시저장', () => {
     await app.get('form').trigger('submit')
     await flushPromises()
 
-    expect(sent(PUBLISH)).toEqual([{ title: '쓰던 제목', content: '쓰던 본문', draftId: 5 }])
+    expect(sent(PUBLISH)).toEqual([{ title: '쓰던 제목', content: '쓰던 본문', draftId: 5, visibility: 'PRIVATE' }])
     expect(path()).toBe('/posts/9')
   })
 
@@ -394,7 +394,7 @@ describe('임시저장', () => {
 
     saving.resolve({ status: 201, data: 5 })
     await flushPromises()
-    expect(sent(PUBLISH)).toEqual([{ title: '제목', content: '본문', draftId: 5 }])
+    expect(sent(PUBLISH)).toEqual([{ title: '제목', content: '본문', draftId: 5, visibility: 'PUBLIC' }])
     expect(path()).toBe('/posts/9')
   })
 
@@ -420,5 +420,62 @@ describe('임시저장', () => {
 
     expect(app.text()).toContain('임시저장한 글이 없습니다.')
     expect(app.find('#post-title').exists()).toBe(false)
+  })
+})
+
+describe('공개 범위', () => {
+  const PUBLISH = 'POST /api/v1/boards/1/posts'
+  const UPDATE = 'PUT /api/v1/posts/7'
+  const option = (value: string) => app.get<HTMLInputElement>(`input[name="visibility"][value="${value}"]`)
+  const sentVisibility = (method: string) =>
+    (api.requests.find((r) => r.method === method && r.url.includes('/posts'))?.body as { visibility: string }).visibility
+
+  async function submit() {
+    await app.get('form').trigger('submit')
+    await flushPromises()
+  }
+
+  it('새 글은 공개가 기본이고, 나만 보기를 고르면 그대로 보낸다', async () => {
+    api.on(PUBLISH, () => ({ status: 201, data: 9 }))
+    await open('/boards/1/write')
+    expect(option('PUBLIC').element.checked).toBe(true)
+
+    await option('PRIVATE').setValue()
+    await title().setValue('제목')
+    await app.get('textarea').setValue('본문')
+    await submit()
+
+    expect(sentVisibility('POST')).toBe('PRIVATE')
+  })
+
+  it('나만 보기 글을 고칠 때 그대로 유지하고, 바꾸면 저장하지 않은 내용으로 본다', async () => {
+    api.on(UPDATE, () => ({}))
+    await open('/posts/7/edit')
+    expect(option('PRIVATE').element.checked).toBe(true)
+    expect(reloadAsks()).toBe(false)
+
+    await option('PUBLIC').setValue()
+    expect(reloadAsks()).toBe(true)
+    await option('PRIVATE').setValue()
+    await submit()
+
+    expect(sentVisibility('PUT')).toBe('PRIVATE')
+  })
+
+  it('임시저장한 나만 보기 글을 이어 쓰면 나만 보기로 남아 있다', async () => {
+    api.on('GET /api/v1/drafts/5', () => ({
+      data: { id: 5, title: '제목', content: '본문', boardId: 1, visibility: 'PRIVATE', updateAt: '2026-12-28T01:00:00Z' },
+    }))
+    await open('/boards/1/write?draft=5')
+
+    expect(option('PRIVATE').element.checked).toBe(true)
+  })
+
+  it('관리자가 남의 글을 고칠 때는 공개 범위를 고를 수 없다', async () => {
+    useAuthStore().user = makeUser({ id: 2, roles: ['ADMIN'] })
+    await open('/posts/7/edit')
+
+    expect(title().element.value).toBe('원래 제목')
+    expect(app.find('input[name="visibility"]').exists()).toBe(false)
   })
 })

@@ -21,7 +21,7 @@ TerseLog 블로그의 **브라우저 SPA 프론트엔드**(Vue 3). 백엔드 RES
 - Vite 6 (dev 포트 `5173` strictPort, `/api`·`/images` → `VITE_API_PROXY_TARGET` 프록시)
 - Vue Router 4 (`createWebHistory`, 라우트 전부 lazy import), Pinia 3 (setup store)
 - Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`, `dark` = `.dark` 클래스 variant) — 설정 파일 없이 `src/styles/main.css`의 `@theme`/`@custom-variant`
-- Axios, markdown-it(`html: false`) + DOMPurify, @lucide/vue 아이콘
+- Axios, markdown-it(`html: false`) + highlight.js(코드 색, 필요한 언어만) + DOMPurify, @lucide/vue 아이콘
 - `package.json`의 `overrides`는 `@tailwindcss/typography`가 고정한 `postcss-selector-parser` 6.0.10의 보안 경고 때문이다. typography가 6.1.6 이상을 쓰면 지운다
 - 테스트는 Vitest + @vue/test-utils + jsdom(`vitest.config.ts`). 린터는 **없음**. 검증 수단은 `type-check`, `test`, `build`, 실제 기동 확인이다.
 
@@ -42,17 +42,18 @@ src/
   stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), theme, toast
   router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize()), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
   views/      라우트 단위 화면
-  components/ 재사용 UI(AppHeader, CommentSection, MarkdownEditor, PaginationBar, ToastContainer)
+  components/ 재사용 UI(AppHeader, CommentSection, MarkdownBody(마크다운 본문과 코드 복사 버튼), MarkdownEditor, PaginationBar, ToastContainer)
     base/     기본 UI(BaseInput, BaseCheckbox, BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, BaseAvatar, SegmentedControl, LoadingState, EmptyState, ErrorState)
     auth/     로그인·가입 조각(SocialLogin, ProviderIcon, SignupConsent)
     admin/    관리자 화면 패널·모달(AdminBoardsPanel, AdminUsersPanel, BoardFormModal, WithdrawUserModal)
     board/    게시판 화면 조각(BoardHero, PostListItem, PostListToolbar)
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
-    editor/   마크다운 에디터 조각(EditorToolbar, UploadedImageList)
+    editor/   글쓰기 화면 조각(EditorToolbar, UploadedImageList, VisibilityPicker(모두에게 공개·나만 보기))
+    post/     글 화면 조각(PostToc(목차), PostNav(이전 글·다음 글))
     settings/ 설정 화면 폼(SettingsSection(제목·설명·오류가 있는 카드), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), DangerZone(모든 기기 로그아웃·탈퇴))
   legal/      이용약관·개인정보 처리방침 본문(*.md)과 운영자 정보(operator.ts). 수집 항목·보관 기간·외부 업체가 바뀌면 같은 변경에서 privacy.md도 고친다
-  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
-  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown), validation(LIMITS·입력 검증·안내 문구), date, oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영)
+  composables/ useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴·글 목차 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
+  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown·extractHeadings), highlight(코드 색. 언어를 더하려면 여기에 등록), validation(LIMITS·입력 검증·안내 문구), date, oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영)
   test/       테스트 도우미(fakeApi), 소스 검사(sourceConvention.test.ts), 배포 설정 검사(deployConfig.test.ts). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```
 `worker/`(src 밖): Cloudflare에서 실행되는 코드. `/posts/*`·`/boards/*`의 HTML에 공유 미리보기 정보를 넣고 `/sitemap.xml`을 만든다. API가 실패해도 원래 화면을 그대로 줘야 하고, 서버 문자열은 `escapeHtml`을 거친다. `src`에서는 타입만 가져온다. 동작과 한도는 `docs/deploy.md` "공유 미리보기와 검색".
@@ -77,7 +78,7 @@ src/
 
 ### 보안
 - 서버 문자열은 모두 신뢰할 수 없는 원문이다. 기본은 `{{ }}` 보간.
-- `v-html`은 **`renderSafeMarkdown()`의 결과에만** 쓴다(현재 `PostDetailView`, `MarkdownEditor` 미리보기, `LegalView`). markdown-it `html: false`와 DOMPurify를 끄거나 우회하지 않는다.
+- `v-html`은 **`renderSafeMarkdown()`의 결과에만** 쓴다(`MarkdownBody` 한 곳. 글·미리보기·약관은 이 컴포넌트를 쓴다). markdown-it `html: false`와 DOMPurify를 끄거나 우회하지 않는다.
 - 사용자 입력 URL을 `href`/`src`에 바인딩할 때는 `http(s):`·상대 경로만 허용한다(`javascript:` 차단).
 - Access Token은 **Pinia 메모리에만** 둔다. `localStorage`·`sessionStorage`·쿠키에 토큰·개인정보를 저장하지 않는다(현재 localStorage는 테마만). Refresh Token은 HttpOnly 쿠키이므로 JS로 다루지 않는다.
 - 배포 보안 헤더는 `public/_headers`다. 외부 스크립트·스타일·글꼴·API 주소를 추가하면 여기에도 넣고, `index.html`에 인라인 스크립트를 쓰지 않는다(CSP가 막는다. `src/test/deployConfig.test.ts`가 일부를 확인). `script-src`에 `unsafe-inline`·`unsafe-eval`을 넣지 않는다.

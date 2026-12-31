@@ -22,6 +22,7 @@ function post(id: number): PostSummaryResponse {
     id,
     title: `글 ${id}`,
     preview: '',
+    visibility: 'PUBLIC',
     viewCnt: 0,
     commentCnt: 0,
     board,

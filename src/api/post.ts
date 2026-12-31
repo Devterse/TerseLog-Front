@@ -1,5 +1,6 @@
 import { api } from '@/api/client'
 import type {
+  AdjacentPostsResponse,
   PageResponse,
   PostCreateRequest,
   PostEditRequest,
@@ -32,6 +33,11 @@ export const postApi = {
 
   get(postId: number): Promise<ResponseDto<PostResponse>> {
     return api.get<PostResponse>(`/api/v1/posts/${postId}`)
+  },
+
+  // 이전 글·다음 글
+  getAdjacent(postId: number): Promise<ResponseDto<AdjacentPostsResponse>> {
+    return api.get<AdjacentPostsResponse>(`/api/v1/posts/${postId}/adjacent`)
   },
 
   create(boardId: number, payload: PostCreateRequest): Promise<ResponseDto<number>> {
