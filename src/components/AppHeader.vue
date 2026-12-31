@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
 import { useThemeStore } from '@/stores/theme'
 import { useToastStore } from '@/stores/toast'
+import { getErrorMessage } from '@/utils/error'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,8 +73,12 @@ async function handleLogout() {
   // 먼저 이동한다. 쓰던 글이 있어 이동을 취소하면 로그아웃도 하지 않는다
   const failure = await router.push({ name: 'home' })
   if (isNavigationFailure(failure, NavigationFailureType.aborted)) return
-  await auth.logout()
-  toast.info('로그아웃되었습니다.')
+  try {
+    await auth.logout()
+    toast.info('로그아웃되었습니다.')
+  } catch (err) {
+    toast.error(getErrorMessage(err, '로그아웃하지 못했습니다. 다시 시도해 주세요.'))
+  }
 }
 </script>
 
