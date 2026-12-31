@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import AuthCard from '@/components/auth/AuthCard.vue'
 import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -67,64 +68,50 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="flex min-h-[calc(100dvh-140px)] items-center justify-center px-4 py-16">
-    <div class="flex w-full max-w-[360px] flex-col gap-7">
-      <div class="flex flex-col items-center gap-[18px] text-center">
-        <img
-          src="/favicon.svg"
-          alt=""
-          width="48"
-          height="48"
-          class="rounded-[12px] shadow-[0_0_40px_color-mix(in_oklab,var(--color-accent)_25%,transparent)]"
-        />
-        <div>
-          <h1 class="title-auth">TerseLog</h1>
-          <p class="mt-2 text-sm text-muted">간결하게 쓰고, 오래 읽히는 기록</p>
-        </div>
-      </div>
+  <AuthCard title="TerseLog">
+    <template #description>간결하게 쓰고, 오래 읽히는 기록</template>
 
-      <form class="flex flex-col gap-3" @submit.prevent="handleSubmit">
-        <BaseInput
-          id="login-email"
-          v-model="form.email"
-          label="이메일"
-          type="email"
-          hide-label
-          autocomplete="username"
-          placeholder="이메일"
-        />
-        <BaseInput
-          id="login-password"
-          v-model="form.password"
-          label="비밀번호"
-          hide-label
-          type="password"
-          autocomplete="current-password"
-          placeholder="비밀번호"
-        />
+    <form class="flex flex-col gap-3" @submit.prevent="handleSubmit">
+      <BaseInput
+        id="login-email"
+        v-model="form.email"
+        label="이메일"
+        type="email"
+        hide-label
+        autocomplete="username"
+        placeholder="이메일"
+      />
+      <BaseInput
+        id="login-password"
+        v-model="form.password"
+        label="비밀번호"
+        hide-label
+        type="password"
+        autocomplete="current-password"
+        placeholder="비밀번호"
+      />
 
-        <AlertBox v-if="errorMessage" :variant="emailNotVerified ? 'warning' : 'error'">
-          {{ errorMessage }}
-          <RouterLink
-            v-if="emailNotVerified"
-            to="/verify-email"
-            class="ml-1 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            인증 메일 다시 받기
-          </RouterLink>
-        </AlertBox>
+      <AlertBox v-if="errorMessage" :variant="emailNotVerified ? 'warning' : 'error'">
+        {{ errorMessage }}
+        <RouterLink
+          v-if="emailNotVerified"
+          to="/verify-email"
+          class="ml-1 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          인증 메일 다시 받기
+        </RouterLink>
+      </AlertBox>
 
-        <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
-          {{ submitting ? '로그인 중...' : '로그인' }}
-        </BaseButton>
-      </form>
+      <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
+        {{ submitting ? '로그인 중...' : '로그인' }}
+      </BaseButton>
+    </form>
 
-      <SocialLogin :redirect="safeRedirect(route.query.redirect)" />
+    <SocialLogin :redirect="safeRedirect(route.query.redirect)" />
 
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
-        <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>
-        <RouterLink to="/signup" class="rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>
-      </div>
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
+      <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>
+      <RouterLink to="/signup" class="rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>
     </div>
-  </div>
+  </AuthCard>
 </template>

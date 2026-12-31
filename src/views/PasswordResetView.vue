@@ -2,9 +2,9 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
+import AuthCard from '@/components/auth/AuthCard.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
@@ -85,80 +85,67 @@ async function handleConfirm() {
 </script>
 
 <template>
-  <div class="flex justify-center px-4 pt-14 pb-24 sm:pt-24">
-    <BaseCard as="section" aria-labelledby="reset-title" class="flex w-full max-w-[380px] flex-col gap-[18px] sm:p-7">
-      <span class="font-mono text-[11px] text-subtle">
-        {{ token ? '2단계 · 새 비밀번호' : '1단계 · 링크 요청' }}
-      </span>
-      <div>
-        <h1
-          id="reset-title"
-          class="title-auth"
-        >
-          {{ token ? '새 비밀번호 설정' : '비밀번호를 잊으셨나요?' }}
-        </h1>
-        <p class="mt-1.5 text-sm leading-relaxed text-muted">
-          {{
-            token
-              ? '새로운 비밀번호를 입력하면 기존 모든 기기에서 로그아웃됩니다.'
-              : '가입하신 이메일로 비밀번호 재설정 링크를 보내드립니다.'
-          }}
-        </p>
-      </div>
+  <AuthCard :title="token ? '새 비밀번호 설정' : '비밀번호를 잊으셨나요?'">
+    <template #description>
+      {{
+        token
+          ? '새로운 비밀번호를 입력하면 기존 모든 기기에서 로그아웃됩니다.'
+          : '가입하신 이메일로 비밀번호 재설정 링크를 보내드립니다.'
+      }}
+    </template>
 
-      <template v-if="token">
-        <AlertBox v-if="confirmError">{{ confirmError }}</AlertBox>
+    <template v-if="token">
+      <AlertBox v-if="confirmError">{{ confirmError }}</AlertBox>
 
-        <form class="flex flex-col gap-[18px]" @submit.prevent="handleConfirm">
-          <BaseInput
-            id="reset-new-pw"
-            v-model="confirmForm.newPassword"
-            label="새 비밀번호"
-            type="password"
-            autocomplete="new-password"
-            :placeholder="PASSWORD_HINT"
-          />
-          <BaseInput
-            id="reset-new-pw-confirm"
-            v-model="confirmForm.newPasswordConfirm"
-            label="새 비밀번호 확인"
-            type="password"
-            autocomplete="new-password"
-            placeholder="새 비밀번호를 다시 입력하세요"
-          />
+      <form class="flex flex-col gap-[18px]" @submit.prevent="handleConfirm">
+        <BaseInput
+          id="reset-new-pw"
+          v-model="confirmForm.newPassword"
+          label="새 비밀번호"
+          type="password"
+          autocomplete="new-password"
+          :placeholder="PASSWORD_HINT"
+        />
+        <BaseInput
+          id="reset-new-pw-confirm"
+          v-model="confirmForm.newPasswordConfirm"
+          label="새 비밀번호 확인"
+          type="password"
+          autocomplete="new-password"
+          placeholder="새 비밀번호를 다시 입력하세요"
+        />
 
-          <BaseButton type="submit" size="lg" block :loading="confirmSubmitting">
-            {{ confirmSubmitting ? '변경 중...' : '비밀번호 재설정 완료' }}
-          </BaseButton>
-        </form>
-
-        <BaseButton to="/password-reset" variant="link" class="self-center">
-          재설정 메일 다시 요청하기
+        <BaseButton type="submit" size="lg" block :loading="confirmSubmitting">
+          {{ confirmSubmitting ? '변경 중...' : '비밀번호 재설정 완료' }}
         </BaseButton>
-      </template>
+      </form>
 
-      <template v-else>
-        <AlertBox v-if="requestSuccess" variant="success">{{ requestSuccess }}</AlertBox>
-        <AlertBox v-if="requestError">{{ requestError }}</AlertBox>
+      <BaseButton to="/password-reset" variant="link" class="self-center">
+        재설정 메일 다시 요청하기
+      </BaseButton>
+    </template>
 
-        <form class="flex flex-col gap-[18px]" @submit.prevent="handleRequest">
-          <BaseInput
-            id="reset-email"
-            v-model="email"
-            label="이메일"
-            type="email"
-            placeholder="you@example.com"
-          />
+    <template v-else>
+      <AlertBox v-if="requestSuccess" variant="success">{{ requestSuccess }}</AlertBox>
+      <AlertBox v-if="requestError">{{ requestError }}</AlertBox>
 
-          <BaseButton type="submit" size="lg" block :loading="requestSubmitting">
-            {{ requestSubmitting ? '요청 중...' : '재설정 메일 받기' }}
-          </BaseButton>
-        </form>
+      <form class="flex flex-col gap-[18px]" @submit.prevent="handleRequest">
+        <BaseInput
+          id="reset-email"
+          v-model="email"
+          label="이메일"
+          type="email"
+          placeholder="you@example.com"
+        />
 
-        <BaseButton to="/login" variant="link" class="self-center">
-          ← 로그인으로 돌아가기
+        <BaseButton type="submit" size="lg" block :loading="requestSubmitting">
+          {{ requestSubmitting ? '요청 중...' : '재설정 메일 받기' }}
         </BaseButton>
-      </template>
-    </BaseCard>
-  </div>
+      </form>
+
+      <BaseButton to="/login" variant="link" class="self-center">
+        ← 로그인으로 돌아가기
+      </BaseButton>
+    </template>
+  </AuthCard>
 </template>

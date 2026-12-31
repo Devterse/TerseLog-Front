@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { oauthApi } from '@/api/oauth'
+import AuthCard from '@/components/auth/AuthCard.vue'
 import SignupConsent from '@/components/auth/SignupConsent.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -114,61 +115,58 @@ const providerLabel = () => {
 </script>
 
 <template>
-  <div class="flex min-h-[calc(100dvh-140px)] items-center justify-center px-4 py-16">
-    <!-- 실패·취소 -->
-    <div v-if="failure" class="flex w-full max-w-[380px] flex-col gap-6 text-center">
-      <h1 class="title-auth">{{ withdrawing ? '탈퇴하지 못했습니다' : '로그인하지 못했습니다' }}</h1>
-      <AlertBox class="text-left">{{ failure }}</AlertBox>
-      <div class="flex flex-wrap justify-center gap-2">
-        <BaseButton v-if="nextStep" :to="nextStep.to">{{ nextStep.label }}</BaseButton>
-        <BaseButton :variant="nextStep ? 'secondary' : 'primary'" :to="withdrawing ? '/settings' : '/login'">
-          {{ withdrawing ? '설정으로 돌아가기' : '로그인으로 돌아가기' }}
-        </BaseButton>
-      </div>
+  <!-- 실패·취소 -->
+  <AuthCard v-if="failure" :title="withdrawing ? '탈퇴하지 못했습니다' : '로그인하지 못했습니다'">
+    <AlertBox>{{ failure }}</AlertBox>
+    <div class="flex flex-wrap justify-center gap-2">
+      <BaseButton v-if="nextStep" :to="nextStep.to">{{ nextStep.label }}</BaseButton>
+      <BaseButton :variant="nextStep ? 'secondary' : 'primary'" :to="withdrawing ? '/settings' : '/login'">
+        {{ withdrawing ? '설정으로 돌아가기' : '로그인으로 돌아가기' }}
+      </BaseButton>
     </div>
+  </AuthCard>
 
-    <!-- 처음 온 사람: 닉네임과 동의 -->
-    <div v-else-if="pending" class="flex w-full max-w-[380px] flex-col gap-7">
-      <div class="text-center">
-        <h1 class="title-auth">거의 다 됐습니다</h1>
-        <p class="mt-2 text-sm leading-relaxed text-muted">
-          <span class="font-medium wrap-anywhere text-fg">{{ pending.email }}</span> 주소로 가입합니다.<br />
-          사용할 닉네임을 정해 주세요.
-        </p>
-      </div>
-      <form class="flex flex-col gap-3.5" @submit.prevent="handleSignup">
-        <AlertBox v-if="error">{{ error }}</AlertBox>
-        <BaseInput
-          id="oauth-nickname"
-          v-model="form.nickname"
-          label="닉네임"
-          size="md"
-          :error="fieldErrors.nickname"
-          :hint="NICKNAME_HINT"
-        />
-        <SignupConsent
-          v-model:terms-agreed="form.termsAgreed"
-          v-model:age-confirmed="form.ageConfirmed"
-          :terms-error="fieldErrors.terms"
-          :age-error="fieldErrors.age"
-        >
-          {{ providerLabel() }}에서 받은 이메일과 회원 번호, 닉네임은 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다.
-        </SignupConsent>
-        <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
-          {{ submitting ? '가입 처리 중...' : '가입하고 시작하기' }}
-        </BaseButton>
-      </form>
-      <p class="text-center text-[13px] text-subtle">
-        이미 다른 이메일로 가입했나요?
-        <RouterLink
-          to="/login"
-          class="ml-0.5 rounded-sm font-medium text-fg outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          로그인
-        </RouterLink>
-      </p>
-    </div>
+  <!-- 처음 온 사람: 닉네임과 동의 -->
+  <AuthCard v-else-if="pending" title="거의 다 됐습니다">
+    <template #description>
+      <span class="font-medium wrap-anywhere text-fg">{{ pending.email }}</span> 주소로 가입합니다.<br />
+      사용할 닉네임을 정해 주세요.
+    </template>
 
-    <LoadingState v-else :message="withdrawing ? '탈퇴를 처리하는 중...' : '로그인하는 중...'" />
+    <form class="flex flex-col gap-3.5" @submit.prevent="handleSignup">
+      <AlertBox v-if="error">{{ error }}</AlertBox>
+      <BaseInput
+        id="oauth-nickname"
+        v-model="form.nickname"
+        label="닉네임"
+        size="md"
+        :error="fieldErrors.nickname"
+        :hint="NICKNAME_HINT"
+      />
+      <SignupConsent
+        v-model:terms-agreed="form.termsAgreed"
+        v-model:age-confirmed="form.ageConfirmed"
+        :terms-error="fieldErrors.terms"
+        :age-error="fieldErrors.age"
+      >
+        {{ providerLabel() }}에서 받은 이메일과 회원 번호, 닉네임은 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다.
+      </SignupConsent>
+      <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
+        {{ submitting ? '가입 처리 중...' : '가입하고 시작하기' }}
+      </BaseButton>
+    </form>
+    <p class="text-center text-[13px] text-subtle">
+      이미 다른 이메일로 가입했나요?
+      <RouterLink
+        to="/login"
+        class="ml-0.5 rounded-sm font-medium text-fg outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        로그인
+      </RouterLink>
+    </p>
+  </AuthCard>
+
+  <div v-else class="flex min-h-[calc(100dvh-140px)] items-center justify-center px-4">
+    <LoadingState :message="withdrawing ? '탈퇴를 처리하는 중...' : '로그인하는 중...'" />
   </div>
 </template>
