@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
@@ -24,6 +24,14 @@ const form = reactive({
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
 const emailNotVerified = ref(false)
+
+// 서버가 잠깐 멈춰 이 화면으로 온 뒤 세션이 복원되면 다시 로그인하지 않고 들어간다
+watch(
+  () => auth.isAuthenticated,
+  (authenticated) => {
+    if (authenticated && !submitting.value) router.replace(safeRedirect(route.query.redirect))
+  },
+)
 
 const LINK_CLASS =
   'rounded-sm text-fg-2 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent'
@@ -70,8 +78,8 @@ async function handleSubmit() {
           class="rounded-[12px] shadow-[0_0_40px_color-mix(in_oklab,var(--color-accent)_25%,transparent)]"
         />
         <div>
-          <h1 class="title-auth">TerseLog에 로그인</h1>
-          <p class="mt-2 text-sm text-muted">계속하려면 계정 정보를 입력하세요.</p>
+          <h1 class="title-auth">TerseLog</h1>
+          <p class="mt-2 text-sm text-muted">간결하게 쓰고, 오래 읽히는 기록</p>
         </div>
       </div>
 
@@ -115,10 +123,7 @@ async function handleSubmit() {
 
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
         <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>
-        <span class="text-subtle">
-          계정이 없나요?
-          <RouterLink to="/signup" class="ml-0.5 rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>
-        </span>
+        <RouterLink to="/signup" class="rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>
       </div>
     </div>
   </div>

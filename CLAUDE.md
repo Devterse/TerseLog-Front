@@ -40,7 +40,7 @@ src/
   api/        도메인별 API 모듈(auth, user, board, post, draft, comment, image, oauth) + client.ts(axios, 인터셉터)
   types/api.ts  백엔드 요청/응답 DTO의 TS 미러 (단일 파일)
   stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), theme, toast
-  router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize()), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
+  router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize(). 첫 화면 `/`는 로그인해야 열리고 게시판·글 주소는 공개), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
   views/      라우트 단위 화면
   components/ 재사용 UI(CommentSection, MarkdownBody(마크다운 본문과 코드 복사 버튼), MarkdownEditor, PaginationBar, ToastContainer)
     base/     기본 UI(BaseInput, BaseCheckbox, BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, BaseAvatar, SegmentedControl, LoadingState, EmptyState, ErrorState)
@@ -49,7 +49,7 @@ src/
     board/    게시판 조각(BoardHeader, PostListItem, PostListToolbar, BoardIcon(메뉴·관리자 화면의 게시판 아이콘), boardIcons(아이콘 이름 ↔ 그림. 더하려면 백엔드 enum·types와 함께))
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
     editor/   글쓰기 화면 조각(EditorToolbar, UploadedImageList, VisibilityPicker(모두에게 공개·나만 보기))
-    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·BoardMenu·AccountMenu(설정·관리자·테마·로그아웃))
+    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·BoardMenu·AccountMenu(설정·관리자·테마·로그아웃). 라우트 meta `noMenu`(로그인·가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)면 App이 그리지 않는다)
     post/     글 화면 조각(PostToc(목차), PostNav(이전 글·다음 글))
     settings/ 설정 화면 폼(SettingsSection(제목·설명·오류가 있는 카드), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), DangerZone(모든 기기 로그아웃·탈퇴))
   legal/      이용약관·개인정보 처리방침 본문(*.md)과 운영자 정보(operator.ts). 수집 항목·보관 기간·외부 업체가 바뀌면 같은 변경에서 privacy.md도 고친다

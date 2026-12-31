@@ -3,7 +3,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import LoginView from '@/views/LoginView.vue'
-import { createFakeApi } from '@/test/fakeApi'
+import { useAuthStore } from '@/stores/auth'
+import { createFakeApi, makeUser } from '@/test/fakeApi'
 
 const LOGIN = 'POST /api/v1/auth/login'
 
@@ -15,7 +16,7 @@ beforeEach(() => {
   api.on('GET /api/v1/auth/oauth/providers', () => ({ data: [] }))
 })
 
-async function login() {
+async function open(path = '/login') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)*', name: 'any', component: {} }],
@@ -24,8 +25,13 @@ async function login() {
   for (const name of ['home', 'signup', 'password-reset', 'verify-email']) {
     router.addRoute({ path: `/${name}`, name, component: {} })
   }
-  await router.push('/login')
+  await router.push(path)
   const view = mount(LoginView, { global: { plugins: [router] } })
+  return { view, router }
+}
+
+async function login() {
+  const { view } = await open()
   await view.get('#login-email').setValue(' tester@example.com ')
   await view.get('#login-password').setValue('password1!')
   await view.find('form').trigger('submit')
@@ -66,5 +72,18 @@ describe('LoginView', () => {
     const view = await login()
 
     expect(view.find('[role=alert]').text()).toBe('로그인 정보가 맞지 않습니다.')
+  })
+
+  it('서버가 잠깐 멈춰 이 화면으로 왔어도 세션이 복원되면 가려던 화면으로 들어간다', async () => {
+    api.on('POST /api/v1/auth/refresh', () => ({ status: 503 }))
+    await useAuthStore().initialize()
+    // 서버가 돌아왔다. 로그인 화면이 부르는 요청이 성공하면 세션을 다시 복원한다
+    api.on('POST /api/v1/auth/refresh', () => ({ data: { accessToken: 'token' } }))
+    api.on('GET /api/v1/users/me', () => ({ data: makeUser() }))
+
+    const { router } = await open('/login?redirect=/settings')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/settings')
   })
 })

@@ -23,6 +23,7 @@ async function handleLogout() {
   try {
     await auth.logout()
     toast.info('로그아웃되었습니다.')
+    await router.push({ name: 'login' })
   } catch (err) {
     toast.error(getErrorMessage(err, '로그아웃하지 못했습니다. 다시 시도해 주세요.'))
   }
@@ -45,15 +46,14 @@ async function handleLogout() {
       </IconButton>
     </template>
 
-    <!-- 첫 복원이 끝나 로그인 여부를 알 때까지는 비워 둔다. 회원가입은 로그인 화면에 있다 -->
+    <!-- 회원가입은 로그인 화면에 있다 -->
     <RouterLink
-      v-else-if="auth.initialized || auth.restoreAttempted"
+      v-else
       to="/login"
       class="mr-auto inline-flex h-11 items-center rounded-xl px-2 text-[15px] font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       로그인
     </RouterLink>
-    <span v-else class="mr-auto" />
 
     <IconButton :label="isDark ? '라이트 모드로 전환' : '다크 모드로 전환'" size="lg" @click="theme.toggle()">
       <Sun v-if="isDark" :size="19" aria-hidden="true" />
