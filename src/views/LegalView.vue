@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import MarkdownBody from '@/components/MarkdownBody.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import { isDraft, legalMarkdown, type LegalDocument } from '@/legal/document'
-import { renderSafeMarkdown } from '@/utils/markdown'
 
-const props = defineProps<{ doc: LegalDocument }>()
+defineProps<{ doc: LegalDocument }>()
 
 const TITLE = { privacy: '개인정보 처리방침', terms: '이용약관' } as const
 
 const draft = isDraft()
-const body = computed(() => renderSafeMarkdown(legalMarkdown(props.doc)))
 </script>
 
 <template>
@@ -20,6 +18,6 @@ const body = computed(() => renderSafeMarkdown(legalMarkdown(props.doc)))
     <AlertBox v-if="draft" variant="warning" class="mt-6">
       아직 시행 전인 초안입니다. 운영자 정보와 시행일이 정해지면 확정합니다.
     </AlertBox>
-    <div class="prose legal mt-8 max-w-none" v-html="body" />
+    <MarkdownBody :source="legalMarkdown(doc)" class="legal mt-8" />
   </article>
 </template>

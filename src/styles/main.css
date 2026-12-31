@@ -332,6 +332,98 @@
   font-family: inherit;
 }
 
+/* 코드 블록: 언어 이름·복사 버튼이 있는 줄 + 코드. HTML은 renderSafeMarkdown이 만든다 */
+.prose .code-block {
+  margin: 0 0 24px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background-color: var(--color-surface);
+}
+
+.prose .code-block pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.prose .code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px 7px 20px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.prose .code-copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.prose .code-copy:hover {
+  background-color: var(--color-surface-2);
+  color: var(--color-fg);
+}
+
+.prose .code-copy:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+.prose .code-copy::before {
+  width: 13px;
+  height: 13px;
+  background-color: currentColor;
+  content: '';
+  mask: var(--code-copy-icon) center / contain no-repeat;
+  --code-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='14' height='14' rx='2'/%3E%3Cpath d='M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'/%3E%3C/svg%3E");
+}
+
+.prose .code-copy[data-copied] {
+  color: var(--color-success);
+}
+
+.prose .code-copy[data-copied]::before {
+  --code-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+/* 코드 색(highlight.js가 붙이는 class). 색은 토큰이라 라이트·다크가 함께 바뀐다 */
+.prose :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+  color: var(--color-subtle);
+}
+
+.prose :is(.hljs-keyword, .hljs-literal, .hljs-selector-tag, .hljs-name, .hljs-tag .hljs-name, .hljs-section) {
+  color: var(--color-accent);
+}
+
+.prose :is(.hljs-string, .hljs-type, .hljs-built_in, .hljs-regexp, .hljs-addition, .hljs-selector-class, .hljs-title.class_) {
+  color: var(--color-success);
+}
+
+.prose :is(.hljs-title, .hljs-number, .hljs-attr, .hljs-attribute, .hljs-symbol, .hljs-variable) {
+  color: var(--color-warning);
+}
+
+.prose .hljs-deletion {
+  color: var(--color-danger);
+}
+
+/* 목차로 이동한 제목이 sticky 헤더에 가리지 않게 한다 */
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 96px;
+  outline: none;
+}
+
 /* blockquote: accent 톤 안내 박스 */
 .prose :where(blockquote):not(:where([class~='not-prose'] *)) {
   margin: 0 0 24px;
