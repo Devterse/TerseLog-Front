@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { postApi } from '@/api/post'
 import PaginationBar from '@/components/PaginationBar.vue'
@@ -8,14 +8,14 @@ import BaseCard from '@/components/base/BaseCard.vue'
 import EmptyState from '@/components/base/EmptyState.vue'
 import ErrorState from '@/components/base/ErrorState.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
-import BoardHero from '@/components/board/BoardHero.vue'
+import BoardHeader from '@/components/board/BoardHeader.vue'
 import PostListItem from '@/components/board/PostListItem.vue'
 import PostListToolbar from '@/components/board/PostListToolbar.vue'
 import { useBoardQuery } from '@/composables/useBoardQuery'
 import { useRequest } from '@/composables/useRequest'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
-import type { PostSearchParams, PostSummaryResponse } from '@/types/api'
+import type { PostSearchParams } from '@/types/api'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -67,24 +67,6 @@ function clearSearch() {
   pushQuery({ keyValue: '', searchType: '', page: 1 })
 }
 
-// 히어로 "최근 글" 배지용 최신 글. 추가 요청 없이, 최신순·1페이지·검색 없음으로 받은 목록의 첫 글을 기억한다
-// (정렬·검색·페이지를 바꿔도 같은 게시판이면 유지, 게시판이 바뀌면 비운다)
-const latestPost = ref<PostSummaryResponse | null>(null)
-// 히어로의 "총 N개의 글"은 게시판 정보라 검색과 무관하게, 검색 없이 받은 응답의 총계만 기억한다
-const boardTotal = ref<number | null>(null)
-watch(activeBoardId, () => {
-  latestPost.value = null
-  boardTotal.value = null
-})
-watch(postsPage, (p) => {
-  if (!p || route.query.keyValue) return
-  const first = p.content[0] ?? null
-  // 이전 게시판의 늦은 응답은 반영하지 않는다(글이 있으면 게시판 id로 확인)
-  if (first && first.board.id !== activeBoardId.value) return
-  boardTotal.value = p.totalElements
-  if (sortType.value === 'RECENT' && page.value === 1) latestPost.value = first
-})
-
 // 없는 페이지 주소(?page=999, 글이 지워져 줄어든 페이지)면 남아 있는 마지막 페이지로 보낸다
 const missingPage = computed(() => page.value > 1 && postsPage.value?.content.length === 0)
 watch(postsPage, (p) => {
@@ -121,15 +103,10 @@ watch(
 
 <template>
   <div>
-    <template v-if="activeBoard">
-      <BoardHero
-        :board="activeBoard"
-        :total-elements="boardTotal"
-        :can-write="canWrite"
-        :latest-post="latestPost"
-      />
+    <div v-if="activeBoard" class="mx-auto max-w-[784px] px-4 pt-8 pb-24 sm:px-8 sm:pt-14">
+      <BoardHeader :board="activeBoard" :can-write="canWrite" />
 
-      <section aria-label="글 목록" class="mx-auto max-w-[760px] px-4 pb-24 sm:px-6">
+      <section aria-label="글 목록">
         <PostListToolbar
           v-model:search-type="searchType"
           v-model:keyword="searchInput"
@@ -174,7 +151,7 @@ watch(
             검색 결과 {{ postsPage.totalElements.toLocaleString() }}건
           </p>
           <BaseCard padding="none">
-            <ol class="p-1.5">
+            <ol class="p-2">
               <PostListItem v-for="post in postsPage.content" :key="post.id" :post="post" />
             </ol>
           </BaseCard>
@@ -186,7 +163,7 @@ watch(
           />
         </template>
       </section>
-    </template>
+    </div>
 
     <div v-else class="mx-auto max-w-[760px] px-4 pt-20 pb-24 sm:px-6 sm:pt-28">
       <LoadingState

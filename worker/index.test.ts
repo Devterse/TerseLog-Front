@@ -4,7 +4,7 @@ import worker, { type Env } from './index'
 
 const API = 'https://api.example.com'
 const indexHtml = readFileSync('index.html', 'utf8')
-const board = { id: 1, name: '개발', description: '개발 이야기', writePermission: 'USER' }
+const board = { id: 1, name: '개발', description: '개발 이야기', writePermission: 'USER', icon: 'FOLDER' }
 const post = {
   id: 7,
   title: '첫 글',

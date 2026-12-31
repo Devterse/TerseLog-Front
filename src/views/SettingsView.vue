@@ -45,7 +45,7 @@ onMounted(async () => {
 
 <template>
   <div class="mx-auto flex max-w-[1080px] flex-col gap-6 px-4 pt-10 pb-24 sm:px-6 sm:pt-14 md:flex-row md:gap-12">
-    <aside class="md:sticky md:top-[84px] md:w-[200px] md:shrink-0 md:self-start">
+    <aside class="md:sticky md:top-[84px] lg:top-14 md:w-[200px] md:shrink-0 md:self-start">
       <h1 class="text-gradient mb-4 pb-1 text-[28px] leading-tight font-semibold tracking-[-0.04em] md:mb-5">
         설정
       </h1>

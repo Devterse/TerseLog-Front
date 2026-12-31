@@ -7,7 +7,7 @@ import { createFakeApi } from '@/test/fakeApi'
 import type { PostSummaryResponse } from '@/types/api'
 
 const POSTS = 'GET /api/v1/boards/1/posts'
-const board = { id: 1, name: '개발', description: '', writePermission: 'USER' as const }
+const board = { id: 1, name: '개발', description: '', writePermission: 'USER' as const, icon: 'FOLDER' as const }
 
 let api: ReturnType<typeof createFakeApi>
 

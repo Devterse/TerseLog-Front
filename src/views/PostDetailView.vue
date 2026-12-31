@@ -94,7 +94,11 @@ watch(postId, () => fetchPost(), { immediate: true })
     />
   </div>
 
-  <div class="mx-auto max-w-[680px] px-4 pt-14 pb-28 sm:px-6 sm:pt-[72px]">
+  <!-- 목차가 있으면 오른쪽에 목차 자리(280px)를 둔다 -->
+  <div
+    class="mx-auto max-w-[680px] px-4 pt-14 pb-28 sm:px-6 sm:pt-[72px]"
+    :class="headings.length > 1 && 'xl:max-w-[936px] xl:pr-[280px]'"
+  >
     <LoadingState v-if="loading" message="게시글을 불러오는 중..." padding="lg" />
 
     <ErrorState v-else-if="error" :message="error" title="게시글을 표시할 수 없습니다" size="lg">

@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import AppHeader from '@/components/AppHeader.vue'
+import AppSidebar from '@/components/menu/AppSidebar.vue'
 import PostEditorView from '@/views/PostEditorView.vue'
 import { AUTOSAVE_DELAY_MS } from '@/composables/usePostDraft'
 import { useAuthStore } from '@/stores/auth'
@@ -11,7 +11,7 @@ import { useToastStore } from '@/stores/toast'
 import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 
 const LOGOUT = 'POST /api/v1/auth/logout'
-const board = { id: 1, name: '개발', description: '', writePermission: 'USER' as const }
+const board = { id: 1, name: '개발', description: '', writePermission: 'USER' as const, icon: 'FOLDER' as const }
 
 let api: ReturnType<typeof createFakeApi>
 let router: Router
@@ -32,11 +32,6 @@ beforeEach(() => {
   confirm.mockReset().mockReturnValue(false)
   vi.stubGlobal('confirm', confirm)
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
-  vi.stubGlobal('ResizeObserver', class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  })
 })
 
 afterEach(() => app.unmount())
@@ -57,7 +52,7 @@ async function open(path: string) {
     ],
   })
   await router.push(path)
-  app = mount({ render: () => [h(AppHeader), h(RouterView)] }, { global: { plugins: [router] } })
+  app = mount({ render: () => [h(AppSidebar), h(RouterView)] }, { global: { plugins: [router] } })
   await flushPromises()
 }
 

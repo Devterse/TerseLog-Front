@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// default: surface + line + radius 16 + p-6
+// default: surface + line + radius 24 + p-6
 // danger: 위험 영역(회원 탈퇴 등) — danger 톤 테두리·옅은 배경
 // padding=none이면 안쪽 여백 없이(목록·표를 꽉 채울 때)
 withDefaults(
@@ -21,7 +21,7 @@ const VARIANT = {
 <template>
   <component
     :is="as"
-    class="rounded-2xl border"
+    class="rounded-3xl border"
     :class="[VARIANT[variant], PADDING[padding]]"
   >
     <slot />

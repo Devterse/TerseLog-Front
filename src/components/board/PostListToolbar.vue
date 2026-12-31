@@ -14,13 +14,13 @@ const keyword = defineModel<string>('keyword', { required: true })
 
 const SORT_OPTIONS: readonly { value: PostSortType; label: string }[] = [
   { value: 'RECENT', label: '최신' },
-  { value: 'COMMENT', label: '댓글' },
-  { value: 'HITS', label: '조회' },
+  { value: 'COMMENT', label: '댓글 많은' },
+  { value: 'HITS', label: '많이 본' },
 ]
 </script>
 
 <template>
-  <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <SegmentedControl
       :model-value="sortType"
       :options="SORT_OPTIONS"
@@ -31,7 +31,7 @@ const SORT_OPTIONS: readonly { value: PostSortType; label: string }[] = [
     <!-- 텍스트 입력이 하나라 Enter로 제출된다 -->
     <form
       role="search"
-      class="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-surface pr-1.5 pl-2 transition-[border-color,box-shadow] focus-within:border-accent/55 focus-within:ring-3 focus-within:ring-accent/15 sm:w-[300px]"
+      class="flex h-[38px] w-full items-center gap-2 rounded-full border border-line bg-surface pr-2 pl-3.5 transition-[border-color,box-shadow] focus-within:border-accent/55 focus-within:ring-3 focus-within:ring-accent/15 sm:w-[290px]"
       @submit.prevent="emit('search')"
     >
       <BaseSelect v-model="searchType" label="검색 대상" variant="bare" class="shrink-0">
