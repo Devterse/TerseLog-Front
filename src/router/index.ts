@@ -14,6 +14,7 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: () => import('@/views/BoardView.vue'),
+      meta: { requiresAuth: true },
     },
     {
       path: '/boards/:boardId(\\d+)',
@@ -50,34 +51,34 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { guestOnly: true, title: '로그인' },
+      meta: { guestOnly: true, noMenu: true, title: '로그인' },
     },
     {
       path: '/signup',
       name: 'signup',
       component: () => import('@/views/SignupView.vue'),
-      meta: { guestOnly: true, title: '회원가입' },
+      meta: { guestOnly: true, noMenu: true, title: '회원가입' },
     },
     {
       // 구글·GitHub에 등록하는 돌아올 주소. 바꾸면 두 곳의 설정과 백엔드 APP_OAUTH_REDIRECT_BASE도 바꾼다
       path: '/oauth/callback/:provider',
       name: 'oauth-callback',
       component: () => import('@/views/OAuthCallbackView.vue'),
-      meta: { title: '로그인' },
+      meta: { noMenu: true, title: '로그인' },
     },
     {
       // 백엔드가 보내는 메일의 링크 주소. 바꾸면 백엔드 APP_EMAIL_VERIFICATION_LINK_BASE도 바꾼다
       path: '/verify-email',
       name: 'verify-email',
       component: () => import('@/views/VerifyEmailView.vue'),
-      meta: { title: '이메일 인증' },
+      meta: { noMenu: true, title: '이메일 인증' },
     },
     {
       // 백엔드가 보내는 메일의 링크 주소. 바꾸면 백엔드 APP_PASSWORD_RESET_LINK_BASE도 바꾼다
       path: '/password-reset',
       name: 'password-reset',
       component: () => import('@/views/PasswordResetView.vue'),
-      meta: { title: '비밀번호 재설정' },
+      meta: { noMenu: true, title: '비밀번호 재설정' },
     },
     {
       path: '/terms',
@@ -127,7 +128,8 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return {
       name: 'login',
-      query: { redirect: to.fullPath },
+      // 첫 화면은 로그인하면 어차피 가는 곳이라 주소에 남기지 않는다
+      query: to.fullPath === '/' ? {} : { redirect: to.fullPath },
     }
   }
 

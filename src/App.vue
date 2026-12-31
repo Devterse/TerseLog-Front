@@ -13,6 +13,8 @@ const boardStore = useBoardStore()
 // 첫 화면은 세션 복원이 끝나야 열린다. 그동안 본문이 비어 보이지 않게 하되, 금방 끝나면 깜빡이지 않게 늦게 표시한다
 const LOADING_DELAY_MS = 300
 const opened = computed(() => route.matched.length > 0)
+// 로그인·가입 화면에는 메뉴가 없다. 첫 화면이 정해지기 전에도 그리지 않아야 로그인 화면 앞에 메뉴가 잠깐 비치지 않는다
+const showMenu = computed(() => opened.value && !route.meta.noMenu)
 const delayPassed = ref(false)
 const loadingTimer = window.setTimeout(() => {
   delayPassed.value = true
@@ -28,9 +30,14 @@ onMounted(() => {
 
 <template>
   <div class="min-h-screen lg:flex">
-    <MobileMenu />
-    <AppSidebar />
-    <div class="flex min-h-[calc(100dvh-60px)] min-w-0 flex-1 flex-col lg:min-h-screen">
+    <template v-if="showMenu">
+      <MobileMenu />
+      <AppSidebar />
+    </template>
+    <div
+      class="flex min-w-0 flex-1 flex-col lg:min-h-screen"
+      :class="showMenu ? 'min-h-[calc(100dvh-60px)]' : 'min-h-dvh'"
+    >
       <main class="flex-1">
         <LoadingState v-if="!opened && delayPassed" padding="lg" />
         <RouterView />

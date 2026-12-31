@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
@@ -24,6 +24,14 @@ const form = reactive({
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
 const emailNotVerified = ref(false)
+
+// 서버가 잠깐 멈춰 이 화면으로 온 뒤 세션이 복원되면 다시 로그인하지 않고 들어간다
+watch(
+  () => auth.isAuthenticated,
+  (authenticated) => {
+    if (authenticated && !submitting.value) router.replace(safeRedirect(route.query.redirect))
+  },
+)
 
 const LINK_CLASS =
   'rounded-sm text-fg-2 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent'

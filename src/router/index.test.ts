@@ -7,6 +7,7 @@ type Visitor = '비로그인' | Role
 
 // 가드만 확인한다. 화면 컴포넌트는 불러오지 않는다
 vi.mock('@/views/BoardView.vue', () => ({ default: {} }))
+vi.mock('@/views/PostDetailView.vue', () => ({ default: {} }))
 vi.mock('@/views/PostEditorView.vue', () => ({ default: {} }))
 vi.mock('@/views/LoginView.vue', () => ({ default: {} }))
 vi.mock('@/views/SignupView.vue', () => ({ default: {} }))
@@ -39,6 +40,8 @@ async function open(path: string, visitor: Visitor, refreshReply?: object) {
 
 describe('라우터 가드', () => {
   it.each<[path: string, visitor: Visitor, expected: string]>([
+    ['/', '비로그인', '/login'],
+    ['/?page=2', '비로그인', '/login?redirect=/?page=2'],
     ['/settings', '비로그인', '/login?redirect=/settings'],
     ['/boards/1/write', '비로그인', '/login?redirect=/boards/1/write'],
     ['/posts/1/edit', '비로그인', '/login?redirect=/posts/1/edit'],
@@ -46,9 +49,11 @@ describe('라우터 가드', () => {
     ['/login', '비로그인', '/login'],
     ['/signup', '비로그인', '/signup'],
     ['/boards/1', '비로그인', '/boards/1'],
+    ['/posts/1', '비로그인', '/posts/1'],
     ['/privacy', '비로그인', '/privacy'],
     ['/terms', '비로그인', '/terms'],
 
+    ['/', 'USER', '/'],
     ['/settings', 'USER', '/settings'],
     ['/boards/1/write', 'USER', '/boards/1/write'],
     ['/admin', 'USER', '/'],
