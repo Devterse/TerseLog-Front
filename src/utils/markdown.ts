@@ -76,12 +76,20 @@ export function resolveImageUrl(url: string): string {
   return url.startsWith('/') ? `${API_BASE_URL}${url}` : `${API_BASE_URL}/${url}`
 }
 
+// 우리 서버에 올린 이미지면 저장 이름, 외부 이미지면 null
+export function ownImageName(url: string): string | null {
+  const prefix = `${API_BASE_URL}/images/`
+  const resolved = resolveImageUrl(url)
+  return resolved.startsWith(prefix) ? extractImageFilename(resolved) : null
+}
+
 export function extractImageFilename(url: string): string | null {
   const match = url.match(/\/([0-9a-f-]+\.(?:jpg|jpeg|png))(?:\?.*)?$/i)
   return match ? match[1] : null
 }
 
-export function renderSafeMarkdown(source: string): string {
+// privateImages: 저장 이름 → 토큰을 붙여 받은 이미지의 blob 주소(usePrivateImages)
+export function renderSafeMarkdown(source: string, privateImages?: ReadonlyMap<string, string>): string {
   if (!source) return ''
   const rawHtml = md.render(source)
   const sanitized = DOMPurify.sanitize(rawHtml, {
@@ -89,7 +97,9 @@ export function renderSafeMarkdown(source: string): string {
     ADD_ATTR: ['target', 'rel'],
   })
 
-  // 서버가 상대 경로(/images/...)를 반환한 경우, API_BASE_URL이 별도로 설정돼 있으면 보정
-  if (!API_BASE_URL) return sanitized
-  return sanitized.replace(/src="(\/images\/[^"]+)"/g, `src="${API_BASE_URL}$1"`)
+  // 상대 경로(/images/...)는 API 주소를 붙이고, 따로 받아 둔 이미지는 그 주소로 바꾼다
+  return sanitized.replace(/(<img [^>]*?src=")([^"]+)"/g, (whole, before: string, url: string) => {
+    const name = ownImageName(url)
+    return name ? `${before}${privateImages?.get(name) ?? resolveImageUrl(url)}"` : whole
+  })
 }

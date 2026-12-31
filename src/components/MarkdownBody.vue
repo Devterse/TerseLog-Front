@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { usePrivateImages } from '@/composables/usePrivateImages'
 import { useToastStore } from '@/stores/toast'
 import { renderSafeMarkdown } from '@/utils/markdown'
 
@@ -7,7 +8,8 @@ import { renderSafeMarkdown } from '@/utils/markdown'
 const props = defineProps<{ source: string }>()
 
 const toast = useToastStore()
-const html = computed(() => renderSafeMarkdown(props.source))
+const { images, loadPrivate } = usePrivateImages()
+const html = computed(() => renderSafeMarkdown(props.source, images.value))
 
 const COPIED_MS = 2000
 
@@ -29,8 +31,13 @@ async function handleClick(event: MouseEvent) {
     delete button.dataset.copied
   }, COPIED_MS)
 }
+
+// 이미지의 error는 위로 올라오지 않아 capture로 받는다
+function handleError(event: Event) {
+  if (event.target instanceof HTMLImageElement) void loadPrivate(event.target.getAttribute('src') ?? '')
+}
 </script>
 
 <template>
-  <div class="prose max-w-none" @click="handleClick" v-html="html" />
+  <div class="prose max-w-none" @click="handleClick" @error.capture="handleError" v-html="html" />
 </template>
