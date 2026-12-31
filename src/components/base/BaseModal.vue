@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 
+// size=lg: 큰 제목과 넓은 여백. 휴대폰에서는 아래에서 올라온다(메뉴, 게시판 등록·수정)
 // closable=false면 Esc·배경 클릭으로 닫지 않는다(제출 중 잠금용)
 const props = withDefaults(
-  defineProps<{ open: boolean; title?: string; description?: string; closable?: boolean }>(),
-  { title: undefined, description: undefined, closable: true },
+  defineProps<{ open: boolean; title?: string; description?: string; size?: 'md' | 'lg'; closable?: boolean }>(),
+  { title: undefined, description: undefined, size: 'md', closable: true },
 )
 const emit = defineEmits<{ close: [] }>()
 
@@ -79,7 +80,8 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-5 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex justify-center bg-scrim backdrop-blur-sm"
+      :class="size === 'lg' ? 'items-end sm:items-center sm:p-5' : 'items-center p-5'"
       @click.self="requestClose"
     >
       <div
@@ -88,13 +90,22 @@ onBeforeUnmount(() => {
         aria-modal="true"
         :aria-labelledby="title ? titleId : undefined"
         tabindex="-1"
-        class="w-full max-w-[400px] rounded-2xl border border-line-strong bg-elevated p-[22px] text-fg shadow-overlay outline-none"
+        class="w-full border border-line-strong bg-elevated text-fg shadow-overlay outline-none"
+        :class="
+          size === 'lg'
+            ? 'thin-scroll max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[28px] px-5 pt-3 pb-6 sm:max-w-[520px] sm:rounded-[28px] sm:p-7'
+            : 'max-w-[400px] rounded-2xl p-[22px]'
+        "
       >
+        <div v-if="size === 'lg'" class="mx-auto mb-4 h-[5px] w-11 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
         <h2
           v-if="title"
           :id="titleId"
-          class="text-base font-semibold tracking-tight text-fg"
-          :class="description || $slots.description ? 'mb-1.5' : 'mb-4'"
+          class="text-fg"
+          :class="[
+            size === 'lg' ? 'text-[22px] font-bold tracking-[-0.02em]' : 'text-base font-semibold tracking-tight',
+            description || $slots.description ? 'mb-1.5' : 'mb-4',
+          ]"
         >
           {{ title }}
         </h2>

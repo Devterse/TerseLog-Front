@@ -7,21 +7,21 @@
  * Midnight 디자인 토큰
  * - 값은 :root(라이트)와 .dark(다크)에서 바뀌고, 클래스는 하나(bg-canvas, text-fg ...)로 쓴다.
  * - 화면에서는 토큰 클래스만 쓰고 dark: 짝이나 원시 팔레트(slate-*, indigo-* ...)는 쓰지 않는다.
- * - 대표 색은 연보라 #8b83d0(다크 accent, 로고 그라데이션의 가운데). 흰 바탕에서는 글씨가 흐려서(3.4:1) 라이트 accent는 더 진한 색이다.
+ * - 대표 색은 연보라 #8b83d0(다크 accent, 로고 그라데이션의 가운데). 밝은 바탕에서는 글씨가 흐려서(3.4:1) 라이트 accent는 더 진한 색이다.
  * - 투명도 수식어(bg-danger/8, border-accent/55 등)는 Tailwind가 color-mix로 만들어 준다.
  */
 :root {
-  --c-canvas: #ffffff;
+  --c-canvas: #f2f4f6;
   --c-elevated: #ffffff;
-  --c-surface: #fafafa;
-  --c-surface-2: #f2f2f2;
-  --c-line: #ebebeb;
-  --c-line-strong: #d9d9d9;
+  --c-surface: #ffffff;
+  --c-surface-2: #eceff2;
+  --c-line: #e8ebee;
+  --c-line-strong: #d5dae0;
   --c-fg: #0a0a0a;
   --c-fg-2: #4d4d4d;
   --c-muted: #666666;
   /* 상태색·accent·subtle은 자기 색 /8~/12 배경과 surface-2 위에서도 4.5:1 이상 */
-  --c-subtle: #6e6e6e;
+  --c-subtle: #686868;
   --c-accent: #5d53ab;
   --c-on-accent: #ffffff;
   --c-danger: #b91c1c;
@@ -38,9 +38,9 @@
 
 .dark {
   --c-canvas: #08090a;
-  --c-elevated: #111214;
-  --c-surface: rgba(255, 255, 255, 0.02);
-  --c-surface-2: rgba(255, 255, 255, 0.06);
+  --c-elevated: #131417;
+  --c-surface: rgba(255, 255, 255, 0.045);
+  --c-surface-2: rgba(255, 255, 255, 0.07);
   --c-line: rgba(255, 255, 255, 0.08);
   --c-line-strong: rgba(255, 255, 255, 0.12);
   --c-fg: #f7f8f8;
@@ -108,7 +108,7 @@
     scrollbar-color: var(--color-line-strong) transparent;
   }
 
-  /* 다크: 상단 은은한 보랏빛 glow. 라이트는 --c-glow가 transparent라 흰 바탕 */
+  /* 다크: 상단 은은한 보랏빛 glow. 라이트는 --c-glow가 transparent라 옅은 회색 바탕 */
   body {
     @apply bg-canvas text-fg antialiased;
     background-image: radial-gradient(ellipse 60% 420px at 50% -60px, var(--c-glow), transparent 70%);
@@ -163,7 +163,7 @@
   @apply pb-1 text-[26px] font-semibold leading-tight tracking-[-0.04em];
 }
 
-/* 글래스 헤더: 반투명 canvas + blur + 하단 구분선 */
+/* 휴대폰 위쪽 줄: 반투명 canvas + blur + 하단 구분선 */
 .glass {
   background-color: color-mix(in oklab, var(--color-canvas) 72%, transparent);
   -webkit-backdrop-filter: blur(14px);
@@ -171,7 +171,7 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-/* 가로 스크롤 영역(게시판 칩 등)의 얇은 스크롤바 */
+/* 스크롤 영역(목차, 메뉴 등)의 얇은 스크롤바 */
 .thin-scroll {
   scrollbar-width: thin;
 }
@@ -186,29 +186,13 @@
   background-color: var(--color-line-strong);
 }
 
-/* 스크롤바를 숨긴 가로 스크롤(헤더 내비 등) */
+/* 스크롤바를 숨긴 가로 스크롤(설정 메뉴 등) */
 .no-scrollbar {
   scrollbar-width: none;
 }
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-/* 가로 스크롤 영역의 넘침 페이드. data-fade-start/end 속성이 있는 쪽 가장자리를 흐린다 */
-.fade-edges {
-  --fade-start: 0px;
-  --fade-end: 0px;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
-}
-
-.fade-edges[data-fade-start] {
-  --fade-start: 28px;
-}
-
-.fade-edges[data-fade-end] {
-  --fade-end: 28px;
 }
 
 /*

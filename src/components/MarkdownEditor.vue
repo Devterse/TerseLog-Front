@@ -153,7 +153,7 @@ async function deleteUploadedImage(img: UploadedImage) {
 
 <template>
   <div
-    class="overflow-hidden rounded-2xl border transition-[border-color,box-shadow]"
+    class="overflow-hidden rounded-3xl border bg-surface transition-[border-color,box-shadow]"
     :class="
       dragOver
         ? 'border-accent/55 ring-3 ring-accent/15'
@@ -204,7 +204,7 @@ async function deleteUploadedImage(img: UploadedImage) {
       <section
         v-show="viewMode !== 'write'"
         aria-label="미리보기"
-        class="min-w-0 max-h-[720px] overflow-y-auto bg-surface p-5 thin-scroll sm:p-8"
+        class="min-w-0 max-h-[720px] overflow-y-auto p-5 thin-scroll sm:p-8"
       >
         <span class="font-mono text-[11px] tracking-[0.08em] text-subtle" aria-hidden="true">PREVIEW</span>
         <MarkdownBody v-if="modelValue.trim()" :source="modelValue" class="mt-4" />

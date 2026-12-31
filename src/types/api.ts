@@ -1,5 +1,12 @@
 export type Role = 'USER' | 'ADMIN'
 export type BoardWritePermission = 'USER' | 'ADMIN'
+// 메뉴에서 게시판 이름 앞에 보이는 아이콘. 그림은 components/board/boardIcons.ts
+export type BoardIcon =
+  | 'FOLDER' | 'PENCIL' | 'CODE' | 'BOOK' | 'SUN' | 'MEGAPHONE'
+  | 'PLANE' | 'DUMBBELL' | 'CAMERA' | 'MUSIC' | 'FILM' | 'FOOD'
+  | 'COFFEE' | 'HEART' | 'STAR' | 'LEAF' | 'PAW' | 'GAME'
+  | 'PALETTE' | 'LIGHTBULB' | 'WALLET' | 'SCHOOL' | 'WORK' | 'HOME'
+  | 'PEOPLE' | 'CHAT' | 'PLACE' | 'BIKE' | 'TROPHY' | 'GIFT'
 export type PostSearchType = 'TITLE' | 'CONTENT'
 // 글을 볼 수 있는 사람. PRIVATE은 작성자만(관리자도 볼 수 없다)
 export type PostVisibility = 'PUBLIC' | 'PRIVATE'
@@ -136,18 +143,23 @@ export interface BoardResponse {
   name: string
   description: string
   writePermission: BoardWritePermission
+  icon: BoardIcon
 }
 
 export interface BoardCreateRequest {
   name: string
   description: string
   writePermission?: BoardWritePermission
+  // 생략하면 FOLDER
+  icon?: BoardIcon
 }
 
 export interface BoardEditRequest {
   name: string
   description: string
   writePermission: BoardWritePermission
+  // 생략하면 지금 아이콘 그대로
+  icon?: BoardIcon
 }
 
 // Post

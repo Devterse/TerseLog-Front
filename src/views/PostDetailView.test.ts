@@ -16,7 +16,7 @@ const writeText = vi.fn()
 function onPost(id: number, overrides: Partial<PostResponse> = {}, adjacent: unknown = { previous: null, next: null }) {
   const post = {
     id, title: `글 ${id}`, content: '본문', visibility: 'PUBLIC', viewCnt: 0, commentCnt: 0,
-    board: { id: 1, name: '개발', description: '', writePermission: 'USER' },
+    board: { id: 1, name: '개발', description: '', writePermission: 'USER', icon: 'FOLDER' },
     user: { id: 1, nickname: '테스터' }, createAt: '2026-12-31T00:00:00Z', updateAt: '2026-12-31T00:00:00Z', ...overrides,
   }
   api.on(`GET /api/v1/posts/${id}`, () => ({ data: post }))

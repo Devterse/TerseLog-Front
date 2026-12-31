@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref } from 'vue'
 
-// sticky 헤더 아래에서 글을 읽기 시작하는 높이
+// 휴대폰의 sticky 헤더 아래에서 글을 읽기 시작하는 높이
 const READING_LINE_PX = 120
 
 // 화면에 보이는 섹션 중 가장 위의 것을 활성으로 표시하고, goTo(id)로 해당 섹션까지 스크롤한다.

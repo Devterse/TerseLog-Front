@@ -3,7 +3,7 @@ import { computed, useAttrs, useId } from 'vue'
 import { ChevronDown } from '@lucide/vue'
 
 // BaseInput과 같은 모양의 select. <option>은 기본 슬롯에 넣는다.
-// - size: md 40px · sm 32px
+// - size: xl 48px(테두리 없이 채운 큰 칸) · md 40px · sm 32px
 // - variant='bare': 테두리·배경 없는 투명형(검색 상자 안 검색 대상 선택 등)
 // class는 루트 div에, 나머지 attrs(disabled, name 등)는 select에 붙인다
 defineOptions({ inheritAttrs: false })
@@ -13,7 +13,7 @@ const props = withDefaults(
     label?: string
     hideLabel?: boolean
     error?: string | null
-    size?: 'sm' | 'md'
+    size?: 'sm' | 'md' | 'xl'
     variant?: 'default' | 'bare'
     id?: string
   }>(),
@@ -32,17 +32,23 @@ const autoId = useId()
 const selectId = computed(() => props.id ?? autoId)
 const messageId = computed(() => `${selectId.value}-msg`)
 
+const SIZE = {
+  sm: 'h-8 pl-2.5 pr-8 rounded-[7px] bg-surface text-[13px]',
+  md: 'h-10 pl-3 pr-9 rounded-lg bg-surface text-sm',
+  xl: 'h-12 pl-4 pr-10 rounded-[14px] bg-surface-2 text-base',
+} as const
+
 const selectClass = computed(() => {
   if (props.variant === 'bare') {
     return 'h-6 w-full appearance-none bg-transparent pr-5 text-[13px] text-fg-2 outline-none cursor-pointer rounded-sm focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60'
   }
   return [
-    'w-full appearance-none border bg-surface text-fg outline-none cursor-pointer transition-[border-color,box-shadow]',
+    'w-full appearance-none border text-fg outline-none cursor-pointer transition-[border-color,box-shadow]',
     'disabled:cursor-not-allowed disabled:opacity-60',
-    props.size === 'sm' ? 'h-8 pl-2.5 pr-8 rounded-[7px] text-[13px]' : 'h-10 pl-3 pr-9 rounded-lg text-sm',
-    props.error
-      ? 'border-danger focus:ring-3 focus:ring-danger/15'
-      : 'border-line-strong focus:border-accent/55 focus:ring-3 focus:ring-accent/15',
+    SIZE[props.size],
+    props.error ? 'border-danger focus:ring-danger/15' : 'focus:border-accent/55 focus:ring-accent/15',
+    !props.error && (props.size === 'xl' ? 'border-transparent' : 'border-line-strong'),
+    'focus:ring-3',
   ]
 })
 </script>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
-import AppHeader from '@/components/AppHeader.vue'
 import ToastContainer from '@/components/ToastContainer.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
+import AppSidebar from '@/components/menu/AppSidebar.vue'
+import MobileMenu from '@/components/menu/MobileMenu.vue'
 import { useBoardStore } from '@/stores/board'
 
 const route = useRoute()
@@ -26,32 +27,35 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col">
-    <AppHeader />
-    <main class="flex-1">
-      <LoadingState v-if="!opened && delayPassed" padding="lg" />
-      <RouterView />
-    </main>
-    <footer class="border-t border-line">
-      <div
-        class="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-4 py-6 text-[13px] text-subtle sm:px-6"
-      >
-        <span>© TerseLog</span>
-        <nav aria-label="약관과 정책" class="flex gap-4">
-          <RouterLink
-            to="/terms"
-            class="rounded-sm outline-none underline-offset-4 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-accent"
-            >이용약관</RouterLink
-          >
-          <RouterLink
-            to="/privacy"
-            class="font-semibold rounded-sm outline-none underline-offset-4 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-accent"
-            >개인정보 처리방침</RouterLink
-          >
-        </nav>
-        <span>간결하게 쓰고, 오래 읽히는 기록</span>
-      </div>
-    </footer>
+  <div class="min-h-screen lg:flex">
+    <MobileMenu />
+    <AppSidebar />
+    <div class="flex min-h-[calc(100dvh-60px)] min-w-0 flex-1 flex-col lg:min-h-screen">
+      <main class="flex-1">
+        <LoadingState v-if="!opened && delayPassed" padding="lg" />
+        <RouterView />
+      </main>
+      <footer class="border-t border-line">
+        <div
+          class="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-4 py-6 text-[13px] text-subtle sm:px-6"
+        >
+          <span>© TerseLog</span>
+          <nav aria-label="약관과 정책" class="flex gap-4">
+            <RouterLink
+              to="/terms"
+              class="rounded-sm outline-none underline-offset-4 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-accent"
+              >이용약관</RouterLink
+            >
+            <RouterLink
+              to="/privacy"
+              class="font-semibold rounded-sm outline-none underline-offset-4 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-accent"
+              >개인정보 처리방침</RouterLink
+            >
+          </nav>
+          <span>간결하게 쓰고, 오래 읽히는 기록</span>
+        </div>
+      </footer>
+    </div>
     <ToastContainer />
   </div>
 </template>
