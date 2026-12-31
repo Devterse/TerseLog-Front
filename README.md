@@ -44,7 +44,7 @@ Cloudflare Workers에 올리는 방법과 보안 헤더 설명은 [`docs/deploy.
 - **소셜 로그인 (`/api/v1/auth/oauth`)**: 쓸 수 있는 제공자(`/providers`), 구글·GitHub 로그인 시작·완료(`/{provider}/start`, `/{provider}/login`), 처음 온 사람의 가입(`/signup`), 연결된 계정(`/accounts`), 비밀번호 없는 회원의 탈퇴(`/{provider}/withdraw`). 돌아오는 화면은 `/oauth/callback/:provider`
 - **회원·자격증명 (`/api/v1/users`)**: 회원가입, 내 정보 조회(`/me`), 닉네임 수정, 이메일 변경(`/{id}/account`), 비밀번호 변경(`/{id}/password`), 회원 탈퇴(`DELETE /{id}`), 관리자 회원 목록·권한 변경(`/{id}/role`)
 - **게시판 (`/api/v1/boards`)**: 공개 목록 조회 및 관리자 등록·수정·삭제 (`writePermission: USER | ADMIN`, 메뉴에 보이는 `icon` 지원)
-- **게시글 (`/api/v1/boards/{boardId}/posts`, `/api/v1/posts/{postId}`)**: 검색(`TITLE`/`CONTENT`), 정렬(`RECENT`/`COMMENT`/`HITS`), 페이징, 마크다운 작성·수정·삭제, 공개 범위(`visibility: PUBLIC | PRIVATE`, 나만 보기), 이전 글·다음 글(`/{postId}/adjacent`). 공유 미리보기는 `worker/`가 `?countView=false`로 읽음
+- **게시글 (`/api/v1/boards/{boardId}/posts`, `/api/v1/posts`, `/api/v1/posts/{postId}`)**: 메인페이지의 새 글과 전체 검색(`GET /api/v1/posts`, 최근순), 게시판 안 검색(`TITLE`/`CONTENT`), 정렬(`RECENT`/`COMMENT`/`HITS`), 페이징, 마크다운 작성·수정·삭제, 공개 범위(`visibility: PUBLIC | PRIVATE`, 나만 보기), 이전 글·다음 글(`/{postId}/adjacent`). 공유 미리보기는 `worker/`가 `?countView=false`로 읽음
 - **댓글 (`/api/v1/posts/{postId}/comments`)**: 부모 댓글(최신순)·대댓글(오래된 순) 페이징 조회, 작성·수정·삭제, 삭제 표시 부모 댓글 처리
 - **임시저장 (`/api/v1/drafts`)**: 새 글 자동 저장(10초)·수동 저장, 목록(`/drafts` 화면), 이어 쓰기(`/boards/{boardId}/write?draft={id}`), 삭제. 게시할 때 `draftId`를 함께 보내 지운다
 - **이미지 (`/api/v1/images`)**: JPEG/PNG(최대 5MB) 드래그·붙여넣기·파일 선택 업로드 및 삭제. 공개되지 않은 이미지(나만 보기 글, 임시저장)는 토큰을 붙여 받아 본인에게만 보여 줌

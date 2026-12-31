@@ -6,12 +6,12 @@ import BaseModal from '@/components/base/BaseModal.vue'
 import IconButton from '@/components/base/IconButton.vue'
 import AccountMenu from '@/components/menu/AccountMenu.vue'
 import AppLogo from '@/components/menu/AppLogo.vue'
-import BoardMenu from '@/components/menu/BoardMenu.vue'
+import SiteMenu from '@/components/menu/SiteMenu.vue'
 
 const route = useRoute()
 const open = ref(false)
 
-// 다른 화면으로 옮기면 닫는다. 보고 있는 게시판을 다시 누르면 주소가 그대로라 BoardMenu의 click에서도 닫는다
+// 다른 화면으로 옮기면 닫는다. 보고 있는 화면을 다시 누르면 주소가 그대로라 SiteMenu의 click에서도 닫는다
 watch(() => route.fullPath, () => (open.value = false))
 </script>
 
@@ -24,7 +24,7 @@ watch(() => route.fullPath, () => (open.value = false))
     </IconButton>
 
     <BaseModal :open="open" size="lg" title="어디로 갈까요?" @close="open = false">
-      <BoardMenu class="-mx-3" @click="open = false" />
+      <SiteMenu class="-mx-3" @click="open = false" />
       <div class="-mx-2 mt-3 border-t border-line pt-2.5"><AccountMenu /></div>
     </BaseModal>
   </header>

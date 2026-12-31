@@ -48,7 +48,7 @@ async function open(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'home', component: BoardView },
+      { path: '/', name: 'home', component: {} },
       { path: '/boards/:boardId', name: 'board', component: BoardView },
       { path: '/posts/:postId', name: 'post-detail', component: {} },
       { path: '/boards/:boardId/write', name: 'post-create', component: {} },

@@ -163,6 +163,11 @@ export interface BoardEditRequest {
 }
 
 // Post
+// 모든 게시판의 글 목록. 늘 최근순이고 제목·내용을 함께 찾는다
+export interface PostSearchAllParams extends PagingParams {
+  keyValue?: string
+}
+
 export interface PostSearchParams extends PagingParams {
   searchType?: PostSearchType
   keyValue?: string

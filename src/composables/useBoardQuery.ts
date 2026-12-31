@@ -1,9 +1,7 @@
 import { ref, toValue, type MaybeRefOrGetter } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { PostSearchType, PostSortType } from '@/types/api'
-
-// 백엔드 page는 32비트 정수라 넘으면 400이다
-const MAX_PAGE = 2147483647
+import { parsePage } from '@/utils/pageQuery'
 
 interface QueryOverrides {
   boardId: number
@@ -36,8 +34,7 @@ export function useBoardQuery(activeBoardId: MaybeRefOrGetter<number | null>) {
     searchInput.value = typeof route.query.keyValue === 'string' ? route.query.keyValue : ''
     appliedSearch.value = { type: searchType.value, keyword: searchInput.value.trim() }
 
-    const qPage = Number(route.query.page)
-    page.value = Number.isInteger(qPage) && qPage >= 1 ? Math.min(qPage, MAX_PAGE) : 1
+    page.value = parsePage(route.query.page)
   }
 
   // 주지 않은 정렬·검색 조건은 지금 URL의 값을 유지하고, page를 주지 않으면 1페이지로 간다.
