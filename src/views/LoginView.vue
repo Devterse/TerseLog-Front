@@ -78,7 +78,7 @@ async function handleSubmit() {
           class="rounded-[12px] shadow-[0_0_40px_color-mix(in_oklab,var(--color-accent)_25%,transparent)]"
         />
         <div>
-          <h1 class="title-auth">TerseLog에 로그인</h1>
+          <h1 class="title-auth">TerseLog</h1>
           <p class="mt-2 text-sm text-muted">계속하려면 계정 정보를 입력하세요.</p>
         </div>
       </div>
