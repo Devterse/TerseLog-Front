@@ -59,12 +59,17 @@ describe('사이드바', () => {
     expect(sidebar().findAll('[aria-current="page"]').map((a) => a.text())).toEqual(['여행'])
   })
 
+  it('메인페이지에서는 홈을 표시한다', async () => {
+    await open('/')
+
+    expect(sidebar().findAll('nav [aria-current="page"]').map((a) => a.text())).toEqual(['홈'])
+  })
+
   it('화면이 모르는 아이콘이 와도 폴더로 그린다', async () => {
     await open('/')
 
-    const icons = sidebar().findAll('nav svg')
-    expect(icons).toHaveLength(3)
-    expect(icons[2].classes()).toContain('lucide-folder')
+    const link = sidebar().findAll('nav a').find((a) => a.text() === '새 기능')
+    expect(link!.get('svg').classes()).toContain('lucide-folder')
   })
 
   it.each([

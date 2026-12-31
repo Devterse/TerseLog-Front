@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 
-vi.mock('@/views/BoardView.vue', () => ({ default: { render: () => '게시판 화면' } }))
+vi.mock('@/views/HomeView.vue', () => ({ default: { render: () => '메인 화면' } }))
 vi.mock('@/views/LoginView.vue', () => ({ default: { render: () => '로그인 화면' } }))
 vi.mock('@/views/PostDetailView.vue', () => ({ default: { render: () => '글 화면' } }))
 
@@ -57,7 +57,7 @@ describe('페이지를 새로 열 때', () => {
     expect(app.get('main').text()).toBe(LOADING)
 
     await reply({ data: { accessToken: 'token' } })
-    expect(app.get('main').text()).toBe('게시판 화면')
+    expect(app.get('main').text()).toBe('메인 화면')
   })
 
   it('바로 끝나면 불러오는 중을 보여주지 않는다', async () => {
@@ -68,7 +68,7 @@ describe('페이지를 새로 열 때', () => {
 
     await reply({ data: { accessToken: 'token' } })
     await wait(1000)
-    expect(app.get('main').text()).toBe('게시판 화면')
+    expect(app.get('main').text()).toBe('메인 화면')
   })
 
   it('로그인하지 않았으면 메뉴 없이 로그인 화면만 보여준다', async () => {

@@ -6,6 +6,7 @@ import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 type Visitor = '비로그인' | Role
 
 // 가드만 확인한다. 화면 컴포넌트는 불러오지 않는다
+vi.mock('@/views/HomeView.vue', () => ({ default: {} }))
 vi.mock('@/views/BoardView.vue', () => ({ default: {} }))
 vi.mock('@/views/PostDetailView.vue', () => ({ default: {} }))
 vi.mock('@/views/PostEditorView.vue', () => ({ default: {} }))

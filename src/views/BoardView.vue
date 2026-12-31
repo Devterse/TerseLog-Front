@@ -16,16 +16,16 @@ import { useRequest } from '@/composables/useRequest'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
 import type { PostSearchParams } from '@/types/api'
+import { lastExistingPage } from '@/utils/pageQuery'
 
 const route = useRoute()
 const auth = useAuthStore()
 const boardStore = useBoardStore()
 
-// 주소에 게시판 id가 없으면(홈) 첫 게시판. 게시판 목록이 오기 전에는 null
+// 다른 화면으로 떠나는 동안에는 주소에 게시판 id가 없다
 const activeBoardId = computed<number | null>(() => {
   const param = route.params.boardId
-  if (typeof param === 'string' && /^\d+$/.test(param)) return Number(param)
-  return boardStore.boards[0]?.id ?? null
+  return typeof param === 'string' && /^\d+$/.test(param) ? Number(param) : null
 })
 
 const activeBoard = computed(() =>
@@ -70,8 +70,8 @@ function clearSearch() {
 // 없는 페이지 주소(?page=999, 글이 지워져 줄어든 페이지)면 남아 있는 마지막 페이지로 보낸다
 const missingPage = computed(() => page.value > 1 && postsPage.value?.content.length === 0)
 watch(postsPage, (p) => {
-  if (!p || !missingPage.value || (route.name !== 'home' && route.name !== 'board')) return
-  pushQuery({ page: Math.max(1, Math.min(p.totalPages, page.value - 1)) }, { replace: true })
+  if (!p || !missingPage.value || route.name !== 'board') return
+  pushQuery({ page: lastExistingPage(page.value, p.totalPages) }, { replace: true })
 })
 
 function loadBoards(force = false) {
@@ -81,8 +81,7 @@ function loadBoards(force = false) {
 
 onMounted(() => loadBoards())
 
-// 글 목록 요청은 여기서만 보낸다. 홈(/)은 게시판 목록이 도착해 activeBoardId가 정해질 때 한 번,
-// /boards/:id는 진입 즉시 한 번. 이후에는 게시판·쿼리가 바뀔 때마다 다시 불러온다
+// 글 목록 요청은 여기서만 보낸다. 들어올 때 한 번, 이후에는 게시판·쿼리가 바뀔 때마다 다시 불러온다
 watch(
   [
     activeBoardId,
@@ -93,7 +92,7 @@ watch(
   ],
   () => {
     // 다른 화면으로 떠날 때(라우트가 먼저 바뀜) 요청하지 않는다
-    if (route.name !== 'home' && route.name !== 'board') return
+    if (route.name !== 'board') return
     syncFromQuery()
     fetchPosts()
   },
@@ -183,9 +182,9 @@ watch(
         </template>
       </ErrorState>
 
-      <!-- 게시판은 있는데 주소의 id가 없는 경우(/boards/9999) -->
+      <!-- 주소의 게시판이 없는 경우(/boards/9999) -->
       <ErrorState
-        v-else-if="boardStore.boards.length > 0"
+        v-else
         title="게시판을 찾을 수 없습니다"
         message="주소가 잘못되었거나 삭제된 게시판입니다."
         size="lg"
@@ -194,20 +193,6 @@ watch(
           <BaseButton to="/" size="sm">홈으로</BaseButton>
         </template>
       </ErrorState>
-
-      <EmptyState
-        v-else
-        title="표시할 게시판이 없습니다"
-        :message="
-          auth.isAdmin
-            ? '관리자 콘솔에서 첫 게시판을 만들어 보세요.'
-            : '게시판을 준비하고 있습니다. 나중에 다시 찾아 주세요.'
-        "
-      >
-        <template #action>
-          <BaseButton v-if="auth.isAdmin" to="/admin" size="sm">관리자 콘솔로 이동</BaseButton>
-        </template>
-      </EmptyState>
     </div>
   </div>
 </template>

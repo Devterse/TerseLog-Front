@@ -5,30 +5,32 @@ import type {
   PostCreateRequest,
   PostEditRequest,
   PostResponse,
+  PostSearchAllParams,
   PostSearchParams,
   PostSummaryResponse,
   ResponseDto,
 } from '@/types/api'
 
-export const postApi = {
-  async getList(
-    boardId: number,
-    params: PostSearchParams = {},
-  ): Promise<ResponseDto<PageResponse<PostSummaryResponse>>> {
-    const cleanParams: Record<string, string | number> = {}
-    if (params.page) cleanParams.page = params.page
-    if (params.size) cleanParams.size = params.size
-    if (params.sortType) cleanParams.sortType = params.sortType
-    if (params.keyValue && params.keyValue.trim()) {
-      cleanParams.keyValue = params.keyValue.trim()
-      if (params.searchType) {
-        cleanParams.searchType = params.searchType
-      }
-    }
+// 빈 값은 보내지 않는다. searchType은 검색어가 있을 때만 뜻이 있다
+function listParams({ page, size, sortType, searchType, keyValue }: PostSearchParams): Record<string, string | number> {
+  const keyword = keyValue?.trim()
+  return {
+    ...(page && { page }),
+    ...(size && { size }),
+    ...(sortType && { sortType }),
+    ...(keyword && { keyValue: keyword }),
+    ...(keyword && searchType && { searchType }),
+  }
+}
 
-    return api.get<PageResponse<PostSummaryResponse>>(`/api/v1/boards/${boardId}/posts`, {
-      params: cleanParams,
-    })
+export const postApi = {
+  getList(boardId: number, params: PostSearchParams = {}): Promise<ResponseDto<PageResponse<PostSummaryResponse>>> {
+    return api.get(`/api/v1/boards/${boardId}/posts`, { params: listParams(params) })
+  },
+
+  // 모든 게시판의 글(최근순)
+  getAll(params: PostSearchAllParams = {}): Promise<ResponseDto<PageResponse<PostSummaryResponse>>> {
+    return api.get('/api/v1/posts', { params: listParams(params) })
   },
 
   get(postId: number): Promise<ResponseDto<PostResponse>> {
