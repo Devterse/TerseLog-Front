@@ -1,9 +1,13 @@
 import { onBeforeUnmount, ref } from 'vue'
 
+// sticky 헤더 아래에서 글을 읽기 시작하는 높이
+const READING_LINE_PX = 120
+
 // 화면에 보이는 섹션 중 가장 위의 것을 활성으로 표시하고, goTo(id)로 해당 섹션까지 스크롤한다.
 // start()는 섹션 DOM이 있는 시점(onMounted)에 부르고, 섹션이 나중에 생기면 refresh()로 다시 관찰한다.
-// 언마운트 시 리스너·타이머·observer를 정리한다
-export function useScrollSpy(ids: readonly string[]) {
+// 언마운트 시 리스너·타이머·observer를 정리한다.
+// headings: id가 섹션 전체가 아니라 제목이면 true. 제목이 화면 밖으로 올라가도 다음 제목이 올 때까지 그 제목이 활성이다
+export function useScrollSpy(ids: readonly string[], options: { headings?: boolean } = {}) {
   const activeId = ref<string>(ids[0])
 
   function prefersReducedMotion(): boolean {
@@ -87,8 +91,17 @@ export function useScrollSpy(ids: readonly string[]) {
       activeId.value = ids[ids.length - 1]
       return
     }
-    const first = ids.find((id) => visible.has(id))
-    if (first) activeId.value = first
+    const current = options.headings ? lastPassedHeading() : ids.find((id) => visible.has(id))
+    if (current) activeId.value = current
+  }
+
+  // 읽는 자리(관찰 영역의 위쪽 끝)를 이미 지난 마지막 제목. 첫 제목 전이면 첫 제목
+  function lastPassedHeading(): string {
+    const passed = ids.filter((id) => {
+      const el = document.getElementById(id)
+      return el !== null && el.getBoundingClientRect().top <= READING_LINE_PX
+    })
+    return passed[passed.length - 1] ?? ids[0]
   }
 
   function observeSections() {
@@ -102,7 +115,7 @@ export function useScrollSpy(ids: readonly string[]) {
         }
         updateActive()
       },
-      { rootMargin: '-120px 0px -55% 0px' },
+      { rootMargin: `-${READING_LINE_PX}px 0px -55% 0px` },
     )
     for (const id of ids) {
       const el = document.getElementById(id)

@@ -5,12 +5,13 @@ export type ViewMode = 'split' | 'write' | 'preview'
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import { ImageUp } from '@lucide/vue'
+import MarkdownBody from '@/components/MarkdownBody.vue'
 import EditorToolbar from '@/components/editor/EditorToolbar.vue'
 import UploadedImageList, { type UploadedImage } from '@/components/editor/UploadedImageList.vue'
 import { imageApi } from '@/api/image'
 import { useToastStore } from '@/stores/toast'
 import { getErrorMessage } from '@/utils/error'
-import { extractImageFilename, renderSafeMarkdown } from '@/utils/markdown'
+import { extractImageFilename } from '@/utils/markdown'
 import { LIMITS } from '@/utils/validation'
 
 const props = defineProps<{
@@ -36,7 +37,6 @@ const uploadedImages = ref<UploadedImage[]>([])
 
 const contentLength = computed(() => props.modelValue.length)
 const isOverLimit = computed(() => contentLength.value > LIMITS.POST_CONTENT_MAX)
-const renderedHtml = computed(() => renderSafeMarkdown(props.modelValue))
 
 function updateValue(next: string) {
   emit('update:modelValue', next)
@@ -207,7 +207,7 @@ async function deleteUploadedImage(img: UploadedImage) {
         class="min-w-0 max-h-[720px] overflow-y-auto bg-surface p-5 thin-scroll sm:p-8"
       >
         <span class="font-mono text-[11px] tracking-[0.08em] text-subtle" aria-hidden="true">PREVIEW</span>
-        <div v-if="modelValue.trim()" class="prose mt-4 max-w-none" v-html="renderedHtml" />
+        <MarkdownBody v-if="modelValue.trim()" :source="modelValue" class="mt-4" />
         <p v-else class="mt-4 text-sm text-subtle">여기에 마크다운 미리보기가 실시간으로 표시됩니다.</p>
       </section>
     </div>

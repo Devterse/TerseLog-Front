@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { Pencil, Trash2 } from '@lucide/vue'
+import { Lock, Pencil, Trash2 } from '@lucide/vue'
 import { postApi } from '@/api/post'
 import CommentSection from '@/components/CommentSection.vue'
+import MarkdownBody from '@/components/MarkdownBody.vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ErrorState from '@/components/base/ErrorState.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
+import PostNav from '@/components/post/PostNav.vue'
+import PostToc from '@/components/post/PostToc.vue'
 import { useReadProgress } from '@/composables/useReadProgress'
 import { useRequest } from '@/composables/useRequest'
 import { useAuthStore } from '@/stores/auth'
@@ -16,7 +19,7 @@ import { useToastStore } from '@/stores/toast'
 import { formatDateTime } from '@/utils/date'
 import { getErrorMessage } from '@/utils/error'
 import { latestCall } from '@/utils/latestCall'
-import { renderSafeMarkdown } from '@/utils/markdown'
+import { extractHeadings } from '@/utils/markdown'
 import { setPageTitle } from '@/utils/pageTitle'
 
 const route = useRoute()
@@ -37,7 +40,7 @@ const readProgress = useReadProgress()
 
 const postId = computed(() => Number(route.params.postId))
 const canManage = computed(() => auth.canManageResource(post.value?.user.id))
-const renderedBody = computed(() => (post.value ? renderSafeMarkdown(post.value.content) : ''))
+const headings = computed(() => (post.value ? extractHeadings(post.value.content) : []))
 
 async function fetchPost() {
   if (!Number.isInteger(postId.value) || postId.value <= 0) {
@@ -111,6 +114,9 @@ watch(postId, () => fetchPost(), { immediate: true })
               {{ post.board.name }}
             </BaseBadge>
           </RouterLink>
+          <BaseBadge v-if="post.visibility === 'PRIVATE'" size="sm" variant="accent" class="gap-1 font-sans">
+            <Lock :size="11" aria-hidden="true" /> 나만 보기
+          </BaseBadge>
           <time :datetime="post.createAt">{{ formatDateTime(post.createAt) }}</time>
           <template v-if="post.updateAt && post.updateAt !== post.createAt">
             <span aria-hidden="true">·</span><span>수정됨</span>
@@ -151,7 +157,13 @@ watch(postId, () => fetchPost(), { immediate: true })
         </div>
       </header>
 
-      <div class="prose mt-10 max-w-none" v-html="renderedBody" />
+      <div class="relative mt-10">
+        <!-- 제목이 하나뿐이면 목차가 필요 없다. 글을 다시 읽어 제목이 바뀌면 새로 만든다 -->
+        <PostToc v-if="headings.length > 1" :key="JSON.stringify(headings)" :headings="headings" />
+        <MarkdownBody :source="post.content" />
+      </div>
+
+      <PostNav :post-id="post.id" />
 
       <CommentSection
         :post-id="post.id"

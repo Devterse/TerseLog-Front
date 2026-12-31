@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ChevronLeft } from '@lucide/vue'
 import { draftApi } from '@/api/draft'
 import { postApi } from '@/api/post'
+import VisibilityPicker from '@/components/editor/VisibilityPicker.vue'
 import MarkdownEditor, { type ViewMode } from '@/components/MarkdownEditor.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -19,6 +20,7 @@ import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
 import { useToastStore } from '@/stores/toast'
+import type { PostVisibility } from '@/types/api'
 import { formatDateTime } from '@/utils/date'
 import { getErrorMessage } from '@/utils/error'
 import { latestCall } from '@/utils/latestCall'
@@ -36,6 +38,8 @@ const postId = computed(() => (isEditMode.value ? Number(route.params.postId) : 
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 const originalBoardId = ref<number | null>(null)
+// 관리자는 남의 글을 고칠 수 있지만 공개 범위는 작성자만 바꾼다
+const canChangeVisibility = ref(true)
 
 // 이미지를 올리는 중에 저장하면 그 이미지가 글에서 빠지므로 끝날 때까지 저장을 막는다
 const uploading = ref(false)
@@ -66,6 +70,7 @@ const form = reactive({
   boardId: 0,
   title: '',
   content: '',
+  visibility: 'PUBLIC' as PostVisibility,
 })
 
 // 불러오거나 저장한 시점의 값. 지금 값과 다르면 저장하지 않은 내용이 있는 것이다
@@ -77,7 +82,8 @@ const dirty = computed(
   () =>
     form.boardId !== savedForm.value.boardId ||
     form.title !== savedForm.value.title ||
-    form.content !== savedForm.value.content,
+    form.content !== savedForm.value.content ||
+    form.visibility !== savedForm.value.visibility,
 )
 useUnsavedGuard(dirty)
 
@@ -94,7 +100,7 @@ const {
   reset: resetDraft,
 } = usePostDraft({
   dirty,
-  read: () => ({ boardId: form.boardId || null, title: form.title, content: form.content }),
+  read: () => ({ boardId: form.boardId || null, title: form.title, content: form.content, visibility: form.visibility }),
   canAutosave: () => !isEditMode.value && !loading.value && !submitting.value && !isBlank.value && !isTooLong.value,
   onSaved: (saved) => {
     savedForm.value = { ...saved, boardId: saved.boardId ?? 0 }
@@ -144,7 +150,8 @@ async function openPost(id: number, isLatest: () => boolean) {
     return
   }
   originalBoardId.value = post.board.id
-  fillForm({ boardId: post.board.id, title: post.title, content: post.content })
+  canChangeVisibility.value = auth.user?.id === post.user.id
+  fillForm({ boardId: post.board.id, title: post.title, content: post.content, visibility: post.visibility })
 }
 
 async function openDraft(id: number, isLatest: () => boolean) {
@@ -153,7 +160,7 @@ async function openDraft(id: number, isLatest: () => boolean) {
   const board = draft.boardId === null ? undefined : boardStore.getById(draft.boardId)
   // 그 사이 쓸 수 없게 된 게시판이면 다시 고르게 비워 둔다
   const boardId = board && auth.canWriteToBoard(board) ? board.id : 0
-  fillForm({ boardId, title: draft.title, content: draft.content })
+  fillForm({ boardId, title: draft.title, content: draft.content, visibility: draft.visibility })
   resetDraft(draft.id, draft.updateAt)
 }
 
@@ -165,7 +172,7 @@ function openNewPost() {
   } else if (!auth.canWriteToBoard(board)) {
     loadError.value = '이 게시판에 글을 쓸 권한이 없습니다.'
   } else {
-    fillForm({ boardId: board.id, title: '', content: '' })
+    fillForm({ boardId: board.id, title: '', content: '', visibility: 'PUBLIC' })
   }
 }
 
@@ -178,8 +185,9 @@ async function init() {
   loadError.value = null
   clearErrors()
   uploading.value = false
-  fillForm({ boardId: 0, title: '', content: '' })
+  fillForm({ boardId: 0, title: '', content: '', visibility: 'PUBLIC' })
   originalBoardId.value = null
+  canChangeVisibility.value = true
   resetDraft()
   try {
     await boardStore.fetchBoards()
@@ -208,7 +216,12 @@ const {
 } = useSubmit(
   async (title: string) => {
     if (isEditMode.value && postId.value) {
-      await postApi.update(postId.value, { boardId: form.boardId, title, content: form.content })
+      await postApi.update(postId.value, {
+        boardId: form.boardId,
+        title,
+        content: form.content,
+        visibility: form.visibility,
+      })
       markSaved()
       toast.success('게시글이 수정되었습니다.')
       router.replace({ name: 'post-detail', params: { postId: postId.value } })
@@ -218,14 +231,22 @@ const {
         title,
         content: form.content,
         draftId: draftId.value ?? undefined,
+        visibility: form.visibility,
       })
       markSaved()
-      toast.success('게시글이 등록되었습니다.')
+      toast.success(form.visibility === 'PRIVATE' ? '나만 보는 글로 저장했습니다.' : '게시글이 등록되었습니다.')
       router.replace({ name: 'post-detail', params: { postId: res.data } })
     }
   },
   { fallbackError: '저장 중 오류가 발생했습니다.' },
 )
+
+const submitLabel = computed(() => {
+  if (submitting.value) return '저장 중...'
+  if (uploading.value) return '이미지 올리는 중...'
+  if (isEditMode.value) return '수정 완료'
+  return form.visibility === 'PRIVATE' ? '저장하기' : '게시하기'
+})
 
 async function handleSubmit() {
   if (uploading.value) return
@@ -321,7 +342,7 @@ watch(
               임시저장
             </BaseButton>
             <BaseButton type="submit" :loading="submitting || uploading">
-              {{ submitting ? '저장 중...' : uploading ? '이미지 올리는 중...' : isEditMode ? '수정 완료' : '게시하기' }}
+              {{ submitLabel }}
             </BaseButton>
           </div>
         </div>
@@ -366,6 +387,8 @@ watch(
             </span>
           </div>
         </div>
+
+        <VisibilityPicker v-if="canChangeVisibility" v-model="form.visibility" class="mb-6" />
 
         <MarkdownEditor
           v-model="form.content"

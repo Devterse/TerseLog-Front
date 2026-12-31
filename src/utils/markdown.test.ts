@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify'
 import { describe, expect, it, vi } from 'vitest'
-import { renderSafeMarkdown } from '@/utils/markdown'
+import { extractHeadings, renderSafeMarkdown } from '@/utils/markdown'
 
 // 문자열 비교 대신 실제로 만들어지는 요소를 본다(본문에 글자로 남은 "onerror"는 위험하지 않다)
 function render(source: string, renderer = renderSafeMarkdown): HTMLElement {
@@ -95,5 +95,55 @@ describe('정상 마크다운', () => {
       .map((img) => img.getAttribute('src'))
 
     expect(srcs).toEqual(['https://api.example.com/images/a.png', 'https://other.com/b.png'])
+  })
+})
+
+describe('코드 블록', () => {
+  const block = (source: string) => render(source).querySelector('.code-block')
+
+  it('언어를 적으면 색을 입히고 언어 이름을 보여준다', () => {
+    const root = block('```ts\nconst a = 1\n```')
+
+    expect(root?.querySelector('.code-head span')?.textContent).toBe('TypeScript')
+    expect(root?.querySelector('.hljs-keyword')?.textContent).toBe('const')
+    expect(root?.querySelector('code')?.textContent).toBe('const a = 1\n')
+  })
+
+  it.each([
+    ['sh', '터미널'],
+    ['console', '터미널'],
+    ['html', 'HTML'],
+    ['vue', 'Vue'],
+    ['', '코드'],
+    ['elixir', 'elixir'],
+  ])('``` 뒤의 "%s"는 "%s"로 보여준다', (lang, label) => {
+    expect(block('```' + lang + '\nx\n```')?.querySelector('.code-head span')?.textContent).toBe(label)
+  })
+
+  it.each(['', 'html', '모르는언어', '"><img/src=x/onerror=alert(1)>'])(
+    '코드와 언어 이름에 든 HTML은 글자로만 보여준다: %s',
+    (lang) => {
+      const code = '<img src=x onerror=alert(1)><script>alert(1)</script>'
+      const root = render('```' + lang + '\n' + code + '\n```')
+
+      expect(root.querySelector('img, script')).toBeNull()
+      expect(root.querySelector('code')?.textContent).toBe(code + '\n')
+    },
+  )
+})
+
+describe('목차', () => {
+  it('제목(h1~h3)을 순서대로 뽑고, 화면의 제목과 같은 id를 준다', () => {
+    const source = '# 하나\n\n## `코드`와 **굵은** 제목\n\n#### 너무 작은 제목\n\n### 하나'
+    const root = render(source)
+
+    const headings = extractHeadings(source)
+
+    expect(headings.map(({ text, level }) => [text, level])).toEqual([['하나', 1], ['코드와 굵은 제목', 2], ['하나', 3]])
+    expect(headings.map(({ id }) => root.querySelector(`#${id}`)?.textContent)).toEqual(['하나', '코드와 굵은 제목', '하나'])
+  })
+
+  it('코드 안의 #과 인용문 안의 제목은 넣지 않는다', () => {
+    expect(extractHeadings('```\n# 주석\n```\n\n> ## 인용\n\n## 진짜').map((h) => h.text)).toEqual(['진짜'])
   })
 })

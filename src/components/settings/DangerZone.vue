@@ -137,7 +137,7 @@ async function handleWithdraw() {
         회원 탈퇴
       </h2>
       <p class="mt-0.5 text-[13px] leading-relaxed text-muted">
-        계정 정보는 익명화되고 임시저장한 글은 지워져 복구할 수 없으며, 작성한 글·댓글은 "탈퇴한 회원"으로 남습니다.
+        계정 정보는 익명화되고 임시저장한 글과 나만 보기 글은 지워져 복구할 수 없으며, 공개한 글·댓글은 "탈퇴한 회원"으로 남습니다.
       </p>
     </div>
     <BaseButton variant="danger" @click="openWithdraw">회원 탈퇴</BaseButton>

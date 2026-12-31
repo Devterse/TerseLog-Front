@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { Lock } from '@lucide/vue'
 import type { PostSummaryResponse } from '@/types/api'
 import { formatRelativeTime } from '@/utils/date'
 
@@ -15,9 +16,10 @@ defineProps<{ post: PostSummaryResponse }>()
       <span class="flex min-w-0 flex-1 flex-col gap-1.5">
         <span class="text-base leading-snug font-medium tracking-tight break-words text-fg">
           {{ post.title }}
+          <Lock v-if="post.visibility === 'PRIVATE'" :size="14" class="ml-0.5 inline text-accent" aria-hidden="true" />
         </span>
         <span class="truncate font-mono text-xs text-muted">
-          {{ post.user.nickname }} · 댓글 {{ post.commentCnt.toLocaleString() }} · 조회
+          <template v-if="post.visibility === 'PRIVATE'">나만 보기 · </template>{{ post.user.nickname }} · 댓글 {{ post.commentCnt.toLocaleString() }} · 조회
           {{ post.viewCnt.toLocaleString() }}
         </span>
       </span>
