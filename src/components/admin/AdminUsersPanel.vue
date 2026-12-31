@@ -93,11 +93,6 @@ onActivated(() => {
       <span v-if="rangeLabel" class="font-mono text-xs text-subtle">{{ rangeLabel }}</span>
     </div>
 
-    <!-- 이전에 받은 목록이 있으면 오류 안내 아래에 그대로 보여준다 -->
-    <div v-if="error" class="flex flex-col items-start gap-3 p-[18px]">
-      <AlertBox class="w-full">{{ error }}</AlertBox>
-      <BaseButton variant="secondary" size="sm" @click="openPage(requestedPage)">다시 시도</BaseButton>
-    </div>
     <LoadingState v-if="loading && !usersPage" message="회원 목록을 불러오는 중..." padding="lg" />
     <template v-else-if="usersPage">
       <p v-if="usersPage.content.length === 0" class="px-6 py-14 text-center text-sm text-muted">
@@ -173,6 +168,16 @@ onActivated(() => {
         />
       </div>
     </template>
+
+    <!-- 보던 목록이 있으면 그 아래에 보여준다. 페이지 버튼을 누른 자리에서 바로 보인다 -->
+    <div
+      v-if="error"
+      class="flex flex-col items-start gap-3 p-[18px]"
+      :class="usersPage ? 'border-t border-line' : ''"
+    >
+      <AlertBox class="w-full">{{ error }}</AlertBox>
+      <BaseButton variant="secondary" size="sm" @click="openPage(requestedPage)">다시 시도</BaseButton>
+    </div>
 
     <WithdrawUserModal
       :target="withdrawTarget"
