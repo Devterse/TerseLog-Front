@@ -81,20 +81,6 @@ const router = createRouter({
       meta: { noMenu: true, title: '비밀번호 재설정' },
     },
     {
-      path: '/terms',
-      name: 'terms',
-      component: () => import('@/views/LegalView.vue'),
-      props: { doc: 'terms' },
-      meta: { title: '이용약관' },
-    },
-    {
-      path: '/privacy',
-      name: 'privacy',
-      component: () => import('@/views/LegalView.vue'),
-      props: { doc: 'privacy' },
-      meta: { title: '개인정보 처리방침' },
-    },
-    {
       path: '/settings',
       name: 'settings',
       component: () => import('@/views/SettingsView.vue'),

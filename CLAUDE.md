@@ -44,7 +44,7 @@ src/
   views/      라우트 단위 화면
   components/ 재사용 UI(CommentSection, MarkdownBody(마크다운 본문과 코드 복사 버튼), MarkdownEditor, PaginationBar, ToastContainer)
     base/     기본 UI(BaseInput, BaseCheckbox, BaseSwitch(바로 적용되는 켜고 끄기), BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, BaseAvatar, SegmentedControl, LoadingState, EmptyState, ErrorState)
-    auth/     로그인·가입 조각(AuthCard(메뉴 없는 화면의 둥근 카드: 로고·제목·설명), SocialLogin, ProviderIcon, SignupConsent)
+    auth/     로그인·가입 조각(AuthCard(메뉴 없는 화면의 둥근 카드: 로고·제목·설명), SocialLogin, ProviderIcon, AgeConfirm(가입할 때 나이 확인))
     admin/    관리자 화면 패널·모달(AdminBoardsPanel, AdminUsersPanel, BoardFormModal, BoardIconPicker(게시판 아이콘 고르기), WithdrawUserModal)
     board/    게시판 조각(BoardHeader, PostListItem, PostListToolbar, BoardIcon(메뉴·관리자 화면의 게시판 아이콘), boardIcons(아이콘 이름 ↔ 그림. 더하려면 백엔드 enum·types와 함께))
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
@@ -54,7 +54,6 @@ src/
     post/     글 화면 조각(PostToc(목차), PostNav(이전 글·다음 글))
     schedule/ 일정 화면 조각(MonthCalendar(달력), DayAgenda(고른 날의 일정), UpcomingList(다가오는 일정), ScheduleModal(추가·수정 창), ReminderPicker(알림 시간 고르기))
     settings/ 설정 화면 폼(SettingsSection(제목·설명·오류가 있는 카드), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), ScheduleAlertForm(일정 알림 켜고 끄기), DangerZone(모든 기기 로그아웃·탈퇴))
-  legal/      이용약관·개인정보 처리방침 본문(*.md)과 운영자 정보(operator.ts). 수집 항목·보관 기간·외부 업체가 바뀌면 같은 변경에서 privacy.md도 고친다
   composables/ useAccountActions(테마 전환과 로그아웃), useCalendar(일정 화면의 달·고른 날·조회), useNotificationPolling(1분마다 읽지 않은 알림 확인), useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴·글 목차 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), usePrivateImages(공개되지 않은 이미지를 토큰을 붙여 받아 보여 준다), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
   utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown·extractHeadings), highlight(코드 색. 언어를 더하려면 여기에 등록), validation(LIMITS·입력 검증·안내 문구), date, calendar(일정의 날짜 계산. 한국 시간), reminder(알림 시간 이름), oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영), keyword(찾은 말로 글 나누기), pageQuery(주소의 페이지 번호)
   test/       테스트 도우미(fakeApi), 소스 검사(sourceConvention.test.ts), 배포 설정 검사(deployConfig.test.ts). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
@@ -81,7 +80,7 @@ src/
 
 ### 보안
 - 서버 문자열은 모두 신뢰할 수 없는 원문이다. 기본은 `{{ }}` 보간.
-- `v-html`은 **`renderSafeMarkdown()`의 결과에만** 쓴다(`MarkdownBody` 한 곳. 글·미리보기·약관은 이 컴포넌트를 쓴다). markdown-it `html: false`와 DOMPurify를 끄거나 우회하지 않는다.
+- `v-html`은 **`renderSafeMarkdown()`의 결과에만** 쓴다(`MarkdownBody` 한 곳. 글·미리보기는 이 컴포넌트를 쓴다). markdown-it `html: false`와 DOMPurify를 끄거나 우회하지 않는다.
 - 사용자 입력 URL을 `href`/`src`에 바인딩할 때는 `http(s):`·상대 경로만 허용한다(`javascript:` 차단).
 - Access Token은 **Pinia 메모리에만** 둔다. `localStorage`·`sessionStorage`·쿠키에 토큰·개인정보를 저장하지 않는다(현재 localStorage는 테마만). Refresh Token은 HttpOnly 쿠키이므로 JS로 다루지 않는다.
 - 배포 보안 헤더는 `public/_headers`다. 외부 스크립트·스타일·글꼴·API 주소를 추가하면 여기에도 넣고, `index.html`에 인라인 스크립트를 쓰지 않는다(CSP가 막는다. `src/test/deployConfig.test.ts`가 일부를 확인). `script-src`에 `unsafe-inline`·`unsafe-eval`을 넣지 않는다.

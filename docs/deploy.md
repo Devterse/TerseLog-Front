@@ -43,13 +43,6 @@ DNS 기록과 인증서는 Cloudflare가 자동으로 만듭니다. DNS 화면�
 curl -sI https://terselog.com | grep -i content-security-policy
 ```
 
-## 사람들에게 알리기 전에
-
-`src/legal/operator.ts`의 빈칸 세 개(운영자 이름, 연락 이메일, 시행일)를 채웁니다. 이용약관과 개인정보 처리방침에 들어가는 값이고, 비어 있으면 두 문서 위에 "초안" 안내가 뜹니다. 화면과 공개 저장소에 그대로 보이니 공개해도 되는 이메일을 쓰세요.
-
-- [ ] `https://terselog.com/terms`와 `/privacy`에 "초안" 안내가 없다
-- [ ] 적은 이메일로 보낸 메일이 실제로 온다
-
 ## 공유 미리보기와 검색
 
 **사이트 전체가 구글·네이버 검색에 나오지 않게 해 두었습니다.** `public/_headers`가 모든 주소에 `X-Robots-Tag: noindex`를 붙입니다. 주소를 아는 사람은 그대로 열 수 있고, 카카오톡 등의 공유 미리보기도 그대로 나옵니다.

@@ -2,8 +2,8 @@
 import { onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { oauthApi } from '@/api/oauth'
+import AgeConfirm from '@/components/auth/AgeConfirm.vue'
 import AuthCard from '@/components/auth/AuthCard.vue'
-import SignupConsent from '@/components/auth/SignupConsent.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
@@ -14,10 +14,10 @@ import { useToastStore } from '@/stores/toast'
 import type { OAuthLoginRequest, OAuthProvider } from '@/types/api'
 import { ApiError, getErrorMessage } from '@/utils/error'
 import { OAUTH_PROVIDER_LABEL, parseOAuthProvider, takeOAuthIntent } from '@/utils/oauth'
-import { NICKNAME_HINT, validateAgeConfirmed, validateNickname, validateTermsAgreed } from '@/utils/validation'
+import { NICKNAME_HINT, validateAgeConfirmed, validateNickname } from '@/utils/validation'
 
 // 구글·GitHub에서 돌아오는 화면(/oauth/callback/google?code=...&state=...).
-// 로그인을 끝내거나, 처음 온 사람에게 닉네임과 동의를 받거나, 탈퇴를 끝낸다
+// 로그인을 끝내거나, 처음 온 사람에게 닉네임과 나이 확인을 받거나, 탈퇴를 끝낸다
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -83,7 +83,7 @@ function enter() {
   void router.replace(intent.redirect)
 }
 
-const form = reactive({ nickname: '', termsAgreed: false, ageConfirmed: false })
+const form = reactive({ nickname: '', ageConfirmed: false })
 
 const { submitting, error, fieldErrors, hasFieldErrors, submit, setFieldError, clearErrors } = useSubmit(
   async (signupToken: string) => {
@@ -98,7 +98,6 @@ async function handleSignup() {
   clearErrors()
   const checks: [field: string, message: string | null][] = [
     ['nickname', validateNickname(form.nickname)],
-    ['terms', validateTermsAgreed(form.termsAgreed)],
     ['age', validateAgeConfirmed(form.ageConfirmed)],
   ]
   for (const [field, message] of checks) {
@@ -126,7 +125,7 @@ const providerLabel = () => {
     </div>
   </AuthCard>
 
-  <!-- 처음 온 사람: 닉네임과 동의 -->
+  <!-- 처음 온 사람: 닉네임과 나이 확인 -->
   <AuthCard v-else-if="pending" title="거의 다 됐습니다">
     <template #description>
       <span class="font-medium wrap-anywhere text-fg">{{ pending.email }}</span> 주소로 가입합니다.<br />
@@ -143,14 +142,9 @@ const providerLabel = () => {
         :error="fieldErrors.nickname"
         :hint="NICKNAME_HINT"
       />
-      <SignupConsent
-        v-model:terms-agreed="form.termsAgreed"
-        v-model:age-confirmed="form.ageConfirmed"
-        :terms-error="fieldErrors.terms"
-        :age-error="fieldErrors.age"
-      >
+      <AgeConfirm v-model="form.ageConfirmed" :error="fieldErrors.age">
         {{ providerLabel() }}에서 받은 이메일과 회원 번호, 닉네임은 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다.
-      </SignupConsent>
+      </AgeConfirm>
       <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
         {{ submitting ? '가입 처리 중...' : '가입하고 시작하기' }}
       </BaseButton>

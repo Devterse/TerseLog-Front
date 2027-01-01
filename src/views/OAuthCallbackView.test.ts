@@ -49,7 +49,7 @@ describe('OAuthCallbackView', () => {
     expect(router.currentRoute.value.fullPath).toBe('/posts/7')
   })
 
-  it('처음 온 사람은 닉네임과 필수 동의를 모두 채워야 가입 요청을 보낸다', async () => {
+  it('처음 온 사람은 닉네임과 나이 확인을 모두 채워야 가입 요청을 보낸다', async () => {
     api.on(LOGIN, () => ({ data: { accessToken: null, signupToken: 'st', email: 'new@example.com' } }))
     api.on(SIGNUP, () => ({ status: 201, data: { accessToken: 'token' } }))
     const { view, router } = await open('?code=c&state=s')

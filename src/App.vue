@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 import ToastContainer from '@/components/ToastContainer.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import AppSidebar from '@/components/menu/AppSidebar.vue'
@@ -51,18 +51,6 @@ onMounted(() => {
           class="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-4 py-6 text-[13px] text-subtle sm:px-6"
         >
           <span>© TerseLog</span>
-          <nav aria-label="약관과 정책" class="flex gap-4">
-            <RouterLink
-              to="/terms"
-              class="rounded-sm outline-none underline-offset-4 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-accent"
-              >이용약관</RouterLink
-            >
-            <RouterLink
-              to="/privacy"
-              class="font-semibold rounded-sm outline-none underline-offset-4 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-accent"
-              >개인정보 처리방침</RouterLink
-            >
-          </nav>
           <!-- 같은 문구가 로그인 화면 제목 아래에 있다 -->
           <span v-if="!route.meta.noMenu">간결하게 쓰고, 오래 읽히는 기록</span>
         </div>
