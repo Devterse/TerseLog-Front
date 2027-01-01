@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ChevronLeft } from '@lucide/vue'
+import { ChevronLeft, Save } from '@lucide/vue'
 import { draftApi } from '@/api/draft'
 import { postApi } from '@/api/post'
 import VisibilityPicker from '@/components/editor/VisibilityPicker.vue'
@@ -347,8 +347,10 @@ watch(
 
           <div class="flex shrink-0 items-center gap-1.5 max-[379px]:gap-1 sm:flex-wrap sm:gap-3">
             <SegmentedControl v-model="viewMode" :options="VIEW_OPTIONS" label="보기 방식" variant="boxed" />
-            <BaseButton v-if="!isEditMode" variant="secondary" class="max-sm:px-2.5 max-[379px]:px-2" :disabled="savingDraft || submitting" @click="handleSaveDraft">
-              임시저장
+            <!-- 휴대폰은 게시판 이름이 읽히게 아이콘만 보인다(이름은 스크린리더에 남는다) -->
+            <BaseButton v-if="!isEditMode" variant="secondary" title="임시저장" class="max-sm:w-9 max-sm:px-0" :disabled="savingDraft || submitting" @click="handleSaveDraft">
+              <Save :size="16" class="sm:hidden" aria-hidden="true" />
+              <span class="max-sm:sr-only">임시저장</span>
             </BaseButton>
             <BaseButton type="submit" class="max-sm:px-2.5 max-[379px]:px-2" :loading="submitting || uploading">
               {{ submitLabel }}
