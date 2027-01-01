@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { userApi } from '@/api/user'
-import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
+import SettingsSection from '@/components/settings/SettingsSection.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useUserForm } from '@/composables/useUserForm'
 import { useAuthStore } from '@/stores/auth'
@@ -36,11 +35,8 @@ async function handleSave() {
 </script>
 
 <template>
-  <BaseCard as="section" aria-labelledby="settings-nickname-title">
-    <h2 id="settings-nickname-title" class="text-[15px] font-semibold tracking-tight text-fg">닉네임</h2>
-    <p class="mt-1 mb-4 text-[13px] text-muted">게시글과 댓글에 표시되는 공개 이름입니다.</p>
-
-    <AlertBox v-if="error" size="sm" class="mb-4">{{ error }}</AlertBox>
+  <SettingsSection id="settings-nickname" title="닉네임" :error="error">
+    <template #description>게시글과 댓글에 표시되는 공개 이름입니다.</template>
 
     <form class="flex gap-2" @submit.prevent="handleSave">
       <BaseInput
@@ -56,5 +52,5 @@ async function handleSave() {
         {{ submitting ? '저장 중...' : '저장' }}
       </BaseButton>
     </form>
-  </BaseCard>
+  </SettingsSection>
 </template>

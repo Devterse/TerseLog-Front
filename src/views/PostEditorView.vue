@@ -309,10 +309,10 @@ watch(
     </div>
 
     <form v-else class="pb-24" @submit.prevent="handleSubmit">
-      <!-- 상단 바: 돌아가기 · 게시판 선택 · 보기 모드(작성/분할/미리보기) · 저장. 보기 모드는 MarkdownEditor에 넘긴다 -->
+      <!-- 상단 바: 돌아가기 · 게시판 선택 · 보기 모드(작성/분할/미리보기) · 저장. 넓은 화면은 오른쪽 위 종 자리를 비운다. 보기 모드는 MarkdownEditor에 넘긴다 -->
       <div class="border-b border-line">
         <div
-          class="mx-auto flex min-h-14 max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6"
+          class="mx-auto flex min-h-14 max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 lg:pr-20"
         >
           <div class="flex min-w-0 flex-wrap items-center gap-2.5">
             <IconButton label="돌아가기" size="lg" @click="goBack">

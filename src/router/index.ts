@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useSettingsStore } from '@/stores/settings'
 import { setPageTitle } from '@/utils/pageTitle'
 
 const router = createRouter({
@@ -83,8 +84,10 @@ const router = createRouter({
     {
       path: '/settings',
       name: 'settings',
-      component: () => import('@/views/SettingsView.vue'),
-      meta: { requiresAuth: true, title: '계정 설정' },
+      // 설정은 화면이 아니라 창이다(SettingsDialog). 이 주소로 오면 메인페이지 위에 연다(아래 afterEach)
+      component: () => import('@/views/HomeView.vue'),
+      beforeEnter: () => ({ name: 'home' }),
+      meta: { requiresAuth: true },
     },
     {
       // 알림에서 열 때는 ?date=YYYY-MM-DD
@@ -139,6 +142,9 @@ router.beforeEach(async (to) => {
 
 router.afterEach((to) => {
   setPageTitle(typeof to.meta.title === 'string' ? to.meta.title : undefined)
+  const settings = useSettingsStore()
+  if (to.name === 'home' && to.redirectedFrom?.name === 'settings') settings.open()
+  else settings.close()
 })
 
 export default router

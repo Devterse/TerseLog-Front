@@ -186,7 +186,7 @@
   background-color: var(--color-line-strong);
 }
 
-/* 스크롤바를 숨긴 가로 스크롤(설정 메뉴 등) */
+/* 스크롤바를 숨긴 스크롤 영역(줄인 사이드바, 보기 전환 버튼 등) */
 .no-scrollbar {
   scrollbar-width: none;
 }

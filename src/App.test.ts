@@ -112,7 +112,8 @@ describe('페이지를 새로 열 때', () => {
     api.on('POST /api/v1/auth/logout', () => ({ data: null }))
     await reply({ data: { accessToken: 'token' } })
 
-    await app.get('aside [aria-label="로그아웃"]').trigger('click')
+    await app.get('aside [aria-label="내 메뉴"]').trigger('click')
+    await app.findAll('aside button').find((b) => b.text() === '로그아웃')!.trigger('click')
     await flushPromises()
 
     expect(app.get('main').text()).toBe('로그인 화면')

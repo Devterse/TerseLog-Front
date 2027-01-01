@@ -1,12 +1,13 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import AppSidebar from '@/components/menu/AppSidebar.vue'
 import MobileMenu from '@/components/menu/MobileMenu.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useBoardStore } from '@/stores/board'
+import { useSettingsStore } from '@/stores/settings'
 import { createFakeApi, makeUser } from '@/test/fakeApi'
 import type { BoardResponse } from '@/types/api'
 
@@ -23,7 +24,10 @@ beforeEach(async () => {
   }))
   await useBoardStore().fetchBoards()
 })
-afterEach(() => app.unmount())
+afterEach(() => {
+  app.unmount()
+  localStorage.clear()
+})
 
 async function open(path: string) {
   const page = { render: () => null }
@@ -53,6 +57,19 @@ async function clickInSheet(name: string) {
   await flushPromises()
 }
 
+function login(role: 'USER' | 'ADMIN') {
+  const auth = useAuthStore()
+  auth.accessToken = 'token'
+  auth.user = makeUser({ roles: [role] })
+}
+const accountPanel = () => document.querySelector<HTMLElement>('#account-menu')
+const accountButton = () => app.get('aside [aria-label="내 메뉴"]')
+const labels = (root: Element | null) => [...root!.querySelectorAll('li')].map((li) => li.textContent?.trim())
+async function clickRow(root: Element | null, name: string) {
+  ;[...root!.querySelectorAll<HTMLElement>('li button, li a')].find((el) => el.textContent?.includes(name))!.click()
+  await flushPromises()
+}
+
 describe('사이드바', () => {
   it('보고 있는 게시판을 표시한다', async () => {
     await open('/boards/2')
@@ -73,16 +90,71 @@ describe('사이드바', () => {
     expect(link!.get('svg').classes()).toContain('lucide-folder')
   })
 
-  it.each([
-    ['ADMIN', true],
-    ['USER', false],
-  ] as const)('%s에게 관리자 링크를 보여주는지: %s', async (role, shown) => {
-    const auth = useAuthStore()
-    auth.accessToken = 'token'
-    auth.user = makeUser({ roles: [role] })
+  it('줄이면 아이콘만 남아도 이름을 읽을 수 있고, 다시 열어도 줄인 채로 있다', async () => {
     await open('/')
+    await app.get('[aria-label="사이드바 줄이기"]').trigger('click')
+    app.unmount()
+    await open('/boards/2')
 
-    expect(sidebar().find('[aria-label="관리자"]').exists()).toBe(shown)
+    expect(app.find('[aria-label="사이드바 펼치기"]').exists()).toBe(true)
+    expect(sidebar().get('nav [aria-current="page"] .sr-only').text()).toBe('여행')
+  })
+
+  it('저장소를 막은 브라우저에서도 줄이고 펼칠 수 있다', async () => {
+    const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    await open('/')
+    await app.get('[aria-label="사이드바 줄이기"]').trigger('click')
+    await app.get('[aria-label="사이드바 펼치기"]').trigger('click')
+    blocked.mockRestore()
+
+    expect(app.find('[aria-label="사이드바 줄이기"]').exists()).toBe(true)
+  })
+
+  it('사용자를 누르면 내 메뉴가 뜬다. 관리자는 관리자에게만 보인다', async () => {
+    login('USER')
+    await open('/')
+    await accountButton().trigger('click')
+    expect(labels(accountPanel())).toEqual(['일정 관리', '알림 설정', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
+
+    login('ADMIN')
+    await flushPromises()
+    await clickRow(accountPanel(), '관리자')
+
+    expect(router.currentRoute.value.path).toBe('/admin')
+    expect(accountPanel()).toBeNull()
+  })
+
+  it('Esc나 바깥을 누르면 내 메뉴가 닫히고, Esc는 사용자 버튼으로 초점을 돌려준다', async () => {
+    login('USER')
+    await open('/')
+    ;(accountButton().element as HTMLElement).focus()
+    await accountButton().trigger('click')
+    await flushPromises()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(accountPanel()).toBeNull()
+    expect(document.activeElement).toBe(accountButton().element)
+
+    await accountButton().trigger('click')
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await flushPromises()
+    expect(accountPanel()).toBeNull()
+  })
+
+  it('화면 모양은 메뉴를 열어 둔 채 바꾸고, 알림 설정은 메뉴를 닫고 설정 창의 알림을 연다', async () => {
+    login('USER')
+    await open('/boards/2')
+    await accountButton().trigger('click')
+    await clickRow(accountPanel(), '화면 모양')
+    expect(accountPanel()!.textContent).toContain('밝게')
+
+    await clickRow(accountPanel(), '알림 설정')
+
+    expect(accountPanel()).toBeNull()
+    expect(useSettingsStore()).toMatchObject({ isOpen: true, section: 'alert' })
+    expect(router.currentRoute.value.path).toBe('/boards/2')
   })
 })
 
@@ -107,23 +179,24 @@ describe('휴대폰 메뉴', () => {
     expect(sheet()).toBeNull()
   })
 
-  it('로그인하면 왼쪽 사용자를 눌러 일정·알림·설정 목록을 연다. 관리자는 관리자에게만 보인다', async () => {
-    const auth = useAuthStore()
-    auth.accessToken = 'token'
-    auth.user = makeUser({ roles: ['USER'] })
+  it('로그인하면 왼쪽 사용자를 눌러 내 메뉴를 연다. 관리자는 관리자에게만 보인다', async () => {
+    login('USER')
     await open('/')
     const account = () => app.get('header [aria-label="내 메뉴"]').trigger('click')
-    const rows = () => [...sheet()!.querySelectorAll('li')].map((li) => li.textContent?.trim())
     await account()
-    expect(rows()).toEqual(['일정 관리', '알림', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
+    expect(labels(sheet())).toEqual(['일정 관리', '알림 설정', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
 
     await clickInSheet('일정 관리')
     expect(router.currentRoute.value.path).toBe('/schedule')
     expect(sheet()).toBeNull()
 
-    auth.user = makeUser({ roles: ['ADMIN'] })
+    login('ADMIN')
     await account()
-    expect(rows()).toContain('관리자')
+    expect(labels(sheet())).toContain('관리자')
+
+    await clickRow(sheet(), '설정')
+    expect(sheet()).toBeNull()
+    expect(useSettingsStore().isOpen).toBe(true)
   })
 
   it('로그인하지 않으면 사용자 버튼이 없고 메뉴에 로그인이 있다', async () => {

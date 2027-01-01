@@ -12,7 +12,6 @@ vi.mock('@/views/PostDetailView.vue', () => ({ default: {} }))
 vi.mock('@/views/PostEditorView.vue', () => ({ default: {} }))
 vi.mock('@/views/LoginView.vue', () => ({ default: {} }))
 vi.mock('@/views/SignupView.vue', () => ({ default: {} }))
-vi.mock('@/views/SettingsView.vue', () => ({ default: {} }))
 vi.mock('@/views/AdminView.vue', () => ({ default: {} }))
 
 beforeEach(() => {
@@ -52,14 +51,14 @@ describe('라우터 가드', () => {
     ['/posts/1', '비로그인', '/posts/1'],
 
     ['/', 'USER', '/'],
-    ['/settings', 'USER', '/settings'],
+    ['/settings', 'USER', '/'],
     ['/boards/1/write', 'USER', '/boards/1/write'],
     ['/admin', 'USER', '/'],
     ['/login', 'USER', '/'],
     ['/signup', 'USER', '/'],
 
     ['/admin', 'ADMIN', '/admin'],
-    ['/settings', 'ADMIN', '/settings'],
+    ['/settings', 'ADMIN', '/'],
     ['/login', 'ADMIN', '/'],
   ])('%s에 %s(으)로 들어가면 %s', async (path, visitor, expected) => {
     const { router } = await open(path, visitor)
@@ -95,8 +94,28 @@ describe('라우터 가드', () => {
     const { router, api } = await open('/boards/1', 'USER', { status: 503 })
     api.on('POST /api/v1/auth/refresh', () => ({ data: { accessToken: 'token' } }))
 
-    await router.push('/settings')
+    await router.push('/drafts')
 
-    expect(router.currentRoute.value.path).toBe('/settings')
+    expect(router.currentRoute.value.path).toBe('/drafts')
+  })
+
+  it('설정 주소로 오면 메인페이지 위에 설정 창을 열고, 다른 화면으로 가면 닫는다', async () => {
+    const { router } = await open('/settings', 'USER')
+    const { useSettingsStore } = await import('@/stores/settings')
+    expect(useSettingsStore().isOpen).toBe(true)
+
+    await router.push('/boards/1')
+    expect(useSettingsStore().isOpen).toBe(false)
+
+    await router.push('/')
+    await router.push('/settings')
+    expect(useSettingsStore().isOpen).toBe(true)
+  })
+
+  it('로그인하지 않고 설정 주소로 오면 로그인 화면에 설정 창을 열지 않는다', async () => {
+    await open('/settings', '비로그인')
+    const { useSettingsStore } = await import('@/stores/settings')
+
+    expect(useSettingsStore().isOpen).toBe(false)
   })
 })

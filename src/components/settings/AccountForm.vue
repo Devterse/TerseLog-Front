@@ -56,7 +56,7 @@ async function handleSave() {
   <SettingsSection id="settings-account" title="이메일" :error="error">
     <template #description>
       <template v-if="auth.user?.hasPassword === false">
-        이메일을 바꾸려면 비밀번호로 본인 확인을 해야 합니다. 아래에서 비밀번호를 먼저 설정해 주세요.
+        이메일을 바꾸려면 비밀번호로 본인 확인을 해야 합니다. "비밀번호"에서 비밀번호를 먼저 설정해 주세요.
       </template>
       <template v-else>로그인할 때 쓰는 이메일입니다. 바꾸려면 현재 비밀번호가 필요합니다. 새 주소로 보낸 인증 메일을 확인해야 다음에 로그인할 수 있으니 주소를 정확히 입력해 주세요.</template>
     </template>

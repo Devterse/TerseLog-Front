@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ErrorState from '@/components/base/ErrorState.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
@@ -54,12 +54,5 @@ function openItem(item: NotificationResponse) {
         </button>
       </li>
     </ul>
-    <RouterLink
-      to="/settings#settings-alert"
-      class="mx-auto mt-3 block w-fit rounded-lg px-3 py-2 text-sm text-fg-2 outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
-      @click="notifications.close()"
-    >
-      알림 설정
-    </RouterLink>
   </div>
 </template>

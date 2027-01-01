@@ -8,10 +8,7 @@ import type { Heading } from '@/utils/markdown'
 // 제목 목록이 바뀌면 부르는 쪽이 key를 바꿔 새로 만든다(useScrollSpy는 처음 받은 id만 본다)
 const props = defineProps<{ headings: Heading[] }>()
 
-const { activeId, goTo, start } = useScrollSpy(
-  props.headings.map((h) => h.id),
-  { headings: true },
-)
+const { activeId, goTo, start } = useScrollSpy(props.headings.map((h) => h.id))
 onMounted(start)
 
 const topLevel = computed(() => Math.min(...props.headings.map((h) => h.level)))
