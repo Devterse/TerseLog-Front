@@ -2,8 +2,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import NotificationList from '@/components/menu/NotificationList.vue'
-import { useNotificationStore } from '@/stores/notification'
+import AlertList from '@/components/menu/AlertList.vue'
+import { useAlertStore } from '@/stores/alert'
 import { createFakeApi } from '@/test/fakeApi'
 import type { ScheduleResponse } from '@/types/api'
 import ScheduleView from '@/views/ScheduleView.vue'
@@ -110,10 +110,10 @@ describe('일정 화면', () => {
 
   it('다른 달을 보다가 같은 알림을 다시 눌러도 그날을 보여준다', async () => {
     const router = await open('/schedule?date=2027-02-03')
-    useNotificationStore().items = [
-      { id: 1, title: '여행', date: '2027-02-03', time: '10:00', lead: 'ONE_DAY', read: true, createAt: '2027-01-14T00:00:00Z' },
+    useAlertStore().items = [
+      { id: 1, type: 'SCHEDULE', title: '여행', content: '하루 전이에요', link: '/schedule?date=2027-02-03', date: '2027-02-03', time: '10:00', read: true, createAt: '2027-01-14T00:00:00Z' },
     ]
-    const list = mount(NotificationList, { global: { plugins: [router] } })
+    const list = mount(AlertList, { global: { plugins: [router] } })
     await view.get('[aria-label="이전 달"]').trigger('click')
     expect(view.get('h1').text()).toBe('1월 2027')
 

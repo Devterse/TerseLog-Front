@@ -1,15 +1,15 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { notificationApi } from '@/api/notification'
-import type { NotificationResponse } from '@/types/api'
+import { alertApi } from '@/api/alert'
+import type { AlertResponse } from '@/types/api'
 import { getErrorMessage } from '@/utils/error'
 import { latestCall } from '@/utils/latestCall'
 
-// 일정 알림. 종 모양의 점(unreadCount)과 알림 창이 함께 쓴다
-export const useNotificationStore = defineStore('notification', () => {
+// 알림. 종 모양의 점(unreadCount)과 알림 창이 함께 쓴다
+export const useAlertStore = defineStore('alert', () => {
   const unreadCount = ref(0)
   const isOpen = ref(false)
-  const items = ref<NotificationResponse[] | null>(null)
+  const items = ref<AlertResponse[] | null>(null)
   const error = ref<string | null>(null)
   const nextCount = latestCall()
   const nextLoad = latestCall()
@@ -18,7 +18,7 @@ export const useNotificationStore = defineStore('notification', () => {
     const isLatest = nextLoad()
     error.value = null
     try {
-      const { data } = await notificationApi.getRecent()
+      const { data } = await alertApi.getRecent()
       if (isLatest()) items.value = data
     } catch (err) {
       if (isLatest()) error.value = getErrorMessage(err, '알림을 불러오지 못했습니다.')
@@ -29,7 +29,7 @@ export const useNotificationStore = defineStore('notification', () => {
   async function refreshCount() {
     const isLatest = nextCount()
     try {
-      const { data } = await notificationApi.getUnreadCount()
+      const { data } = await alertApi.getUnreadCount()
       if (isLatest()) unreadCount.value = data
     } catch {
       // 다음 차례에 다시 확인한다
@@ -45,15 +45,15 @@ export const useNotificationStore = defineStore('notification', () => {
     isOpen.value = false
   }
 
-  async function read(item: NotificationResponse) {
+  async function read(item: AlertResponse) {
     if (item.read) return
-    await notificationApi.read(item.id)
+    await alertApi.read(item.id)
     item.read = true
     await refreshCount()
   }
 
   async function readAll() {
-    await notificationApi.readAll()
+    await alertApi.readAll()
     items.value?.forEach((item) => (item.read = true))
     await refreshCount()
   }

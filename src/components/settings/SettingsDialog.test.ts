@@ -9,7 +9,7 @@ import { createFakeApi, makeUser } from '@/test/fakeApi'
 
 const ME = 'GET /api/v1/users/me'
 const ACCOUNTS = 'GET /api/v1/auth/oauth/accounts'
-const ALERT = 'GET /api/v1/notifications/settings'
+const ALERT = 'GET /api/v1/alerts/settings'
 const RESET = 'POST /api/v1/auth/password-reset'
 
 enableAutoUnmount(afterEach)
@@ -72,12 +72,12 @@ describe('설정 창', () => {
   it('일정 알림을 끄면 나머지 값과 함께 바로 저장하고, 실패하면 켜진 채로 둔다', async () => {
     const view = await render(makeUser())
     const email = () => view.findAll('[role="switch"]')[1]
-    api.on('PUT /api/v1/notifications/settings', () => ({ status: 500 }))
+    api.on('PUT /api/v1/alerts/settings', () => ({ status: 500 }))
     await email().trigger('click')
     await flushPromises()
     expect(email().attributes('aria-checked')).toBe('true')
 
-    api.on('PUT /api/v1/notifications/settings', () => ({}))
+    api.on('PUT /api/v1/alerts/settings', () => ({}))
     await email().trigger('click')
     await flushPromises()
 

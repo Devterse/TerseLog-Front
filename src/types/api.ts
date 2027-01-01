@@ -309,17 +309,22 @@ export interface ScheduleSaveRequest {
   reminders: ReminderLead[]
 }
 
-export interface NotificationResponse {
+export type AlertType = 'SCHEDULE'
+
+// date·time은 알리는 일이 있는 날짜·시각(한국 시간). 날짜와 관계없는 알림이면 둘 다 null, time만 null이면 종일이다
+export interface AlertResponse {
   id: number
+  type: AlertType
   title: string
-  date: string
+  content: string
+  link: string
+  date: string | null
   time: string | null
-  lead: ReminderLead
   read: boolean
   createAt: string
 }
 
-export interface NotificationSetting {
+export interface AlertSetting {
   site: boolean
   email: boolean
 }

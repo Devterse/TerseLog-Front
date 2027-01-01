@@ -1,28 +1,28 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { notificationApi } from '@/api/notification'
+import { alertApi } from '@/api/alert'
 import BaseSwitch from '@/components/base/BaseSwitch.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import SettingsSection from '@/components/settings/SettingsSection.vue'
 import { useRequest } from '@/composables/useRequest'
 import { useSubmit } from '@/composables/useSubmit'
-import type { NotificationSetting } from '@/types/api'
+import type { AlertSetting } from '@/types/api'
 
 const { data: setting, loading, error: loadError, execute } = useRequest(
-  async () => (await notificationApi.getSetting()).data,
+  async () => (await alertApi.getSetting()).data,
   { fallbackError: '알림 설정을 불러오지 못했습니다.' },
 )
 onMounted(() => void execute())
 
 const { submitting, error, submit, clearErrors } = useSubmit(
-  async (next: NotificationSetting) => {
-    await notificationApi.updateSetting(next)
+  async (next: AlertSetting) => {
+    await alertApi.updateSetting(next)
     setting.value = next
   },
   { fallbackError: '알림 설정을 바꾸지 못했습니다.' },
 )
 
-function change(part: Partial<NotificationSetting>) {
+function change(part: Partial<AlertSetting>) {
   clearErrors()
   if (setting.value) void submit({ ...setting.value, ...part })
 }
