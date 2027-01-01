@@ -50,7 +50,7 @@ src/
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
     editor/   글쓰기 화면 조각(EditorToolbar, UploadedImageList, VisibilityPicker(모두에게 공개·나만 보기))
     home/     메인페이지 조각(HomeSearch(검색창), HomePostItem(글 한 줄), KeywordText(찾은 말 표시))
-    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바. 줄이면 아이콘만 남고 기억한다), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·SiteMenu(홈과 게시판)·MenuTip(줄인 사이드바에서 아이콘 옆에 뜨는 이름)·AccountMenu(맨 아래 사용자를 누르면 뜨는 내 메뉴)·AccountSheet(휴대폰에서 왼쪽 위 사용자를 누르면 올라오는 같은 메뉴. 항목은 useAccountMenu), NotificationBell(오른쪽 위 종과 읽지 않은 수), NotificationPanel(알림 창. 내용은 NotificationList). 라우트 meta `noMenu`(로그인·가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)면 App이 그리지 않는다)
+    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바. 줄이면 아이콘만 남고 기억한다), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·SiteMenu(홈과 게시판)·MenuTip(줄인 사이드바에서 아이콘 옆에 뜨는 이름)·AccountMenu(맨 아래 사용자를 누르면 뜨는 내 메뉴)·AccountSheet(휴대폰에서 메뉴 맨 아래 사용자를 누르면 같은 창에 나오는 내 메뉴. 항목은 useAccountMenu), NotificationBell(오른쪽 위 종과 읽지 않은 수), NotificationPanel(알림 창. 내용은 NotificationList). 라우트 meta `noMenu`(로그인·가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)면 App이 그리지 않는다)
     post/     글 화면 조각(PostToc(목차), PostNav(이전 글·다음 글))
     schedule/ 일정 화면 조각(MonthCalendar(달력), DayAgenda(고른 날의 일정), UpcomingList(다가오는 일정), ScheduleModal(추가·수정 창), ReminderPicker(알림 시간 고르기))
     settings/ 설정 창(SettingsDialog(보던 화면 위에 뜨는 창과 항목 목록. `/settings`로 와도 메인페이지 위에 열린다), SettingsSection(제목·설명·오류가 있는 한 묶음), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), ScheduleAlertForm(일정 알림 켜고 끄기), DangerZone(모든 기기 로그아웃·탈퇴))

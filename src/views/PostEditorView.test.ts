@@ -255,6 +255,36 @@ describe('이미지를 올리는 중에 저장할 때', () => {
   })
 })
 
+describe('메인페이지에서 글쓰기를 눌러 게시판 없이 열 때', () => {
+  const PUBLISH = 'POST /api/v1/boards/2/posts'
+  const select = () => app.get<HTMLSelectElement>('#post-board')
+
+  it('게시판을 골라야 올릴 수 있고, 고르라고 해도 쓴 내용은 그대로다', async () => {
+    api.on('GET /api/v1/boards', () => ({ data: [board, { ...board, id: 2, name: '여행' }] }))
+    api.on(PUBLISH, () => ({ status: 201, data: 9 }))
+    await open('/boards/write')
+    await title().setValue('제목')
+    await app.get('textarea').setValue('본문')
+
+    await app.get('form').trigger('submit')
+    await flushPromises()
+    expect(app.text()).toContain('게시판을 선택해주세요.')
+    expect(title().element.value).toBe('제목')
+
+    await select().setValue(2)
+    await app.get('form').trigger('submit')
+    await flushPromises()
+    expect(api.count(PUBLISH)).toBe(1)
+  })
+
+  it('쓸 수 있는 게시판이 하나뿐이면 골라 둔다', async () => {
+    api.on('GET /api/v1/boards', () => ({ data: [board, { ...board, id: 2, name: '공지', writePermission: 'ADMIN' }] }))
+    await open('/boards/write')
+
+    expect(select().element.selectedOptions[0].text).toBe('개발')
+  })
+})
+
 describe('임시저장', () => {
   const CREATE_DRAFT = 'POST /api/v1/drafts'
   const UPDATE_DRAFT = 'PUT /api/v1/drafts/5'

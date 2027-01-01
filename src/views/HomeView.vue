@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { PenLine } from '@lucide/vue'
 import { postApi } from '@/api/post'
 import PaginationBar from '@/components/PaginationBar.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -62,6 +63,7 @@ watch(posts, (p) => {
   openSearch(keyword.value, lastExistingPage(page.value, p.totalPages), { replace: true })
 })
 
+const canWrite = computed(() => boardStore.boards.some(auth.canWriteToBoard))
 // 게시판이 하나도 없으면 글도 쓸 수 없다. 관리자에게만 만드는 곳을 알려 준다
 const needsBoard = computed(() => auth.isAdmin && boardStore.loaded && boardStore.boards.length === 0)
 </script>
@@ -81,7 +83,10 @@ const needsBoard = computed(() => auth.isAdmin && boardStore.loaded && boardStor
     />
 
     <section :aria-label="keyword ? '찾은 글' : '방금 올라온 글'" :class="keyword ? 'mt-8' : 'mt-10 sm:mt-12'">
-      <h2 v-if="!keyword" class="mb-4 px-1 text-lg font-bold tracking-tight text-fg sm:text-xl">방금 올라온 글</h2>
+      <div v-if="!keyword" class="mb-4 flex min-h-9 items-center justify-between gap-3 px-1">
+        <h2 class="text-lg font-bold tracking-tight text-fg sm:text-xl">방금 올라온 글</h2>
+        <BaseButton v-if="canWrite" :to="{ name: 'post-create' }"><PenLine :size="15" aria-hidden="true" /> 글쓰기</BaseButton>
+      </div>
 
       <BaseCard v-if="loading || missingPage" padding="none">
         <LoadingState :message="keyword ? '글을 찾는 중...' : '새 글을 불러오는 중...'" padding="lg" />
