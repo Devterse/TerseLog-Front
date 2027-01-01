@@ -1,10 +1,4 @@
+# 사이트 전체를 검색 결과에서 뺀다. 그 표시(X-Robots-Tag: noindex)는 public/_headers에 있다.
+# 여기서 막으면 로봇이 그 표시를 읽지 못해 이미 등록된 주소가 검색에 남으므로, 일부러 아무것도 막지 않는다
 User-agent: *
-Disallow: /admin
-Disallow: /settings
-Disallow: /oauth/
-Disallow: /verify-email
-Disallow: /password-reset
-Disallow: /posts/*/edit
-Disallow: /boards/*/write
-
-Sitemap: https://terselog.com/sitemap.xml
+Disallow:

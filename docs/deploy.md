@@ -52,19 +52,25 @@ curl -sI https://terselog.com | grep -i content-security-policy
 
 ## 공유 미리보기와 검색
 
+**사이트 전체가 구글·네이버 검색에 나오지 않게 해 두었습니다.** `public/_headers`가 모든 주소에 `X-Robots-Tag: noindex`를 붙입니다. 주소를 아는 사람은 그대로 열 수 있고, 카카오톡 등의 공유 미리보기도 그대로 나옵니다.
+
+- `public/robots.txt`로는 막지 않습니다. 막으면 검색 로봇이 페이지를 열지 못해 `noindex`를 읽지 못하고, 이미 등록된 주소가 검색에 남을 수 있습니다.
+- 이미 등록된 페이지는 로봇이 다시 다녀간 뒤에 사라집니다. 빨리 지우려면 [Google Search Console](https://search.google.com/search-console)에 `terselog.com`을 등록하고 **Removals(삭제)**에서 요청합니다. 약 6개월 동안 숨기는 기능이고, 그사이 로봇이 `noindex`를 읽으면 계속 나오지 않습니다.
+- API 주소(`api.terselog.com`)는 백엔드 `deploy/Caddyfile`이 같은 표시를 붙입니다.
+- **다시 검색에 나오게 하려면** `public/_headers`와 백엔드 `deploy/Caddyfile`의 `X-Robots-Tag`를 지우고, `public/robots.txt`에 `Sitemap: https://terselog.com/sitemap.xml`을 적고, `src/test/deployConfig.test.ts`의 검사를 고칩니다.
+
 카카오톡 같은 앱과 일부 검색 로봇은 화면의 JS를 실행하지 않습니다. 그래서 글·게시판 주소를 열면 Cloudflare에서 `worker/index.ts`가 먼저 실행되어, 서버(API)에서 읽은 제목·설명·이미지를 HTML에 넣어 줍니다. 설명은 본문 앞부분, 이미지는 글의 첫 이미지이고 없으면 `public/og-default.png`입니다.
 
 - **서버가 꺼져 있거나 1.5초 안에 답하지 않으면** 미리보기 정보 없이 원래 화면을 그대로 줍니다.
-- **없는 글·게시판**은 같은 화면을 404로 답해 검색 결과에 남지 않게 합니다.
+- **없는 글·게시판**은 같은 화면을 404로 답합니다.
 - **조회수는 늘지 않습니다.** 서버에 `countView=false`로 요청합니다(백엔드 `docs/post.md` "조회수").
-- **`/sitemap.xml`**은 모든 게시판과 글의 주소 목록입니다. 한 시간 동안 저장해 두고, 서버가 답하지 않으면 503을 줍니다. 글이 약 4천 개를 넘으면 나눠야 합니다(`SITEMAP_MAX_API_CALLS`).
+- **`/sitemap.xml`**은 모든 게시판과 공개 글의 주소 목록입니다. 지금은 검색에서 뺐으므로 어디에도 알리지 않습니다. 한 시간 동안 저장해 두고, 서버가 답하지 않으면 503을 줍니다. 글이 약 4천 개를 넘으면 나눠야 합니다(`SITEMAP_MAX_API_CALLS`).
 - **요금**: 무료 요금제는 코드 실행이 하루 10만 번까지입니다. 넘으면 그날은 글·게시판 주소를 직접 여는 요청이 429로 실패합니다. 첫 화면과 화면 안에서 이동하는 것은 영향이 없습니다. 방문이 그만큼 늘면 유료 요금제로 바꾸거나 `run_worker_first`를 줄입니다.
 
 서버가 켜진 뒤 확인할 것:
 
 - [ ] 글 주소를 카카오톡 "나와의 채팅"에 보내면 제목과 이미지가 나온다. 예전 모습이 나오면 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 캐시를 지웁니다.
-- [ ] `https://terselog.com/sitemap.xml`에 글 주소가 나온다
-- [ ] [Google Search Console](https://search.google.com/search-console)과 [네이버 서치어드바이저](https://searchadvisor.naver.com)에 `terselog.com`을 등록하고 사이트맵 주소를 냈다
+- [ ] `curl -sI https://terselog.com/posts/1 | grep -i x-robots-tag`에 `noindex`가 나온다
 
 ## 새 버전과 되돌리기
 
@@ -77,9 +83,9 @@ curl -sI https://terselog.com | grep -i content-security-policy
 |---|---|
 | `wrangler.jsonc` | Cloudflare 배포 설정. 프로젝트 이름, 올릴 폴더(`dist`), 주소를 직접 열었을 때의 동작, 코드를 거칠 주소 |
 | `worker/` | 공유 미리보기 정보와 사이트맵을 만드는 코드(위 "공유 미리보기와 검색") |
-| `public/robots.txt` | 검색 로봇에게 사이트맵 위치와 볼 필요 없는 화면을 알린다 |
+| `public/robots.txt` | 검색 로봇이 `noindex`를 읽을 수 있게 아무 주소도 막지 않는다 |
 | `.env.production` | 운영 빌드가 쓸 API 주소. 브라우저에 공개되는 값만 둔다 |
-| `public/_headers` | 보안 헤더. 허용한 곳 외의 스크립트·스타일·요청을 브라우저가 막는다 |
+| `public/_headers` | 검색에서 빼는 표시(`X-Robots-Tag`)와 보안 헤더. 허용한 곳 외의 스크립트·스타일·요청을 브라우저가 막는다 |
 | `public/theme.js` | 화면이 그려지기 전에 테마를 적용한다. 보안 헤더가 HTML 안의 스크립트를 막아서 파일로 뺐다 |
 | `.node-version` | Cloudflare 빌드의 Node 버전(CI와 같은 22) |
 

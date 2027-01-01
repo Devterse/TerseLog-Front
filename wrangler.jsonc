@@ -15,6 +15,6 @@
   },
   // .env.production의 VITE_API_BASE_URL과 같은 값(src/test/deployConfig.test.ts가 확인)
   "vars": { "API_BASE_URL": "https://api.terselog.com" },
-  // 시험용 주소(terselog-front.<계정 이름>.workers.dev). 검색에는 나오지 않게 public/_headers가 막는다
+  // 시험용 주소(terselog-front.<계정 이름>.workers.dev). 검색에는 운영 주소와 똑같이 나오지 않는다(public/_headers)
   "workers_dev": true
 }
