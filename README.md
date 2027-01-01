@@ -47,4 +47,6 @@ Cloudflare Workers에 올리는 방법과 보안 헤더 설명은 [`docs/deploy.
 - **게시글 (`/api/v1/boards/{boardId}/posts`, `/api/v1/posts`, `/api/v1/posts/{postId}`)**: 메인페이지의 새 글과 전체 검색(`GET /api/v1/posts`, 최근순), 게시판 안 검색(`TITLE`/`CONTENT`), 정렬(`RECENT`/`COMMENT`/`HITS`), 페이징, 마크다운 작성·수정·삭제, 공개 범위(`visibility: PUBLIC | PRIVATE`, 나만 보기), 이전 글·다음 글(`/{postId}/adjacent`). 공유 미리보기는 `worker/`가 `?countView=false`로 읽음
 - **댓글 (`/api/v1/posts/{postId}/comments`)**: 부모 댓글(최신순)·대댓글(오래된 순) 페이징 조회, 작성·수정·삭제, 삭제 표시 부모 댓글 처리
 - **임시저장 (`/api/v1/drafts`)**: 새 글 자동 저장(10초)·수동 저장, 목록(`/drafts` 화면), 이어 쓰기(`/boards/{boardId}/write?draft={id}`), 삭제. 게시할 때 `draftId`를 함께 보내 지운다
+- **일정 (`/api/v1/schedules`)**: 달력(`/schedule`)에서 기간 조회, 추가·수정·삭제, 반복, 알림 시간
+- **알림 (`/api/v1/notifications`)**: 읽지 않은 수(1분마다), 최근 목록, 읽음·모두 읽음, 알림 설정(사이트·이메일)
 - **이미지 (`/api/v1/images`)**: JPEG/PNG(최대 5MB) 드래그·붙여넣기·파일 선택 업로드 및 삭제. 공개되지 않은 이미지(나만 보기 글, 임시저장)는 토큰을 붙여 받아 본인에게만 보여 줌

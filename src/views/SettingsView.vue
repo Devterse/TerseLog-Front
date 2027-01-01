@@ -5,6 +5,7 @@ import DangerZone from '@/components/settings/DangerZone.vue'
 import NicknameForm from '@/components/settings/NicknameForm.vue'
 import PasswordForm from '@/components/settings/PasswordForm.vue'
 import PasswordSetup from '@/components/settings/PasswordSetup.vue'
+import ScheduleAlertForm from '@/components/settings/ScheduleAlertForm.vue'
 import { oauthApi } from '@/api/oauth'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
@@ -21,6 +22,7 @@ const SECTIONS = [
   { id: 'settings-profile', label: '프로필' },
   { id: 'settings-account', label: '이메일' },
   { id: 'settings-password', label: '비밀번호' },
+  { id: 'settings-alert', label: '일정 알림' },
   { id: 'settings-session', label: '세션' },
   { id: 'settings-withdraw', label: '회원 탈퇴', danger: true },
 ] as const
@@ -101,6 +103,7 @@ onMounted(async () => {
       <AccountForm />
       <PasswordSetup v-if="auth.user?.hasPassword === false" />
       <PasswordForm v-else />
+      <ScheduleAlertForm />
       <DangerZone :linked-providers="linkedProviders ?? []" />
     </div>
   </div>

@@ -5,10 +5,13 @@ import ToastContainer from '@/components/ToastContainer.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import AppSidebar from '@/components/menu/AppSidebar.vue'
 import MobileMenu from '@/components/menu/MobileMenu.vue'
+import NotificationPanel from '@/components/menu/NotificationPanel.vue'
+import { useNotificationPolling } from '@/composables/useNotificationPolling'
 import { useBoardStore } from '@/stores/board'
 
 const route = useRoute()
 const boardStore = useBoardStore()
+useNotificationPolling()
 
 // 첫 화면은 세션 복원이 끝나야 열린다. 그동안 본문이 비어 보이지 않게 하되, 금방 끝나면 깜빡이지 않게 늦게 표시한다
 const LOADING_DELAY_MS = 300
@@ -33,6 +36,7 @@ onMounted(() => {
     <template v-if="showMenu">
       <MobileMenu />
       <AppSidebar />
+      <NotificationPanel />
     </template>
     <div
       class="flex min-w-0 flex-1 flex-col lg:min-h-screen"

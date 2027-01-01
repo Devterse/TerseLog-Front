@@ -101,6 +101,13 @@ const router = createRouter({
       meta: { requiresAuth: true, title: '계정 설정' },
     },
     {
+      // 알림에서 열 때는 ?date=YYYY-MM-DD
+      path: '/schedule',
+      name: 'schedule',
+      component: () => import('@/views/ScheduleView.vue'),
+      meta: { requiresAuth: true, title: '일정' },
+    },
+    {
       path: '/admin',
       name: 'admin',
       component: () => import('@/views/AdminView.vue'),
