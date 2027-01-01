@@ -36,7 +36,7 @@ function change(part: Partial<NotificationSetting>) {
     <div v-else-if="setting" class="flex flex-col gap-5">
       <BaseSwitch
         label="사이트 안 알림"
-        description="메뉴의 종 모양에 표시돼요."
+        description="오른쪽 위 종 모양에 표시돼요."
         :model-value="setting.site"
         :disabled="submitting"
         @update:model-value="change({ site: $event })"

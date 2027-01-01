@@ -3,7 +3,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import AppSidebar from '@/components/menu/AppSidebar.vue'
 import MobileMenu from '@/components/menu/MobileMenu.vue'
 import NotificationPanel from '@/components/menu/NotificationPanel.vue'
 import { useNotificationPolling } from '@/composables/useNotificationPolling'
@@ -66,14 +65,14 @@ async function open({ wide = true, loggedIn = true } = {}) {
   const Page = defineComponent({
     setup() {
       useNotificationPolling()
-      return () => [h(MobileMenu), h(AppSidebar), h(NotificationPanel)]
+      return () => [h(MobileMenu), h(NotificationPanel)]
     },
   })
   app = mount(Page, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()
 }
 
-const bell = () => app.get('aside [aria-label^="알림"]')
+const bell = () => app.get('[aria-label^="알림"]')
 const panel = () => document.querySelector<HTMLElement>('#notification-panel')
 async function clickText(root: Element, text: string) {
   ;[...root.querySelectorAll<HTMLElement>('button, a')].find((b) => b.textContent?.includes(text))!.click()
@@ -159,10 +158,16 @@ describe('알림', () => {
     expect(panel()).toBeNull()
   })
 
-  it('휴대폰에서는 내 메뉴가 닫히고 알림 창이 올라온다', async () => {
+  it('로그인하지 않으면 종이 없다', async () => {
+    await open({ loggedIn: false })
+
+    expect(app.find('[aria-label^="알림"]').exists()).toBe(false)
+  })
+
+  it('휴대폰에서는 알림 창이 아래에서 올라온다', async () => {
     await open({ wide: false })
-    await app.get('[aria-label="내 메뉴, 읽지 않은 알림 1개"]').trigger('click')
-    await clickText(document.querySelector('[role="dialog"]')!, '알림')
+    await bell().trigger('click')
+    await flushPromises()
 
     const dialogs = [...document.querySelectorAll('[role="dialog"]')]
     expect(dialogs).toHaveLength(1)

@@ -3,11 +3,9 @@ import { onBeforeUnmount, ref } from 'vue'
 // 휴대폰의 sticky 헤더 아래에서 글을 읽기 시작하는 높이
 const READING_LINE_PX = 120
 
-// 화면에 보이는 섹션 중 가장 위의 것을 활성으로 표시하고, goTo(id)로 해당 섹션까지 스크롤한다.
-// start()는 섹션 DOM이 있는 시점(onMounted)에 부르고, 섹션이 나중에 생기면 refresh()로 다시 관찰한다.
-// 언마운트 시 리스너·타이머·observer를 정리한다.
-// headings: id가 섹션 전체가 아니라 제목이면 true. 제목이 화면 밖으로 올라가도 다음 제목이 올 때까지 그 제목이 활성이다
-export function useScrollSpy(ids: readonly string[], options: { headings?: boolean } = {}) {
+// 읽는 자리를 지난 마지막 제목을 활성으로 표시하고, goTo(id)로 해당 제목까지 스크롤한다. 다음 제목이 올 때까지 그 제목이 활성이다.
+// start()는 제목 DOM이 있는 시점(onMounted)에 부른다. 언마운트 시 리스너·타이머를 정리한다.
+export function useScrollSpy(ids: readonly string[]) {
   const activeId = ref<string>(ids[0])
 
   function prefersReducedMotion(): boolean {
@@ -19,9 +17,9 @@ export function useScrollSpy(ids: readonly string[], options: { headings?: boole
     const el = document.getElementById(id)
     if (!el) return
     activeId.value = id
-    // 스크롤이 실제로 끝날 때까지 클릭한 섹션을 활성으로 고정한다.
+    // 스크롤이 실제로 끝날 때까지 클릭한 제목을 활성으로 고정한다.
     // 이미 목표 위치이거나 문서 끝이라 더 움직이지 않으면 스크롤 이벤트가 오지 않으므로 lock을 걸지 않는다
-    // (활성은 클릭한 섹션으로 둔 채, 다음 사용자 스크롤부터 다시 따라간다)
+    // (활성은 클릭한 제목으로 둔 채, 다음 사용자 스크롤부터 다시 따라간다)
     if (willScroll(el)) startLock()
     else releaseLock()
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
@@ -60,7 +58,7 @@ export function useScrollSpy(ids: readonly string[], options: { headings?: boole
     maxTimer = setTimeout(releaseLock, MAX_LOCK_MS)
   }
 
-  // 풀 때 활성을 다시 계산하지 않는다(클릭한 섹션을 유지). 다음 스크롤부터 다시 따라간다
+  // 풀 때 활성을 다시 계산하지 않는다(클릭한 제목을 유지). 다음 스크롤부터 다시 따라간다
   function releaseLock() {
     locked = false
     clearTimeout(idleTimer)
@@ -71,13 +69,8 @@ export function useScrollSpy(ids: readonly string[], options: { headings?: boole
     window.removeEventListener('scrollend', releaseLock)
   }
 
-  // 페이지 맨 아래에 닿으면 마지막 섹션을 활성으로 한다(아래쪽 섹션은 관찰 영역까지 올라오지 못함)
-  const visible = new Set<string>()
-  let observer: IntersectionObserver | null = null
-  // 섹션 DOM 대기 중 언마운트되면 그 뒤에 observer를 다시 만들지 않는다
-  let unmounted = false
-
-  // 문서가 실제로 스크롤될 때만 맨 아래 규칙을 쓴다(짧은 페이지는 처음부터 맨 아래라 첫 섹션이 활성이어야 함)
+  // 맨 아래에 닿으면 마지막 제목을 활성으로 한다(아래쪽 제목은 읽는 자리까지 올라오지 못함).
+  // 문서가 실제로 스크롤될 때만 쓴다(짧은 페이지는 처음부터 맨 아래라 첫 제목이 활성이어야 함)
   function isAtBottom(): boolean {
     const { scrollHeight } = document.documentElement
     const canScroll = scrollHeight > window.innerHeight + 8
@@ -85,17 +78,12 @@ export function useScrollSpy(ids: readonly string[], options: { headings?: boole
   }
 
   function updateActive() {
-    // lock 중에는 맨 아래 규칙도 관찰 결과도 적용하지 않는다
+    // lock 중에는 활성을 바꾸지 않는다
     if (locked) return
-    if (isAtBottom()) {
-      activeId.value = ids[ids.length - 1]
-      return
-    }
-    const current = options.headings ? lastPassedHeading() : ids.find((id) => visible.has(id))
-    if (current) activeId.value = current
+    activeId.value = isAtBottom() ? ids[ids.length - 1] : lastPassedHeading()
   }
 
-  // 읽는 자리(관찰 영역의 위쪽 끝)를 이미 지난 마지막 제목. 첫 제목 전이면 첫 제목
+  // 읽는 자리를 이미 지난 마지막 제목. 첫 제목 전이면 첫 제목
   function lastPassedHeading(): string {
     const passed = ids.filter((id) => {
       const el = document.getElementById(id)
@@ -104,42 +92,15 @@ export function useScrollSpy(ids: readonly string[], options: { headings?: boole
     return passed[passed.length - 1] ?? ids[0]
   }
 
-  function observeSections() {
-    observer?.disconnect()
-    visible.clear()
-    observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id)
-          else visible.delete(entry.target.id)
-        }
-        updateActive()
-      },
-      { rootMargin: `-${READING_LINE_PX}px 0px -55% 0px` },
-    )
-    for (const id of ids) {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
-    }
-  }
-
   function start() {
     window.addEventListener('scroll', updateActive, { passive: true })
-    observeSections()
-  }
-
-  function refresh() {
-    if (unmounted) return
-    observeSections()
+    updateActive()
   }
 
   onBeforeUnmount(() => {
-    unmounted = true
     window.removeEventListener('scroll', updateActive)
     releaseLock()
-    observer?.disconnect()
-    observer = null
   })
 
-  return { activeId, goTo, start, refresh }
+  return { activeId, goTo, start }
 }

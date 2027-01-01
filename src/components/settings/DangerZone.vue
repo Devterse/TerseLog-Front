@@ -6,9 +6,9 @@ import { authApi } from '@/api/auth'
 import { oauthApi } from '@/api/oauth'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
+import SettingsSection from '@/components/settings/SettingsSection.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
@@ -101,47 +101,20 @@ async function handleWithdraw() {
 </script>
 
 <template>
-  <!-- 세션 -->
-  <BaseCard
-    id="settings-session"
-    as="section"
-    tabindex="-1"
-    aria-labelledby="settings-session-title"
-    class="flex scroll-mt-28 flex-wrap items-center justify-between gap-3 outline-none"
-  >
-    <div class="min-w-0 flex-1 basis-60">
-      <h2 id="settings-session-title" class="text-[15px] font-semibold tracking-tight text-fg">
-        모든 기기에서 로그아웃
-      </h2>
-      <p class="mt-0.5 text-[13px] leading-relaxed text-muted">
-        다른 브라우저나 기기를 포함해 로그인된 모든 세션을 즉시 종료합니다.
-      </p>
-    </div>
+  <SettingsSection id="settings-session" title="모든 기기에서 로그아웃">
+    <template #description>다른 브라우저나 기기를 포함해 로그인된 모든 세션을 즉시 종료합니다.</template>
     <BaseButton variant="secondary" :loading="loggingOutAll" @click="handleLogoutAll">
       <LogOut :size="14" aria-hidden="true" />
       {{ loggingOutAll ? '처리 중...' : '모든 기기 로그아웃' }}
     </BaseButton>
-  </BaseCard>
+  </SettingsSection>
 
-  <!-- 회원 탈퇴(위험 영역) -->
-  <BaseCard
-    as="section"
-    variant="danger"
-    id="settings-withdraw"
-    tabindex="-1"
-    aria-labelledby="settings-withdraw-title"
-    class="flex scroll-mt-28 flex-wrap items-center justify-between gap-3 outline-none"
-  >
-    <div class="min-w-0 flex-1 basis-60">
-      <h2 id="settings-withdraw-title" class="text-[15px] font-semibold tracking-tight text-danger">
-        회원 탈퇴
-      </h2>
-      <p class="mt-0.5 text-[13px] leading-relaxed text-muted">
-        계정 정보는 익명화되고 임시저장한 글, 나만 보기 글, 일정은 지워져 복구할 수 없으며, 공개한 글·댓글은 "탈퇴한 회원"으로 남습니다.
-      </p>
-    </div>
+  <SettingsSection id="settings-withdraw" title="회원 탈퇴" danger>
+    <template #description>
+      계정 정보는 익명화되고 임시저장한 글, 나만 보기 글, 일정은 지워져 복구할 수 없으며, 공개한 글·댓글은 "탈퇴한 회원"으로 남습니다.
+    </template>
     <BaseButton variant="danger" @click="openWithdraw">회원 탈퇴</BaseButton>
-  </BaseCard>
+  </SettingsSection>
 
   <BaseModal
     :open="withdrawOpen"

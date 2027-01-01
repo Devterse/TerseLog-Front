@@ -39,7 +39,7 @@ npm run build        # vue-tsc -b && vite build → dist/
 src/
   api/        도메인별 API 모듈(auth, user, board, post, draft, comment, image, oauth, schedule, notification) + client.ts(axios, 인터셉터)
   types/api.ts  백엔드 요청/응답 DTO의 TS 미러 (단일 파일)
-  stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), notification(일정 알림 목록과 읽지 않은 수), theme, toast
+  stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), notification(일정 알림 목록과 읽지 않은 수), settings(설정 창이 열렸는지와 고른 항목), theme, toast
   router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize(). 메인페이지 `/`는 로그인해야 열리고 게시판·글 주소는 공개), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
   views/      라우트 단위 화면
   components/ 재사용 UI(CommentSection, MarkdownBody(마크다운 본문과 코드 복사 버튼), MarkdownEditor, PaginationBar, ToastContainer)
@@ -50,12 +50,12 @@ src/
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
     editor/   글쓰기 화면 조각(EditorToolbar, UploadedImageList, VisibilityPicker(모두에게 공개·나만 보기))
     home/     메인페이지 조각(HomeSearch(검색창), HomePostItem(글 한 줄), KeywordText(찾은 말 표시))
-    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·SiteMenu(홈과 게시판)·AccountMenu(설정·일정·알림·관리자·테마·로그아웃)·AccountSheet(휴대폰에서 왼쪽 위 사용자를 누르면 올라오는 같은 메뉴)·UnreadDot(읽지 않은 알림 점), NotificationPanel(알림 창. 내용은 NotificationList). 라우트 meta `noMenu`(로그인·가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)면 App이 그리지 않는다)
+    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바. 줄이면 아이콘만 남고 기억한다), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·SiteMenu(홈과 게시판)·MenuTip(줄인 사이드바에서 아이콘 옆에 뜨는 이름)·AccountMenu(맨 아래 사용자를 누르면 뜨는 내 메뉴)·AccountSheet(휴대폰에서 왼쪽 위 사용자를 누르면 올라오는 같은 메뉴. 항목은 useAccountMenu), NotificationBell(오른쪽 위 종과 읽지 않은 수), NotificationPanel(알림 창. 내용은 NotificationList). 라우트 meta `noMenu`(로그인·가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)면 App이 그리지 않는다)
     post/     글 화면 조각(PostToc(목차), PostNav(이전 글·다음 글))
     schedule/ 일정 화면 조각(MonthCalendar(달력), DayAgenda(고른 날의 일정), UpcomingList(다가오는 일정), ScheduleModal(추가·수정 창), ReminderPicker(알림 시간 고르기))
-    settings/ 설정 화면 폼(SettingsSection(제목·설명·오류가 있는 카드), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), ScheduleAlertForm(일정 알림 켜고 끄기), DangerZone(모든 기기 로그아웃·탈퇴))
-  composables/ useAccountActions(테마 전환과 로그아웃), useCalendar(일정 화면의 달·고른 날·조회), useNotificationPolling(1분마다 읽지 않은 알림 확인), useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), useScrollSpy(섹션 메뉴·글 목차 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), usePrivateImages(공개되지 않은 이미지를 토큰을 붙여 받아 보여 준다), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
-  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown·extractHeadings), highlight(코드 색. 언어를 더하려면 여기에 등록), validation(LIMITS·입력 검증·안내 문구), date, calendar(일정의 날짜 계산. 한국 시간), reminder(알림 시간 이름), oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영), keyword(찾은 말로 글 나누기), pageQuery(주소의 페이지 번호)
+    settings/ 설정 창(SettingsDialog(보던 화면 위에 뜨는 창과 항목 목록. `/settings`로 와도 메인페이지 위에 열린다), SettingsSection(제목·설명·오류가 있는 한 묶음), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), ScheduleAlertForm(일정 알림 켜고 끄기), DangerZone(모든 기기 로그아웃·탈퇴))
+  composables/ useAccountMenu(내 메뉴의 항목과 로그아웃), useCalendar(일정 화면의 달·고른 날·조회), useNotificationPolling(1분마다 읽지 않은 알림 확인), useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), usePopover(버튼 옆에 뜨는 창의 포커스와 닫기), useScrollSpy(글 목차 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), usePrivateImages(공개되지 않은 이미지를 토큰을 붙여 받아 보여 준다), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 확인)
+  utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown·extractHeadings), highlight(코드 색. 언어를 더하려면 여기에 등록), validation(LIMITS·입력 검증·안내 문구), date, calendar(일정의 날짜 계산. 한국 시간), reminder(알림 시간 이름), oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영), keyword(찾은 말로 글 나누기), pageQuery(주소의 페이지 번호), storage(브라우저에 남기는 화면 취향)
   test/       테스트 도우미(fakeApi), 소스 검사(sourceConvention.test.ts), 배포 설정 검사(deployConfig.test.ts). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```
 `worker/`(src 밖): Cloudflare에서 실행되는 코드. `/posts/*`·`/boards/*`의 HTML에 공유 미리보기 정보를 넣고 `/sitemap.xml`을 만든다. API가 실패해도 원래 화면을 그대로 줘야 하고, 서버 문자열은 `escapeHtml`을 거친다. `src`에서는 타입만 가져온다. 동작과 한도는 `docs/deploy.md` "공유 미리보기와 검색".
@@ -82,7 +82,7 @@ src/
 - 서버 문자열은 모두 신뢰할 수 없는 원문이다. 기본은 `{{ }}` 보간.
 - `v-html`은 **`renderSafeMarkdown()`의 결과에만** 쓴다(`MarkdownBody` 한 곳. 글·미리보기는 이 컴포넌트를 쓴다). markdown-it `html: false`와 DOMPurify를 끄거나 우회하지 않는다.
 - 사용자 입력 URL을 `href`/`src`에 바인딩할 때는 `http(s):`·상대 경로만 허용한다(`javascript:` 차단).
-- Access Token은 **Pinia 메모리에만** 둔다. `localStorage`·`sessionStorage`·쿠키에 토큰·개인정보를 저장하지 않는다(현재 localStorage는 테마만). Refresh Token은 HttpOnly 쿠키이므로 JS로 다루지 않는다.
+- Access Token은 **Pinia 메모리에만** 둔다. `localStorage`·`sessionStorage`·쿠키에 토큰·개인정보를 저장하지 않는다(현재 localStorage는 테마와 사이드바 줄임만, `utils/storage`로). Refresh Token은 HttpOnly 쿠키이므로 JS로 다루지 않는다.
 - 배포 보안 헤더는 `public/_headers`다. 외부 스크립트·스타일·글꼴·API 주소를 추가하면 여기에도 넣고, `index.html`에 인라인 스크립트를 쓰지 않는다(CSP가 막는다. `src/test/deployConfig.test.ts`가 일부를 확인). `script-src`에 `unsafe-inline`·`unsafe-eval`을 넣지 않는다.
 - 라우트 가드·`canWriteToBoard`·`canManageResource`는 **UX용**이다. 권한의 최종 판단은 서버이며, 403/401 응답도 화면에서 처리한다.
 
@@ -107,7 +107,7 @@ src/
 - 디자인은 "Midnight"(미니멀 다크, 바탕 위에 둥근 카드). **기본 테마는 다크**(저장값이 없으면 시스템 설정과 무관하게 다크), 라이트는 같은 구조로 옅은 회색 바탕에 흰 카드.
 - 색은 `main.css`의 **시맨틱 토큰**만 쓴다: `canvas`·`elevated`·`surface`·`surface-2`·`line`·`line-strong`·`fg`·`fg-2`·`muted`·`subtle`·`accent`·`on-accent`(주요 버튼 글씨)·`danger`·`success`·`warning`·`danger-solid`·`on-danger`·`scrim`(모달 오버레이) (`bg-canvas`, `border-line`, `text-muted`, `bg-danger/8` 처럼 투명도 수식어 가능). 토큰은 라이트·다크가 자동 전환되므로 `dark:` 짝이 필요 없다. 원시 팔레트 클래스(`slate-*`, `indigo-*`, `bg-white`, 하드코딩 hex)·인라인 style 색은 쓰지 않는다. 라이트·다크 둘 다 확인한다.
 - 공용 유틸 클래스: `.text-gradient`(큰 제목), `.title-auth`(인증 화면 h1: 그라데이션 26px), `.glass`(휴대폰 위쪽 줄), `.thin-scroll`/`.no-scrollbar`(스크롤 영역), `.prose`(마크다운 본문 — 토큰 색이 플러그인 색보다 우선). 폰트는 `font-sans`(Inter + Pretendard), 숫자·코드·메타는 `font-mono`(JetBrains Mono).
-- 제목 규칙: 게시판 h1은 그라데이션 없이 `text-[28px] sm:text-[34px] font-bold`, 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)은 `AuthCard`로 그리고 h1은 `.title-auth`, 콘솔형 화면(관리자·설정) h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
+- 제목 규칙: 게시판 h1은 그라데이션 없이 `text-[28px] sm:text-[34px] font-bold`, 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)은 `AuthCard`로 그리고 h1은 `.title-auth`, 관리자 화면 h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
 - base 변형으로 해결한다: 빨간 글자 버튼은 `BaseButton variant="danger-ghost"`(투명)/`"danger-outline"`(테두리), 입력 옆 버튼은 `size="field"`(40px), select는 `BaseSelect`, 카드 안 빈 상태는 `EmptyState size="sm"`, 카드 안 페이지 바는 `PaginationBar compact`. important(`!`)로 base 모양을 덮어쓰지 않는다.
 - 아바타는 `BaseAvatar`(이름 첫 글자, 중립 원, 색 그라데이션 없음)를 쓴다. 크기는 `size` prop으로 고른다.
 - 모바일(≤640px)에서 가로 스크롤이 생기지 않게 한다. 아이콘 버튼에는 `aria-label`.

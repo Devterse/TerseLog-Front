@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import NotificationList from '@/components/menu/NotificationList.vue'
+import { usePopover } from '@/composables/usePopover'
 import { useNotificationStore } from '@/stores/notification'
 import { useToastStore } from '@/stores/toast'
 import { getErrorMessage } from '@/utils/error'
 
-// 넓은 화면은 사이드바 오른쪽에 뜨는 창, 좁은 화면은 아래에서 올라오는 창이다
+// 넓은 화면은 오른쪽 위 종 아래에 뜨는 창, 좁은 화면은 아래에서 올라오는 창이다
 const PANEL_ID = 'notification-panel'
 const WIDE = '(min-width: 1024px)'
 
@@ -17,7 +18,6 @@ const notifications = useNotificationStore()
 const toast = useToastStore()
 const isWide = ref(false)
 const panelRef = ref<HTMLElement | null>(null)
-let previousFocus: HTMLElement | null = null
 
 async function readAll() {
   try {
@@ -27,39 +27,18 @@ async function readAll() {
   }
 }
 
-function onPointerDown(e: PointerEvent) {
-  const target = e.target as Element
-  // 종 버튼은 스스로 여닫는다
-  if (!panelRef.value?.contains(target) && !target.closest(`[aria-controls="${PANEL_ID}"]`)) notifications.close()
-}
-
-function onKeydown(e: KeyboardEvent) {
-  if (e.key !== 'Escape') return
-  notifications.close()
-  previousFocus?.focus()
-}
-
-function stopListening() {
-  document.removeEventListener('pointerdown', onPointerDown)
-  document.removeEventListener('keydown', onKeydown)
-}
+const { onShow, onHide } = usePopover(PANEL_ID, panelRef, notifications.close)
 
 watch(
   () => notifications.isOpen,
   async (open) => {
-    stopListening()
+    onHide()
     if (!open) return
     isWide.value = window.matchMedia(WIDE).matches
-    if (!isWide.value) return // BaseModal이 포커스와 닫기를 맡는다
-    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeydown)
-    await nextTick()
-    panelRef.value?.focus()
+    if (isWide.value) await onShow() // 좁은 화면은 BaseModal이 포커스와 닫기를 맡는다
   },
 )
 watch(() => route.fullPath, () => notifications.close())
-onBeforeUnmount(stopListening)
 </script>
 
 <template>
@@ -69,7 +48,7 @@ onBeforeUnmount(stopListening)
     ref="panelRef"
     tabindex="-1"
     aria-labelledby="notification-title"
-    class="fixed bottom-5 left-[312px] z-40 w-[380px] rounded-[28px] border border-line-strong bg-elevated px-3 pt-5 pb-3 shadow-overlay outline-none"
+    class="fixed top-14 right-5 z-40 w-[380px] rounded-[28px] border border-line-strong bg-elevated px-3 pt-5 pb-3 shadow-overlay outline-none"
   >
     <div class="mb-3 flex items-center justify-between px-3.5">
       <h2 id="notification-title" class="text-lg font-bold text-fg">알림</h2>

@@ -59,6 +59,12 @@ async function open(path: string) {
 const path = () => router.currentRoute.value.path
 const title = () => app.get<HTMLInputElement>('#post-title')
 
+async function clickLogout() {
+  await app.get('[aria-label="내 메뉴"]').trigger('click')
+  await app.findAll('button').find((b) => b.text() === '로그아웃')!.trigger('click')
+  await flushPromises()
+}
+
 // 새로고침·탭 닫기. 브라우저가 확인 창을 띄우면 true
 function reloadAsks() {
   const event = new Event('beforeunload', { cancelable: true })
@@ -125,8 +131,7 @@ describe('쓰던 글을 두고 떠날 때', () => {
     await open('/boards/1/write')
     await title().setValue('쓰던 제목')
 
-    await app.get('[aria-label="로그아웃"]').trigger('click')
-    await flushPromises()
+    await clickLogout()
 
     expect(api.count(LOGOUT)).toBe(0)
     expect(useAuthStore().isAuthenticated).toBe(true)
@@ -139,15 +144,13 @@ describe('로그아웃 요청이 실패할 때', () => {
     api.on(LOGOUT, () => ({ status: 503, message: '잠시 후 다시 시도해 주세요.' }))
     await open('/boards/1')
 
-    await app.get('[aria-label="로그아웃"]').trigger('click')
-    await flushPromises()
+    await clickLogout()
 
     expect(useAuthStore().isAuthenticated).toBe(true)
     expect(useToastStore().items.map((t) => t.type)).toEqual(['error'])
 
     api.on(LOGOUT, () => ({}))
-    await app.get('[aria-label="로그아웃"]').trigger('click')
-    await flushPromises()
+    await clickLogout()
 
     expect(useAuthStore().isAuthenticated).toBe(false)
   })
