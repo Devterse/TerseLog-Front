@@ -3,7 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
-import { createFakeApi, deferred } from '@/test/fakeApi'
+import { useAuthStore } from '@/stores/auth'
+import { useBoardStore } from '@/stores/board'
+import { createFakeApi, deferred, makeUser } from '@/test/fakeApi'
 import type { PostSummaryResponse } from '@/types/api'
 
 const POSTS = 'GET /api/v1/posts'
@@ -45,6 +47,7 @@ async function open(path: string) {
     routes: [
       { path: '/', name: 'home', component: HomeView },
       { path: '/posts/:postId', name: 'post-detail', component: { render: () => '글 화면' } },
+      { path: '/boards/:boardId(\\d+)?/write', name: 'post-create', component: { render: () => '글쓰기 화면' } },
     ],
   })
   await router.push(path)
@@ -62,6 +65,19 @@ async function search(view: View, word: string) {
 }
 
 describe('메인페이지', () => {
+  it.each([
+    ['USER', true],
+    ['ADMIN', false],
+  ] as const)('쓸 수 있는 게시판이 있을 때만 글쓰기 버튼이 있다(%s 게시판)', async (writePermission, shown) => {
+    serve([])
+    api.on('GET /api/v1/boards', () => ({ data: [{ ...post(1).board, writePermission }] }))
+    await useBoardStore().fetchBoards()
+    Object.assign(useAuthStore(), { accessToken: 'token', user: makeUser() })
+    const { view } = await open('/')
+
+    expect(view.findAll('a').some((a) => a.text() === '글쓰기' && a.attributes('href') === '/boards/write')).toBe(shown)
+  })
+
   it('방금 올라온 글 5개를 청하고, 어느 게시판 글인지 보여준다', async () => {
     serve([])
     const { view } = await open('/')

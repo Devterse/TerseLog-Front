@@ -47,10 +47,12 @@ const uploading = ref(false)
 // 보기 모드는 상단 바에서 바꾸고 MarkdownEditor에 넘긴다
 const viewMode = ref<ViewMode>('split')
 // "분할"은 md(768px) 이상에서만 보인다. 모바일 폭에서 분할이 선택돼 있으면 작성으로 바꿔 선택 표시가 사라지지 않게 한다
+// 휴대폰에서 상단 바가 한 줄에 들어가게 좌우 여백을 줄인다
+const NARROW_TAB = 'max-sm:px-2 max-[379px]:px-1.5'
 const VIEW_OPTIONS: readonly { value: ViewMode; label: string; class?: string }[] = [
-  { value: 'write', label: '작성' },
+  { value: 'write', label: '작성', class: NARROW_TAB },
   { value: 'split', label: '분할', class: 'hidden md:inline-block' },
-  { value: 'preview', label: '미리보기' },
+  { value: 'preview', label: '미리보기', class: NARROW_TAB },
 ]
 let desktopQuery: MediaQueryList | null = null
 function syncViewModeToWidth() {
@@ -166,6 +168,12 @@ async function openDraft(id: number, isLatest: () => boolean) {
 
 function openNewPost() {
   void loadDrafts()
+  // 메인페이지에서 오면 게시판이 정해지지 않았다. 쓸 수 있는 곳이 하나뿐일 때만 미리 골라 둔다
+  if (!route.params.boardId) {
+    const [only, ...others] = selectableBoards.value
+    fillForm({ boardId: only && others.length === 0 ? only.id : 0, title: '', content: '', visibility: 'PUBLIC' })
+    return
+  }
   const board = boardStore.getById(Number(route.params.boardId))
   if (!board) {
     loadError.value = '존재하지 않는 게시판입니다.'
@@ -309,17 +317,17 @@ watch(
     </div>
 
     <form v-else class="pb-24" @submit.prevent="handleSubmit">
-      <!-- 상단 바: 돌아가기 · 게시판 선택 · 보기 모드(작성/분할/미리보기) · 저장. 넓은 화면은 오른쪽 위 종 자리를 비운다. 보기 모드는 MarkdownEditor에 넘긴다 -->
+      <!-- 상단 바: 돌아가기 · 게시판 선택 · 보기 모드(작성/분할/미리보기) · 저장. 넓은 화면은 오른쪽 위 종 자리를 비우고, 휴대폰은 돌아가기 없이 한 줄에 다 보인다. 보기 모드는 MarkdownEditor에 넘긴다 -->
       <div class="border-b border-line">
         <div
-          class="mx-auto flex min-h-14 max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 lg:pr-20"
+          class="mx-auto flex min-h-14 max-w-[1200px] items-center justify-between gap-1.5 px-3 py-2.5 max-[379px]:gap-1 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:px-6 lg:pr-20"
         >
-          <div class="flex min-w-0 flex-wrap items-center gap-2.5">
-            <IconButton label="돌아가기" size="lg" @click="goBack">
+          <div class="flex min-w-0 items-center gap-2.5 max-sm:flex-1 sm:flex-wrap">
+            <IconButton label="돌아가기" size="lg" class="max-sm:hidden" @click="goBack">
               <ChevronLeft :size="17" />
             </IconButton>
             <h1 class="sr-only">{{ isEditMode ? '게시글 수정' : '새 게시글 작성' }}</h1>
-            <span class="shrink-0 text-sm text-muted" aria-hidden="true">게시판</span>
+            <span class="shrink-0 text-sm text-muted max-sm:hidden" aria-hidden="true">게시판</span>
             <BaseSelect
               id="post-board"
               v-model="form.boardId"
@@ -327,7 +335,8 @@ watch(
               hide-label
               size="sm"
               :error="fieldErrors.boardId"
-              class="min-w-0 max-w-[12rem]"
+              hide-error
+              class="min-w-0 max-w-[12rem] max-sm:flex-1"
             >
               <option v-if="!form.boardId" :value="0" disabled>게시판 선택</option>
               <option v-for="board in selectableBoards" :key="board.id" :value="board.id">
@@ -336,19 +345,22 @@ watch(
             </BaseSelect>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex shrink-0 items-center gap-1.5 max-[379px]:gap-1 sm:flex-wrap sm:gap-3">
             <SegmentedControl v-model="viewMode" :options="VIEW_OPTIONS" label="보기 방식" variant="boxed" />
-            <BaseButton v-if="!isEditMode" variant="secondary" :disabled="savingDraft || submitting" @click="handleSaveDraft">
+            <BaseButton v-if="!isEditMode" variant="secondary" class="max-sm:px-2.5 max-[379px]:px-2" :disabled="savingDraft || submitting" @click="handleSaveDraft">
               임시저장
             </BaseButton>
-            <BaseButton type="submit" :loading="submitting || uploading">
+            <BaseButton type="submit" class="max-sm:px-2.5 max-[379px]:px-2" :loading="submitting || uploading">
               {{ submitLabel }}
             </BaseButton>
           </div>
         </div>
+        <p v-if="fieldErrors.boardId" class="mx-auto max-w-[1200px] px-4 pb-2.5 text-xs text-danger sm:px-6" aria-hidden="true">
+          {{ fieldErrors.boardId }}
+        </p>
       </div>
 
-      <div class="mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 sm:pt-12">
+      <div class="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 sm:pt-12">
         <div v-if="!isEditMode" class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
           <p :class="draftError ? 'text-danger' : 'text-subtle'">
             <template v-if="savingDraft">임시저장 중...</template>
@@ -368,24 +380,22 @@ watch(
         <AlertBox v-if="formError" class="mb-6">{{ formError }}</AlertBox>
 
         <div class="mb-6">
-          <label for="post-title" class="sr-only">제목</label>
+          <div class="mb-2 flex items-center justify-between gap-3">
+            <label for="post-title" class="text-sm font-semibold text-fg">제목</label>
+            <span class="font-mono text-xs text-subtle">{{ form.title.trim().length }} / {{ LIMITS.POST_TITLE_MAX }}</span>
+          </div>
           <input
             id="post-title"
             v-model="form.title"
             type="text"
             :maxlength="LIMITS.POST_TITLE_MAX"
-            placeholder="제목"
+            placeholder="제목을 입력하세요"
             :aria-invalid="fieldErrors.title ? true : undefined"
-            aria-describedby="post-title-msg"
-            class="w-full border-b bg-transparent pb-2 text-[26px] leading-tight font-semibold tracking-[-0.04em] text-fg outline-none transition-colors placeholder:text-subtle sm:text-[32px]"
-            :class="fieldErrors.title ? 'border-danger' : 'border-transparent focus:border-line-strong'"
+            :aria-describedby="fieldErrors.title ? 'post-title-msg' : undefined"
+            class="h-14 w-full rounded-2xl border bg-surface px-4 text-lg font-semibold tracking-[-0.02em] text-fg outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-subtle focus:ring-3"
+            :class="fieldErrors.title ? 'border-danger focus:ring-danger/15' : 'border-line-strong focus:border-accent/55 focus:ring-accent/15'"
           />
-          <div id="post-title-msg" class="mt-1.5 flex items-start justify-between gap-3 text-xs">
-            <p class="text-danger">{{ fieldErrors.title }}</p>
-            <span class="shrink-0 font-mono text-subtle">
-              {{ form.title.trim().length }} / {{ LIMITS.POST_TITLE_MAX }}
-            </span>
-          </div>
+          <p v-if="fieldErrors.title" id="post-title-msg" class="mt-1.5 text-xs text-danger">{{ fieldErrors.title }}</p>
         </div>
 
         <VisibilityPicker v-if="canChangeVisibility" v-model="form.visibility" class="mb-6" />

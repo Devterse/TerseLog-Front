@@ -116,7 +116,7 @@ describe('사이드바', () => {
     login('USER')
     await open('/')
     await accountButton().trigger('click')
-    expect(labels(accountPanel())).toEqual(['일정 관리', '알림 설정', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
+    expect(labels(accountPanel())).toEqual(['일정 관리', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
 
     login('ADMIN')
     await flushPromises()
@@ -143,22 +143,28 @@ describe('사이드바', () => {
     expect(accountPanel()).toBeNull()
   })
 
-  it('화면 모양은 메뉴를 열어 둔 채 바꾸고, 알림 설정은 메뉴를 닫고 설정 창의 알림을 연다', async () => {
+  it('화면 모양은 메뉴를 열어 둔 채 바꾸고, 설정은 메뉴를 닫고 보던 화면 위에 연다', async () => {
     login('USER')
     await open('/boards/2')
     await accountButton().trigger('click')
     await clickRow(accountPanel(), '화면 모양')
     expect(accountPanel()!.textContent).toContain('밝게')
 
-    await clickRow(accountPanel(), '알림 설정')
+    await clickRow(accountPanel(), '설정')
 
     expect(accountPanel()).toBeNull()
-    expect(useSettingsStore()).toMatchObject({ isOpen: true, section: 'alert' })
+    expect(useSettingsStore()).toMatchObject({ isOpen: true, section: null })
     expect(router.currentRoute.value.path).toBe('/boards/2')
   })
 })
 
 describe('휴대폰 메뉴', () => {
+  async function openAccount() {
+    await openSheet()
+    sheet()!.querySelector<HTMLElement>('[aria-label="내 메뉴"]')!.click()
+    await flushPromises()
+  }
+
   it('게시판을 고르면 이동하고 닫힌다', async () => {
     await open('/')
     expect(sheet()).toBeNull()
@@ -179,19 +185,18 @@ describe('휴대폰 메뉴', () => {
     expect(sheet()).toBeNull()
   })
 
-  it('로그인하면 왼쪽 사용자를 눌러 내 메뉴를 연다. 관리자는 관리자에게만 보인다', async () => {
+  it('로그인하면 메뉴 맨 아래 사용자를 눌러 내 메뉴를 연다. 관리자는 관리자에게만 보인다', async () => {
     login('USER')
     await open('/')
-    const account = () => app.get('header [aria-label="내 메뉴"]').trigger('click')
-    await account()
-    expect(labels(sheet())).toEqual(['일정 관리', '알림 설정', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
+    await openAccount()
+    expect(labels(sheet())).toEqual(['일정 관리', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
 
     await clickInSheet('일정 관리')
     expect(router.currentRoute.value.path).toBe('/schedule')
     expect(sheet()).toBeNull()
 
     login('ADMIN')
-    await account()
+    await openAccount()
     expect(labels(sheet())).toContain('관리자')
 
     await clickRow(sheet(), '설정')
@@ -199,10 +204,25 @@ describe('휴대폰 메뉴', () => {
     expect(useSettingsStore().isOpen).toBe(true)
   })
 
+  it('내 메뉴에서 돌아가거나 닫았다 열면 게시판이 보인다', async () => {
+    login('USER')
+    await open('/')
+    await openAccount()
+    sheet()!.querySelector<HTMLElement>('[aria-label="메뉴로 돌아가기"]')!.click()
+    await flushPromises()
+    expect(sheet()!.textContent).toContain('여행')
+
+    sheet()!.querySelector<HTMLElement>('[aria-label="내 메뉴"]')!.click()
+    await flushPromises()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await openSheet()
+    expect(sheet()!.textContent).toContain('여행')
+  })
+
   it('로그인하지 않으면 사용자 버튼이 없고 메뉴에 로그인이 있다', async () => {
     await open('/')
-    expect(app.find('header [aria-label="내 메뉴"]').exists()).toBe(false)
     await openSheet()
+    expect(sheet()!.querySelector('[aria-label="내 메뉴"]')).toBeNull()
 
     await clickInSheet('로그인')
 

@@ -1,6 +1,6 @@
 import { computed, type Component } from 'vue'
 import { isNavigationFailure, NavigationFailureType, useRouter } from 'vue-router'
-import { Bell, CalendarDays, LogOut, Moon, Settings, Shield } from '@lucide/vue'
+import { CalendarDays, LogOut, Moon, Settings, Shield } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSettingsStore } from '@/stores/settings'
 import { useThemeStore } from '@/stores/theme'
@@ -45,7 +45,6 @@ export function useAccountMenu() {
   const groups = computed<AccountMenuRow[][]>(() => [
     [{ label: '일정 관리', icon: CalendarDays, to: '/schedule' }],
     [
-      { label: '알림 설정', icon: Bell, action: () => settings.open('alert') },
       { label: '설정', icon: Settings, action: () => settings.open() },
       ...(auth.isAdmin ? [{ label: '관리자', icon: Shield, to: '/admin' }] : []),
       { label: '화면 모양', icon: Moon, action: theme.toggle, note: isDark.value ? '어둡게' : '밝게', stay: true },
