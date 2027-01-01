@@ -37,9 +37,9 @@ npm run build        # vue-tsc -b && vite build → dist/
 ## 구조
 ```
 src/
-  api/        도메인별 API 모듈(auth, user, board, post, draft, comment, image, oauth, schedule, notification) + client.ts(axios, 인터셉터)
+  api/        도메인별 API 모듈(auth, user, board, post, draft, comment, image, oauth, schedule, alert) + client.ts(axios, 인터셉터)
   types/api.ts  백엔드 요청/응답 DTO의 TS 미러 (단일 파일)
-  stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), notification(일정 알림 목록과 읽지 않은 수), settings(설정 창이 열렸는지와 고른 항목), theme, toast
+  stores/     auth(토큰·사용자·권한 판단), board(게시판 목록 캐시), alert(알림 목록과 읽지 않은 수), settings(설정 창이 열렸는지와 고른 항목), theme, toast
   router/     라우트 + 전역 가드(requiresAuth / requiresAdmin / guestOnly, 최초 진입 시 auth.initialize(). 메인페이지 `/`는 로그인해야 열리고 게시판·글 주소는 공개), staleChunk(새 배포로 화면 파일이 없어진 옛 탭을 새 버전으로 다시 연다)
   views/      라우트 단위 화면
   components/ 재사용 UI(CommentSection, MarkdownBody(마크다운 본문과 코드 복사 버튼), MarkdownEditor, PaginationBar, ToastContainer)
@@ -50,11 +50,11 @@ src/
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
     editor/   글쓰기 화면 조각(EditorToolbar, UploadedImageList, VisibilityPicker(모두에게 공개·나만 보기))
     home/     메인페이지 조각(HomeSearch(검색창), HomePostItem(글 한 줄), KeywordText(찾은 말 표시))
-    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바. 줄이면 아이콘만 남고 기억한다), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·SiteMenu(홈과 게시판)·MenuTip(줄인 사이드바에서 아이콘 옆에 뜨는 이름)·AccountMenu(맨 아래 사용자를 누르면 뜨는 내 메뉴)·AccountSheet(휴대폰에서 메뉴 맨 아래 사용자를 누르면 같은 창에 나오는 내 메뉴. 항목은 useAccountMenu), NotificationBell(오른쪽 위 종과 읽지 않은 수), NotificationPanel(알림 창. 내용은 NotificationList). 라우트 meta `noMenu`(로그인·가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)면 App이 그리지 않는다)
+    menu/     사이트 메뉴(AppSidebar(1024px부터 왼쪽 사이드바. 줄이면 아이콘만 남고 기억한다), MobileMenu(그보다 좁으면 위쪽 줄과 아래에서 올라오는 메뉴), 둘이 함께 쓰는 AppLogo·SiteMenu(홈과 게시판)·MenuTip(줄인 사이드바에서 아이콘 옆에 뜨는 이름)·AccountMenu(맨 아래 사용자를 누르면 뜨는 내 메뉴)·AccountSheet(휴대폰에서 메뉴 맨 아래 사용자를 누르면 같은 창에 나오는 내 메뉴. 항목은 useAccountMenu), AlertBell(오른쪽 위 종과 읽지 않은 수), AlertPanel(알림 창. 내용은 AlertList). 라우트 meta `noMenu`(로그인·가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)면 App이 그리지 않는다)
     post/     글 화면 조각(PostToc(목차), PostNav(이전 글·다음 글))
     schedule/ 일정 화면 조각(MonthCalendar(달력), DayAgenda(고른 날의 일정), UpcomingList(다가오는 일정), ScheduleModal(추가·수정 창), ReminderPicker(알림 시간 고르기))
     settings/ 설정 창(SettingsDialog(보던 화면 위에 뜨는 창과 항목 목록. `/settings`로 와도 메인페이지 위에 열린다), SettingsSection(제목·설명·오류가 있는 한 묶음), AccountForm, NicknameForm, PasswordForm, PasswordSetup(비밀번호가 없는 회원용), ScheduleAlertForm(일정 알림 켜고 끄기), DangerZone(모든 기기 로그아웃·탈퇴))
-  composables/ useAccountMenu(내 메뉴의 항목과 로그아웃), useCalendar(일정 화면의 달·고른 날·조회), useNotificationPolling(1분마다 읽지 않은 알림 확인), useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), usePopover(버튼 옆에 뜨는 창의 포커스와 닫기), useScrollSpy(글 목차 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), usePrivateImages(공개되지 않은 이미지를 토큰을 붙여 받아 보여 준다), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 저장하거나 확인)
+  composables/ useAccountMenu(내 메뉴의 항목과 로그아웃), useCalendar(일정 화면의 달·고른 날·조회), useAlertPolling(1분마다 읽지 않은 알림 확인), useRequest(조회 상태), useSubmit(제출 상태·필드 오류), useBoardQuery(게시판 목록 검색·정렬·페이지 ↔ URL 쿼리), useReadProgress(읽기 진행률), usePopover(버튼 옆에 뜨는 창의 포커스와 닫기), useScrollSpy(글 목차 활성 표시), useUserForm(설정 폼 입력값 ↔ auth.user, 고친 칸 유지), useComments(댓글·답글 조회와 등록·수정·삭제), usePostDraft(새 글의 임시저장·자동 저장. 저장 요청은 한 번에 하나), usePrivateImages(공개되지 않은 이미지를 토큰을 붙여 받아 보여 준다), useUnsavedGuard(저장하지 않은 내용이 있으면 떠나기 전에 저장하거나 확인)
   utils/      env(API_BASE_URL), error(ApiError·normalizeApiError·getErrorMessage), markdown(renderSafeMarkdown·extractHeadings), highlight(코드 색. 언어를 더하려면 여기에 등록), validation(LIMITS·입력 검증·안내 문구), date, calendar(일정의 날짜 계산. 한국 시간), reminder(알림 시간 이름), oauth(구글·GitHub 화면으로 이동·복귀), safeRedirect(같은 사이트 경로만 허용), pageTitle(탭 제목), avatar(avatarInitial), latestCall(마지막 호출만 반영), keyword(찾은 말로 글 나누기), pageQuery(주소의 페이지 번호), storage(브라우저에 남기는 화면 취향)
   test/       테스트 도우미(fakeApi), 소스 검사(sourceConvention.test.ts), 배포 설정 검사(deployConfig.test.ts). 테스트 파일은 대상 옆에 `*.test.ts`로 둔다
 ```

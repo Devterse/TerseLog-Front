@@ -5,15 +5,15 @@ import ToastContainer from '@/components/ToastContainer.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import AppSidebar from '@/components/menu/AppSidebar.vue'
 import MobileMenu from '@/components/menu/MobileMenu.vue'
-import NotificationBell from '@/components/menu/NotificationBell.vue'
-import NotificationPanel from '@/components/menu/NotificationPanel.vue'
+import AlertBell from '@/components/menu/AlertBell.vue'
+import AlertPanel from '@/components/menu/AlertPanel.vue'
 import SettingsDialog from '@/components/settings/SettingsDialog.vue'
-import { useNotificationPolling } from '@/composables/useNotificationPolling'
+import { useAlertPolling } from '@/composables/useAlertPolling'
 import { useBoardStore } from '@/stores/board'
 
 const route = useRoute()
 const boardStore = useBoardStore()
-useNotificationPolling()
+useAlertPolling()
 
 // 첫 화면은 세션 복원이 끝나야 열린다. 그동안 본문이 비어 보이지 않게 하되, 금방 끝나면 깜빡이지 않게 늦게 표시한다
 const LOADING_DELAY_MS = 300
@@ -38,7 +38,7 @@ onMounted(() => {
     <template v-if="showMenu">
       <MobileMenu />
       <AppSidebar />
-      <NotificationPanel />
+      <AlertPanel />
     </template>
     <div
       class="flex min-w-0 flex-1 flex-col lg:min-h-screen"
@@ -46,7 +46,7 @@ onMounted(() => {
     >
       <!-- 높이가 0이라 본문을 밀지 않는다. 좁은 화면의 종은 MobileMenu에 있다 -->
       <div v-if="showMenu" class="sticky top-0 z-30 hidden h-0 justify-end pr-5 lg:flex">
-        <NotificationBell class="mt-2" />
+        <AlertBell class="mt-2" />
       </div>
       <main class="flex-1">
         <LoadingState v-if="!opened && delayPassed" padding="lg" />

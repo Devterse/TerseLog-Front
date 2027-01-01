@@ -22,10 +22,3 @@ export function reminderSummary(reminders: ReminderLead[], allDay: boolean): str
   const labels = reminderOptions(allDay).filter((o) => reminders.includes(o.value)).map((o) => o.label)
   return labels.length > 0 ? `${labels.join(', ')} 알림` : ''
 }
-
-export const LEAD_MESSAGE: Record<ReminderLead, string> = {
-  DAY_OF: '오늘 일정이에요',
-  TEN_MINUTES: '10분 뒤에 시작해요',
-  ONE_HOUR: '1시간 뒤에 시작해요',
-  ONE_DAY: '하루 전이에요',
-}
