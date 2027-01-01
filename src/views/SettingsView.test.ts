@@ -8,6 +8,7 @@ import { createFakeApi, makeUser } from '@/test/fakeApi'
 
 const ME = 'GET /api/v1/users/me'
 const ACCOUNTS = 'GET /api/v1/auth/oauth/accounts'
+const ALERT = 'GET /api/v1/notifications/settings'
 const RESET = 'POST /api/v1/auth/password-reset'
 
 let pinia: Pinia
@@ -20,6 +21,7 @@ beforeEach(() => {
   setActivePinia(pinia)
   api = createFakeApi()
   api.on(ACCOUNTS, () => ({ data: ['GOOGLE'] }))
+  api.on(ALERT, () => ({ data: { site: true, email: true } }))
 })
 
 async function render(user: ReturnType<typeof makeUser>) {
@@ -62,5 +64,21 @@ describe('SettingsView', () => {
     expect(view.find('#set-account-pw').exists()).toBe(true)
     await button(view, '회원 탈퇴')!.trigger('click')
     expect(view.find('#withdraw-pw').exists()).toBe(true)
+  })
+
+  it('일정 알림을 끄면 나머지 값과 함께 바로 저장하고, 실패하면 켜진 채로 둔다', async () => {
+    const view = await render(makeUser())
+    const email = () => view.findAll('[role="switch"]')[1]
+    api.on('PUT /api/v1/notifications/settings', () => ({ status: 500 }))
+    await email().trigger('click')
+    await flushPromises()
+    expect(email().attributes('aria-checked')).toBe('true')
+
+    api.on('PUT /api/v1/notifications/settings', () => ({}))
+    await email().trigger('click')
+    await flushPromises()
+
+    expect(email().attributes('aria-checked')).toBe('false')
+    expect(api.requests.at(-1)!.body).toEqual({ site: true, email: false })
   })
 })

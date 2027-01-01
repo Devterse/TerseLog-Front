@@ -35,6 +35,7 @@ async function open(path: string) {
       { path: '/login', component: page },
       { path: '/settings', component: page },
       { path: '/admin', component: page },
+      { path: '/schedule', component: page },
     ],
   })
   await router.push(path)
@@ -104,5 +105,34 @@ describe('휴대폰 메뉴', () => {
     await clickInSheet('여행')
 
     expect(sheet()).toBeNull()
+  })
+
+  it('로그인하면 왼쪽 사용자를 눌러 일정·알림·설정 목록을 연다. 관리자는 관리자에게만 보인다', async () => {
+    const auth = useAuthStore()
+    auth.accessToken = 'token'
+    auth.user = makeUser({ roles: ['USER'] })
+    await open('/')
+    const account = () => app.get('header [aria-label="내 메뉴"]').trigger('click')
+    const rows = () => [...sheet()!.querySelectorAll('li')].map((li) => li.textContent?.trim())
+    await account()
+    expect(rows()).toEqual(['일정 관리', '알림', '설정', expect.stringContaining('화면 모양'), '로그아웃'])
+
+    await clickInSheet('일정 관리')
+    expect(router.currentRoute.value.path).toBe('/schedule')
+    expect(sheet()).toBeNull()
+
+    auth.user = makeUser({ roles: ['ADMIN'] })
+    await account()
+    expect(rows()).toContain('관리자')
+  })
+
+  it('로그인하지 않으면 사용자 버튼이 없고 메뉴에 로그인이 있다', async () => {
+    await open('/')
+    expect(app.find('header [aria-label="내 메뉴"]').exists()).toBe(false)
+    await openSheet()
+
+    await clickInSheet('로그인')
+
+    expect(router.currentRoute.value.path).toBe('/login')
   })
 })

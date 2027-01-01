@@ -280,3 +280,46 @@ export interface CommentEditRequest {
 export interface ImageResponse {
   url: string
 }
+
+// Schedule. 날짜(YYYY-MM-DD)와 시각(HH:mm)은 한국 시간이다
+export type ScheduleRepeat = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
+// DAY_OF는 종일 일정만, TEN_MINUTES·ONE_HOUR는 시각이 있는 일정만 고를 수 있다
+export type ReminderLead = 'DAY_OF' | 'TEN_MINUTES' | 'ONE_HOUR' | 'ONE_DAY'
+
+// 반복 일정은 열리는 날마다 하나씩 오고 id가 같다
+export interface ScheduleResponse {
+  id: number
+  title: string
+  memo: string
+  date: string
+  // 처음 열리는 날. 수정할 때는 이 값을 date로 보낸다
+  startDate: string
+  // null이면 종일
+  time: string | null
+  repeat: ScheduleRepeat
+  reminders: ReminderLead[]
+}
+
+export interface ScheduleSaveRequest {
+  title: string
+  memo: string
+  date: string
+  time: string | null
+  repeat: ScheduleRepeat
+  reminders: ReminderLead[]
+}
+
+export interface NotificationResponse {
+  id: number
+  title: string
+  date: string
+  time: string | null
+  lead: ReminderLead
+  read: boolean
+  createAt: string
+}
+
+export interface NotificationSetting {
+  site: boolean
+  email: boolean
+}
