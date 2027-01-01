@@ -33,6 +33,15 @@ describe('배포 설정', () => {
     for (const [, href] of styles) expect(directive('style-src')).toContain(new URL(href).origin)
   })
 
+  it('모든 주소를 검색에서 빼고, 로봇이 그 표시를 읽도록 robots.txt로 막지 않는다', () => {
+    const allPaths = headers.match(/^\/\*\n((?: {2}.+\n?)+)/m)?.[1]
+    const robots = readFileSync('public/robots.txt', 'utf8')
+
+    expect(allPaths).toContain('X-Robots-Tag: noindex')
+    expect(robots).not.toMatch(/^Disallow:[ \t]*\S/m)
+    expect(robots).not.toMatch(/^Sitemap:/m)
+  })
+
   it('공유 미리보기 코드가 화면과 같은 API 주소를 쓰고, 필요한 주소에서만 실행된다', () => {
     const apiUrl = readFileSync('.env.production', 'utf8').match(/^VITE_API_BASE_URL=(.+)$/m)?.[1]
     const wrangler = readFileSync('wrangler.jsonc', 'utf8')

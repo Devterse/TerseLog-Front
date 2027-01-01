@@ -69,7 +69,7 @@ async function servePage(request: Request, env: Env): Promise<Response> {
   ])
   if (!page.ok || !meta) return page
 
-  // 없는 글은 화면은 그대로 주되 404로 알려 검색에 남지 않게 한다
+  // 없는 글은 화면은 그대로 주되 404로 알린다
   if (meta instanceof NotFoundError) return new Response(page.body, { status: 404, headers: page.headers })
 
   const headers = new Headers(page.headers)
