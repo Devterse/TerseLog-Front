@@ -23,7 +23,8 @@ function openItem(item: NotificationResponse) {
   // 읽음 표시가 실패해도 일정은 열고, 다음에 다시 읽으면 된다
   notifications.read(item).catch(() => {})
   notifications.close()
-  void router.push({ name: 'schedule', query: { date: item.date } })
+  // force: 같은 알림을 다시 눌러 주소가 그대로여도 그날로 다시 간다
+  void router.push({ name: 'schedule', query: { date: item.date }, force: true })
 }
 </script>
 
