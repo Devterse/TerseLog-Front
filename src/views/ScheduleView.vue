@@ -20,7 +20,14 @@ const route = useRoute()
 const queryDate = () => (isDate(route.query.date) ? route.query.date : undefined)
 const { today, month, selectedDate, monthly, ahead, counts, daySchedules, upcoming, moveMonth, showDate, reload } =
   useCalendar(queryDate())
-watch(queryDate, (date) => date && showDate(date))
+// 날짜가 아니라 query를 본다. 같은 알림을 다시 누르면 날짜는 같고 query 객체만 바뀐다
+watch(
+  () => route.query,
+  () => {
+    const date = queryDate()
+    if (date) showDate(date)
+  },
+)
 
 const error = computed(() => monthly.error.value ?? ahead.error.value)
 const firstLoading = computed(() => !monthly.data.value && !ahead.data.value && (monthly.loading.value || ahead.loading.value))
@@ -39,8 +46,11 @@ const ARROW =
 
 <template>
   <div class="mx-auto max-w-[1000px] px-5 pt-8 pb-24 sm:px-8 sm:pt-14">
-    <div class="mb-6 flex items-center justify-between gap-3">
-      <h1 class="text-[28px] font-bold tracking-[-0.03em] whitespace-nowrap text-fg sm:text-[34px]" aria-live="polite">
+    <div class="mb-6 flex items-center justify-between gap-3 max-[359px]:flex-wrap">
+      <h1
+        class="text-2xl font-bold tracking-[-0.03em] whitespace-nowrap text-fg max-[359px]:w-full min-[400px]:text-[28px] sm:text-[34px]"
+        aria-live="polite"
+      >
         {{ Number(month.slice(5)) }}월 <span class="font-semibold text-muted">{{ month.slice(0, 4) }}</span>
       </h1>
       <div class="flex gap-2">

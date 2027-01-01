@@ -11,7 +11,7 @@ import ReminderPicker from '@/components/schedule/ReminderPicker.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useToastStore } from '@/stores/toast'
 import type { ReminderLead, ScheduleRepeat, ScheduleResponse } from '@/types/api'
-import { dayOf, isDate, koreaNow, weekdayOf } from '@/utils/calendar'
+import { addDays, dayOf, isDate, koreaNow, weekdayOf } from '@/utils/calendar'
 import { LIMITS } from '@/utils/validation'
 
 // schedule이 null이면 새 일정(날짜는 date), 있으면 수정
@@ -42,14 +42,20 @@ const repeatOptions = computed<{ value: ScheduleRepeat; label: string }[]>(() =>
   ]
 })
 
+// 새 일정은 다음 정각으로 채운다. 밤 11시대의 오늘이면 내일 0시다(오늘 0시는 이미 지나 알림이 오지 않는다)
 function nextHour() {
-  return `${String((koreaNow().hour + 1) % 24).padStart(2, '0')}:00`
+  const { date, hour } = koreaNow()
+  return {
+    date: hour === 23 && props.date === date ? addDays(date, 1) : props.date,
+    time: `${String((hour + 1) % 24).padStart(2, '0')}:00`,
+  }
 }
 
 function fillForm(schedule: ScheduleResponse | null) {
+  const next = nextHour()
   form.title = schedule?.title ?? ''
-  form.date = schedule?.startDate ?? props.date
-  form.time = schedule?.time ?? nextHour()
+  form.date = schedule?.startDate ?? next.date
+  form.time = schedule?.time ?? next.time
   form.allDay = schedule !== null && schedule.time === null
   form.memo = schedule?.memo ?? ''
   form.repeat = schedule?.repeat ?? 'NONE'

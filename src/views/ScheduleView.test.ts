@@ -2,6 +2,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import NotificationList from '@/components/menu/NotificationList.vue'
+import { useNotificationStore } from '@/stores/notification'
 import { createFakeApi } from '@/test/fakeApi'
 import type { ScheduleResponse } from '@/types/api'
 import ScheduleView from '@/views/ScheduleView.vue'
@@ -38,7 +40,7 @@ afterEach(() => {
 })
 
 async function open(path = '/schedule') {
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/schedule', component: ScheduleView }] })
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/schedule', name: 'schedule', component: ScheduleView }] })
   await router.push(path)
   view = mount(ScheduleView, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()
@@ -106,6 +108,23 @@ describe('일정 화면', () => {
     expect(section('3일 수요일').text()).toContain('여행')
   })
 
+  it('다른 달을 보다가 같은 알림을 다시 눌러도 그날을 보여준다', async () => {
+    const router = await open('/schedule?date=2027-02-03')
+    useNotificationStore().items = [
+      { id: 1, title: '여행', date: '2027-02-03', time: '10:00', lead: 'ONE_DAY', read: true, createAt: '2027-01-14T00:00:00Z' },
+    ]
+    const list = mount(NotificationList, { global: { plugins: [router] } })
+    await view.get('[aria-label="이전 달"]').trigger('click')
+    expect(view.get('h1').text()).toBe('1월 2027')
+
+    await list.get('li button').trigger('click')
+    await flushPromises()
+    list.unmount()
+
+    expect(view.get('h1').text()).toBe('2월 2027')
+    expect(section('3일 수요일').text()).toContain('여행')
+  })
+
   it('불러오지 못하면 다시 시도할 수 있다', async () => {
     api.on(SCHEDULES, () => ({ status: 500, code: '2000' }))
     await open()
@@ -137,6 +156,18 @@ describe('일정 입력 창', () => {
     })
     expect(dialog()).toBeNull()
     expect(section('21일 목요일').text()).toContain('회의')
+  })
+
+  it('밤 11시가 지나면 이미 지난 오늘 0시가 아니라 내일 0시로 채운다', async () => {
+    vi.setSystemTime(new Date(`${TODAY}T23:20:00+09:00`))
+    await open()
+    await openNew()
+    expect([field('schedule-date').value, field('schedule-time').value]).toEqual(['2027-01-15', '00:00'])
+
+    await click('취소')
+    await day('1월 21일').trigger('click')
+    await openNew()
+    expect([field('schedule-date').value, field('schedule-time').value]).toEqual(['2027-01-21', '00:00'])
   })
 
   it('종일로 바꾸면 시간 칸이 없어지고 종일에 맞는 알림만 보낸다', async () => {
