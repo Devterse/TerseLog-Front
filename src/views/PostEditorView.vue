@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ChevronLeft, Save } from '@lucide/vue'
+import { ChevronLeft } from '@lucide/vue'
 import { draftApi } from '@/api/draft'
 import { postApi } from '@/api/post'
 import VisibilityPicker from '@/components/editor/VisibilityPicker.vue'
@@ -87,11 +87,15 @@ const dirty = computed(
     form.content !== savedForm.value.content ||
     form.visibility !== savedForm.value.visibility,
 )
-useUnsavedGuard(dirty)
+useUnsavedGuard(dirty, saveBeforeLeave)
 
 // 새 글만 임시저장한다(이미 공개된 글의 수정은 하지 않는다)
 const isBlank = computed(() => !form.title.trim() && !form.content.trim())
 const isTooLong = computed(() => form.content.length > LIMITS.POST_CONTENT_MAX)
+function canAutosave() {
+  return !isEditMode.value && !loading.value && !submitting.value && !isBlank.value && !isTooLong.value
+}
+let leaving = false
 const {
   draftId,
   saving: savingDraft,
@@ -103,11 +107,11 @@ const {
 } = usePostDraft({
   dirty,
   read: () => ({ boardId: form.boardId || null, title: form.title, content: form.content, visibility: form.visibility }),
-  canAutosave: () => !isEditMode.value && !loading.value && !submitting.value && !isBlank.value && !isTooLong.value,
+  canAutosave,
   onSaved: (saved) => {
     savedForm.value = { ...saved, boardId: saved.boardId ?? 0 }
-    // 새로고침해도 이어 쓰게 주소에 남긴다
-    if (route.name === 'post-create' && draftIdInUrl() !== draftId.value) {
+    // 새로고침해도 이어 쓰게 주소에 남긴다. 떠나는 중이면 그 이동이 취소되므로 남기지 않는다
+    if (!leaving && route.name === 'post-create' && draftIdInUrl() !== draftId.value) {
       void router.replace({ params: route.params, query: { ...route.query, draft: draftId.value } })
     }
   },
@@ -117,15 +121,18 @@ function draftIdInUrl(): number | null {
   return Number(route.query.draft) || null
 }
 
-async function handleSaveDraft() {
-  if (isBlank.value) {
-    toast.info('저장할 내용이 없습니다.')
-  } else if (isTooLong.value) {
-    toast.error(`내용은 ${LIMITS.POST_CONTENT_MAX.toLocaleString()}자까지 저장할 수 있습니다.`)
-  } else if (await saveDraft()) {
-    toast.success('임시저장했습니다.')
-  } else if (draftError.value) {
-    toast.error(draftError.value)
+// 쓰던 새 글은 묻지 않고 저장한 뒤 떠난다. 올리는 중인 이미지는 글에서 빠지고, 로그아웃된 뒤에는 저장할 수 없으므로 묻는다
+async function saveBeforeLeave(): Promise<boolean> {
+  if (!auth.isAuthenticated || uploading.value || !canAutosave()) return false
+  leaving = true
+  try {
+    let saved = await saveDraft()
+    // 저장하는 동안 더 쓴 내용까지 저장한다
+    while (saved && dirty.value) saved = await saveDraft()
+    if (saved) toast.success('쓰던 글을 임시저장했습니다.')
+    return saved
+  } finally {
+    leaving = false
   }
 }
 
@@ -347,11 +354,6 @@ watch(
 
           <div class="flex shrink-0 items-center gap-1.5 max-[379px]:gap-1 sm:flex-wrap sm:gap-3">
             <SegmentedControl v-model="viewMode" :options="VIEW_OPTIONS" label="보기 방식" variant="boxed" />
-            <!-- 휴대폰은 게시판 이름이 읽히게 아이콘만 보인다(이름은 스크린리더에 남는다) -->
-            <BaseButton v-if="!isEditMode" variant="secondary" title="임시저장" class="max-sm:w-9 max-sm:px-0" :disabled="savingDraft || submitting" @click="handleSaveDraft">
-              <Save :size="16" class="sm:hidden" aria-hidden="true" />
-              <span class="max-sm:sr-only">임시저장</span>
-            </BaseButton>
             <BaseButton type="submit" class="max-sm:px-2.5 max-[379px]:px-2" :loading="submitting || uploading">
               {{ submitLabel }}
             </BaseButton>
