@@ -3,8 +3,8 @@ import { reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { authApi } from '@/api/auth'
 import { userApi } from '@/api/user'
+import AgeConfirm from '@/components/auth/AgeConfirm.vue'
 import AuthCard from '@/components/auth/AuthCard.vue'
-import SignupConsent from '@/components/auth/SignupConsent.vue'
 import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -18,7 +18,6 @@ import {
   validateNickname,
   validatePassword,
   validatePasswordConfirm,
-  validateTermsAgreed,
 } from '@/utils/validation'
 
 const form = reactive({
@@ -26,7 +25,6 @@ const form = reactive({
   nickname: '',
   password: '',
   passwordConfirm: '',
-  termsAgreed: false,
   ageConfirmed: false,
 })
 
@@ -77,7 +75,6 @@ async function handleSubmit() {
     ['nickname', validateNickname(form.nickname)],
     ['password', validatePassword(form.password)],
     ['passwordConfirm', validatePasswordConfirm(form.password, form.passwordConfirm)],
-    ['terms', validateTermsAgreed(form.termsAgreed)],
     ['age', validateAgeConfirmed(form.ageConfirmed)],
   ]
   for (const [field, message] of checks) {
@@ -156,14 +153,9 @@ async function handleSubmit() {
       </div>
       <p class="-mt-1 text-xs text-muted">비밀번호는 {{ PASSWORD_HINT }}</p>
 
-      <SignupConsent
-        v-model:terms-agreed="form.termsAgreed"
-        v-model:age-confirmed="form.ageConfirmed"
-        :terms-error="fieldErrors.terms"
-        :age-error="fieldErrors.age"
-      >
+      <AgeConfirm v-model="form.ageConfirmed" :error="fieldErrors.age">
         이메일, 닉네임, 비밀번호는 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다.
-      </SignupConsent>
+      </AgeConfirm>
 
       <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
         {{ submitting ? '가입 처리 중...' : '회원가입' }}

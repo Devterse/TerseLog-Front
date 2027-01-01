@@ -58,11 +58,7 @@ export function validateEmail(value: string): string | null {
   return null
 }
 
-// 가입할 때 받는 필수 동의(SignupConsent)
-export function validateTermsAgreed(agreed: boolean): string | null {
-  return agreed ? null : '이용약관에 동의해야 가입할 수 있습니다.'
-}
-
+// 가입할 때 받는 나이 확인(AgeConfirm)
 export function validateAgeConfirmed(confirmed: boolean): string | null {
   return confirmed ? null : '만 14세 이상만 가입할 수 있습니다.'
 }

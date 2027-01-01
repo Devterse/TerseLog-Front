@@ -445,21 +445,6 @@
   color: var(--color-subtle);
 }
 
-.prose.legal {
-  font-size: 15px;
-  line-height: 1.75;
-}
-
-.prose.legal :where(h2) {
-  margin-top: 36px;
-  font-size: 18px;
-}
-
-/* 칸이 여러 개인 표가 휴대폰에서 한 글자 폭으로 눌리지 않게 한다(표만 가로로 스크롤) */
-.prose.legal .table-scroll :is(th, td) {
-  min-width: 120px;
-}
-
 .prose > :first-child {
   margin-top: 0;
 }
