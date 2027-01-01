@@ -6,8 +6,8 @@ import type { PostVisibility } from '@/types/api'
 const model = defineModel<PostVisibility>({ required: true })
 
 const OPTIONS = [
-  { value: 'PUBLIC', label: '모두에게 공개', hint: '누구나 읽을 수 있어요', icon: Globe },
-  { value: 'PRIVATE', label: '나만 보기', hint: '나에게만 보여요', icon: Lock },
+  { value: 'PUBLIC', label: '모두에게 공개', icon: Globe },
+  { value: 'PRIVATE', label: '나만 보기', icon: Lock },
 ] as const
 </script>
 
@@ -17,21 +17,18 @@ const OPTIONS = [
     <label
       v-for="option in OPTIONS"
       :key="option.value"
-      class="flex cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-3 transition-colors focus-within:ring-2 focus-within:ring-accent"
+      class="flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-3 transition-colors focus-within:ring-2 focus-within:ring-accent"
       :class="model === option.value ? 'border-accent bg-accent/8' : 'border-line hover:border-line-strong'"
     >
       <input v-model="model" type="radio" name="visibility" :value="option.value" class="sr-only" />
       <component
         :is="option.icon"
         :size="16"
-        class="mt-0.5 shrink-0"
+        class="shrink-0"
         :class="model === option.value ? 'text-accent' : 'text-muted'"
         aria-hidden="true"
       />
-      <span class="flex min-w-0 flex-col gap-0.5">
-        <span class="text-sm font-medium text-fg">{{ option.label }}</span>
-        <span class="text-xs text-muted">{{ option.hint }}</span>
-      </span>
+      <span class="min-w-0 text-sm font-medium text-fg">{{ option.label }}</span>
     </label>
   </fieldset>
 </template>

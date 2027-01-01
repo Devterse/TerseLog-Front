@@ -72,22 +72,22 @@ function reloadAsks() {
   return event.defaultPrevented
 }
 
-describe('쓰던 글을 두고 떠날 때', () => {
+describe('고치던 글을 두고 떠날 때', () => {
   it('취소하면 화면과 입력한 내용을 유지한다', async () => {
-    await open('/boards/1/write')
-    await title().setValue('쓰던 제목')
+    await open('/posts/7/edit')
+    await title().setValue('고친 제목')
 
     await router.push('/')
 
     expect(confirm).toHaveBeenCalledOnce()
-    expect(path()).toBe('/boards/1/write')
-    expect(title().element.value).toBe('쓰던 제목')
+    expect(path()).toBe('/posts/7/edit')
+    expect(title().element.value).toBe('고친 제목')
   })
 
   it('확인하면 떠난다', async () => {
     confirm.mockReturnValue(true)
-    await open('/boards/1/write')
-    await title().setValue('쓰던 제목')
+    await open('/posts/7/edit')
+    await title().setValue('고친 제목')
 
     await router.push('/')
 
@@ -96,8 +96,8 @@ describe('쓰던 글을 두고 떠날 때', () => {
 
   it('다른 화면으로 다시 보내는 이동에서도 한 번만 묻는다', async () => {
     confirm.mockReturnValue(true)
-    await open('/boards/1/write')
-    await title().setValue('쓰던 제목')
+    await open('/posts/7/edit')
+    await title().setValue('고친 제목')
 
     await router.push('/settings')
 
@@ -116,26 +116,26 @@ describe('쓰던 글을 두고 떠날 때', () => {
   })
 
   it('새로고침하거나 탭을 닫을 때도 묻는다', async () => {
-    await open('/boards/1/write')
+    await open('/posts/7/edit')
     expect(reloadAsks()).toBe(false)
 
-    await title().setValue('쓰던 제목')
+    await title().setValue('고친 제목')
     expect(reloadAsks()).toBe(true)
 
-    await title().setValue('')
+    await title().setValue('원래 제목')
     expect(reloadAsks()).toBe(false)
   })
 
   it('로그아웃을 눌렀다가 취소하면 로그아웃하지 않는다', async () => {
     api.on(LOGOUT, () => ({}))
-    await open('/boards/1/write')
-    await title().setValue('쓰던 제목')
+    await open('/posts/7/edit')
+    await title().setValue('고친 제목')
 
     await clickLogout()
 
     expect(api.count(LOGOUT)).toBe(0)
     expect(useAuthStore().isAuthenticated).toBe(true)
-    expect(title().element.value).toBe('쓰던 제목')
+    expect(title().element.value).toBe('고친 제목')
   })
 })
 
@@ -305,11 +305,6 @@ describe('임시저장', () => {
     vi.advanceTimersByTime(AUTOSAVE_DELAY_MS)
     await flushPromises()
   }
-  async function clickSave() {
-    const button = app.findAll('button').find((b) => b.text() === '임시저장')
-    await button!.trigger('click')
-    await flushPromises()
-  }
 
   it('쓰는 동안 자동으로 저장하고, 그 뒤로는 같은 임시저장을 고친다', async () => {
     await open('/boards/1/write')
@@ -327,7 +322,7 @@ describe('임시저장', () => {
   it('저장하면 새로고침해도 이어 쓰게 주소에 남기고, 쓰던 내용은 그대로 둔다', async () => {
     await open('/boards/1/write')
     await title().setValue('제목')
-    await clickSave()
+    await autosave()
 
     expect(router.currentRoute.value.fullPath).toBe('/boards/1/write?draft=5')
     expect(title().element.value).toBe('제목')
@@ -380,6 +375,90 @@ describe('임시저장', () => {
     await autosave()
     expect(app.text()).toContain('임시저장됨')
     expect(reloadAsks()).toBe(false)
+  })
+
+  it('다른 화면으로 가면 기다리지 않고 저장한 뒤 묻지 않고 떠난다', async () => {
+    await open('/boards/1/write')
+    await title().setValue('제목')
+
+    await router.push('/')
+
+    expect(sent(CREATE_DRAFT)).toEqual([{ boardId: 1, title: '제목', content: '', visibility: 'PUBLIC' }])
+    expect(path()).toBe('/')
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('떠날 때 저장하지 못하면 묻고, 취소하면 쓰던 내용을 유지한다', async () => {
+    api.on(CREATE_DRAFT, () => ({ status: 500 }))
+    await open('/boards/1/write')
+    await title().setValue('제목')
+
+    await router.push('/')
+
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(path()).toBe('/boards/1/write')
+    expect(title().element.value).toBe('제목')
+  })
+
+  it('저장하는 동안 다른 곳을 또 누르면 한 번만 저장하고 마지막에 누른 곳으로 간다', async () => {
+    const saving = deferred<{ status: number; data: number }>()
+    api.on(CREATE_DRAFT, () => saving.promise)
+    await open('/boards/1/write')
+    await title().setValue('제목')
+
+    const moves = [router.push('/'), router.push('/drafts')]
+    await flushPromises()
+    saving.resolve({ status: 201, data: 5 })
+    await Promise.all(moves)
+
+    expect(api.count(CREATE_DRAFT)).toBe(1)
+    expect(path()).toBe('/drafts')
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('떠나려고 저장하는 동안 더 쓴 내용도 저장한다', async () => {
+    const saving = deferred<{ status: number; data: number }>()
+    api.on(CREATE_DRAFT, () => saving.promise)
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    const move = router.push('/')
+    await flushPromises()
+    await title().setValue('제목 더')
+    saving.resolve({ status: 201, data: 5 })
+    await move
+
+    expect(sent(UPDATE_DRAFT)).toEqual([{ boardId: 1, title: '제목 더', content: '', visibility: 'PUBLIC' }])
+    expect(path()).toBe('/')
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('로그아웃하면 쓰던 글을 저장한 뒤 로그아웃한다', async () => {
+    api.on(LOGOUT, () => ({}))
+    await open('/boards/1/write')
+    await title().setValue('제목')
+
+    await clickLogout()
+
+    expect(api.requests.filter((r) => r.method === 'POST').map((r) => r.url)).toEqual(['/api/v1/drafts', '/api/v1/auth/logout'])
+    expect(path()).toBe('/login')
+  })
+
+  it('이미 로그아웃됐거나 이미지를 올리는 중이면 저장하지 않고 묻는다', async () => {
+    api.on('POST /api/v1/images', () => deferred<{ data: { url: string } }>().promise)
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    await body().trigger('drop', { dataTransfer: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } })
+    await router.push('/')
+    expect(confirm).toHaveBeenCalledTimes(1)
+    app.unmount()
+
+    await open('/boards/1/write')
+    await title().setValue('제목')
+    useAuthStore().clearSession()
+    await router.push('/')
+
+    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(api.count(CREATE_DRAFT)).toBe(0)
   })
 
   it('다른 탭에서 지운 임시저장이면 새로 저장한다', async () => {
