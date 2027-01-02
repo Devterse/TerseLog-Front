@@ -12,6 +12,8 @@
  */
 :root {
   --c-canvas: #f2f4f6;
+  /* 메뉴 없는 화면(로그인·가입)의 바탕. 카드가 없어 흰색 */
+  --c-plain: #ffffff;
   --c-elevated: #ffffff;
   --c-surface: #ffffff;
   --c-surface-2: #eceff2;
@@ -38,6 +40,7 @@
 
 .dark {
   --c-canvas: #08090a;
+  --c-plain: #08090a;
   --c-elevated: #131417;
   --c-surface: rgba(255, 255, 255, 0.045);
   --c-surface-2: rgba(255, 255, 255, 0.07);
@@ -63,6 +66,7 @@
 
 @theme inline {
   --color-canvas: var(--c-canvas);
+  --color-plain: var(--c-plain);
   --color-elevated: var(--c-elevated);
   --color-surface: var(--c-surface);
   --color-surface-2: var(--c-surface-2);
@@ -144,23 +148,16 @@
   }
 }
 
-/* 제목용 그라데이션 텍스트 (다크: 흰 → 반투명 흰, 라이트: #0A0A0A → #666). .title-auth도 같은 그라데이션 */
-.text-gradient,
-.title-auth {
+/* 제목용 그라데이션 텍스트 (다크: 흰 → 반투명 흰, 라이트: #0A0A0A → #666) */
+.text-gradient {
   background-image: linear-gradient(180deg, #0a0a0a 30%, #666666);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.dark .text-gradient,
-.dark .title-auth {
+.dark .text-gradient {
   background-image: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.5));
-}
-
-/* 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증) h1: 그라데이션 + 크기·굵기·자간 */
-@utility title-auth {
-  @apply pb-1 text-[26px] font-semibold leading-tight tracking-[-0.04em];
 }
 
 /* 휴대폰 위쪽 줄: 반투명 canvas + blur + 하단 구분선 */

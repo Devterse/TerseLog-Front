@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { oauthApi } from '@/api/oauth'
 import AgeConfirm from '@/components/auth/AgeConfirm.vue'
-import AuthCard from '@/components/auth/AuthCard.vue'
+import AuthLayout from '@/components/auth/AuthLayout.vue'
+import AuthLink from '@/components/auth/AuthLink.vue'
+import NicknameField from '@/components/auth/NicknameField.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseInput from '@/components/base/BaseInput.vue'
 import LoadingState from '@/components/base/LoadingState.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
@@ -14,7 +15,7 @@ import { useToastStore } from '@/stores/toast'
 import type { OAuthLoginRequest, OAuthProvider } from '@/types/api'
 import { ApiError, getErrorMessage } from '@/utils/error'
 import { OAUTH_PROVIDER_LABEL, parseOAuthProvider, takeOAuthIntent } from '@/utils/oauth'
-import { NICKNAME_HINT, validateAgeConfirmed, validateNickname } from '@/utils/validation'
+import { validateAgeConfirmed, validateNickname } from '@/utils/validation'
 
 // 구글·GitHub에서 돌아오는 화면(/oauth/callback/google?code=...&state=...).
 // 로그인을 끝내거나, 처음 온 사람에게 닉네임과 나이 확인을 받거나, 탈퇴를 끝낸다
@@ -115,52 +116,41 @@ const providerLabel = () => {
 
 <template>
   <!-- 실패·취소 -->
-  <AuthCard v-if="failure" :title="withdrawing ? '탈퇴하지 못했습니다' : '로그인하지 못했습니다'">
-    <AlertBox>{{ failure }}</AlertBox>
-    <div class="flex flex-wrap justify-center gap-2">
-      <BaseButton v-if="nextStep" :to="nextStep.to">{{ nextStep.label }}</BaseButton>
-      <BaseButton :variant="nextStep ? 'secondary' : 'primary'" :to="withdrawing ? '/settings' : '/login'">
+  <AuthLayout v-if="failure" :title="withdrawing ? '탈퇴하지 못했습니다' : '로그인하지 못했습니다'">
+    <AlertBox class="mb-3">{{ failure }}</AlertBox>
+    <div class="flex flex-col gap-2.5">
+      <BaseButton v-if="nextStep" size="2xl" block :to="nextStep.to">{{ nextStep.label }}</BaseButton>
+      <BaseButton :variant="nextStep ? 'secondary' : 'primary'" size="2xl" block :to="withdrawing ? '/settings' : '/login'">
         {{ withdrawing ? '설정으로 돌아가기' : '로그인으로 돌아가기' }}
       </BaseButton>
     </div>
-  </AuthCard>
+  </AuthLayout>
 
   <!-- 처음 온 사람: 닉네임과 나이 확인 -->
-  <AuthCard v-else-if="pending" title="거의 다 됐습니다">
+  <AuthLayout v-else-if="pending" title="거의 다 됐습니다">
     <template #description>
       <span class="font-medium wrap-anywhere text-fg">{{ pending.email }}</span> 주소로 가입합니다.<br />
       사용할 닉네임을 정해 주세요.
     </template>
 
-    <form class="flex flex-col gap-3.5" @submit.prevent="handleSignup">
+    <form class="flex flex-col gap-2.5" @submit.prevent="handleSignup">
       <AlertBox v-if="error">{{ error }}</AlertBox>
-      <BaseInput
-        id="oauth-nickname"
-        v-model="form.nickname"
-        label="닉네임"
-        size="md"
-        :error="fieldErrors.nickname"
-        :hint="NICKNAME_HINT"
-      />
+      <NicknameField id="oauth-nickname" v-model="form.nickname" :error="fieldErrors.nickname" />
       <AgeConfirm v-model="form.ageConfirmed" :error="fieldErrors.age">
         {{ providerLabel() }}에서 받은 이메일과 회원 번호, 닉네임은 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다.
       </AgeConfirm>
-      <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
+      <BaseButton type="submit" size="2xl" block :loading="submitting" class="mt-1">
         {{ submitting ? '가입 처리 중...' : '가입하고 시작하기' }}
       </BaseButton>
     </form>
-    <p class="text-center text-[13px] text-subtle">
-      이미 다른 이메일로 가입했나요?
-      <RouterLink
-        to="/login"
-        class="ml-0.5 rounded-sm font-medium text-fg outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        로그인
-      </RouterLink>
-    </p>
-  </AuthCard>
 
-  <div v-else class="flex min-h-[calc(100dvh-140px)] items-center justify-center px-4">
+    <template #footer>
+      이미 다른 이메일로 가입했나요?
+      <AuthLink to="/login" strong class="-ml-2">로그인</AuthLink>
+    </template>
+  </AuthLayout>
+
+  <div v-else class="flex min-h-dvh items-center justify-center px-4">
     <LoadingState :message="withdrawing ? '탈퇴를 처리하는 중...' : '로그인하는 중...'" />
   </div>
 </template>

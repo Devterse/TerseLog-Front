@@ -27,7 +27,7 @@ describe('SocialLogin', () => {
 
     const view = await render()
 
-    expect(view.findAll('button').map((b) => b.text())).toEqual(['구글로 계속하기'])
+    expect(view.findAll('button').map((b) => b.attributes('aria-label'))).toEqual(['구글로 계속하기'])
   })
 
   it('설정된 제공자가 없거나, 목록을 못 받으면(이 기능이 없는 예전 서버 포함) 아무것도 그리지 않는다', async () => {

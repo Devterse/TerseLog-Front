@@ -18,7 +18,7 @@ useAlertPolling()
 // 첫 화면은 세션 복원이 끝나야 열린다. 그동안 본문이 비어 보이지 않게 하되, 금방 끝나면 깜빡이지 않게 늦게 표시한다
 const LOADING_DELAY_MS = 300
 const opened = computed(() => route.matched.length > 0)
-// 로그인·가입 화면에는 메뉴가 없다. 첫 화면이 정해지기 전에도 그리지 않아야 로그인 화면 앞에 메뉴가 잠깐 비치지 않는다
+// 로그인·가입 화면에는 메뉴와 아래쪽 줄이 없다. 첫 화면이 정해지기 전에도 그리지 않아야 로그인 화면 앞에 메뉴가 잠깐 비치지 않는다
 const showMenu = computed(() => opened.value && !route.meta.noMenu)
 const delayPassed = ref(false)
 const loadingTimer = window.setTimeout(() => {
@@ -34,7 +34,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen lg:flex">
+  <div class="min-h-screen lg:flex" :class="{ 'bg-plain': route.meta.noMenu }">
     <template v-if="showMenu">
       <MobileMenu />
       <AppSidebar />
@@ -52,13 +52,12 @@ onMounted(() => {
         <LoadingState v-if="!opened && delayPassed" padding="lg" />
         <RouterView />
       </main>
-      <footer class="border-t border-line">
+      <footer v-if="showMenu" class="border-t border-line">
         <div
           class="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-4 py-6 text-[13px] text-subtle sm:px-6"
         >
           <span>© TerseLog</span>
-          <!-- 같은 문구가 로그인 화면 제목 아래에 있다 -->
-          <span v-if="!route.meta.noMenu">간결하게 쓰고, 오래 읽히는 기록</span>
+          <span>간결하게 쓰고, 오래 읽히는 기록</span>
         </div>
       </footer>
     </div>

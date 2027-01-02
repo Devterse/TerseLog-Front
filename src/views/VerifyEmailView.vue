@@ -2,7 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { authApi } from '@/api/auth'
-import AuthCard from '@/components/auth/AuthCard.vue'
+import AuthLayout from '@/components/auth/AuthLayout.vue'
+import AuthLink from '@/components/auth/AuthLink.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
@@ -53,41 +54,41 @@ async function handleResend() {
 </script>
 
 <template>
-  <AuthCard v-if="verifying" title="이메일 인증 확인 중">
+  <AuthLayout v-if="verifying" title="이메일 인증 확인 중">
     <LoadingState message="잠시만 기다려 주세요." />
-  </AuthCard>
+  </AuthLayout>
 
-  <AuthCard v-else-if="verified" title="이메일 인증 완료" done>
+  <AuthLayout v-else-if="verified" title="이메일 인증 완료" done>
     <template #description>{{ verified.message }}</template>
-    <BaseButton to="/login" size="lg" block>로그인하기</BaseButton>
-  </AuthCard>
+    <BaseButton to="/login" size="2xl" block>로그인하기</BaseButton>
+  </AuthLayout>
 
   <!-- 토큰 없음 또는 실패: 인증 메일 재발송 -->
-  <AuthCard v-else title="인증 메일 다시 받기">
+  <AuthLayout v-else title="인증 메일 다시 받기">
     <template #description>가입하신 이메일 주소를 입력하면 인증 링크를 다시 보내드립니다.</template>
 
-    <AlertBox v-if="verifyError">{{ verifyError }}</AlertBox>
-    <AlertBox v-if="resendMessage" variant="success">{{ resendMessage }}</AlertBox>
-    <AlertBox v-if="resendError">{{ resendError }}</AlertBox>
+    <AlertBox v-if="verifyError" class="mb-3">{{ verifyError }}</AlertBox>
+    <AlertBox v-if="resendMessage" variant="success" class="mb-3">{{ resendMessage }}</AlertBox>
+    <AlertBox v-if="resendError" class="mb-3">{{ resendError }}</AlertBox>
 
-    <form class="flex gap-2" @submit.prevent="handleResend">
+    <form class="flex flex-col gap-3" @submit.prevent="handleResend">
       <BaseInput
         id="verify-email"
         v-model="resendEmail"
         label="이메일"
         hide-label
         type="email"
-        size="md"
-        placeholder="you@example.com"
-        class="min-w-0 flex-1"
+        size="2xl"
+        autocomplete="username"
+        placeholder="이메일"
       />
-      <BaseButton type="submit" variant="secondary" size="field" :loading="submitting">
-        {{ submitting ? '발송 중...' : '보내기' }}
+      <BaseButton type="submit" size="2xl" block :loading="submitting">
+        {{ submitting ? '발송 중...' : '인증 메일 받기' }}
       </BaseButton>
     </form>
 
-    <BaseButton to="/login" variant="link" class="self-center">
-      ← 로그인으로 돌아가기
-    </BaseButton>
-  </AuthCard>
+    <template #footer>
+      <AuthLink to="/login">로그인으로 돌아가기</AuthLink>
+    </template>
+  </AuthLayout>
 </template>
