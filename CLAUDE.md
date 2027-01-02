@@ -44,7 +44,7 @@ src/
   views/      라우트 단위 화면
   components/ 재사용 UI(CommentSection, MarkdownBody(마크다운 본문과 코드 복사 버튼), MarkdownEditor, PaginationBar, ToastContainer)
     base/     기본 UI(BaseInput, BaseCheckbox, BaseSwitch(바로 적용되는 켜고 끄기), BaseSelect, BaseButton, IconButton, BaseModal, AlertBox, BaseCard, BaseBadge, BaseAvatar, SegmentedControl, LoadingState, EmptyState, ErrorState)
-    auth/     로그인·가입 조각(AuthCard(메뉴 없는 화면의 둥근 카드: 로고·제목·설명), SocialLogin, ProviderIcon, AgeConfirm(가입할 때 나이 확인))
+    auth/     로그인·가입 조각(AuthLayout(메뉴 없는 화면의 틀: 로고·제목·설명·맨 아래 링크), AuthLink(맨 아래 글자 링크), SocialLogin(둥근 구글·GitHub 버튼), ProviderIcon, NicknameField(가입할 때 닉네임 칸), AgeConfirm(가입할 때 나이 확인))
     admin/    관리자 화면 패널·모달(AdminBoardsPanel, AdminUsersPanel, BoardFormModal, BoardIconPicker(게시판 아이콘 고르기), WithdrawUserModal)
     board/    게시판 조각(BoardHeader, PostListItem, PostListToolbar, BoardIcon(메뉴·관리자 화면의 게시판 아이콘), boardIcons(아이콘 이름 ↔ 그림. 더하려면 백엔드 enum·types와 함께))
     comment/  댓글 조각(CommentComposer, CommentForm, CommentItem, fieldClass(입력칸 공통 모양))
@@ -104,10 +104,10 @@ src/
 - Tailwind 유틸리티 우선. 새 전역 CSS는 `main.css`에만, 반복되는 패턴일 때만.
 - 입력·버튼·아이콘 버튼·모달·알림 박스·카드·배지·정렬/탭 토글(SegmentedControl)·로딩/빈/오류 상태는 `components/base/`를 쓴다. 같은 class 묶음을 화면에 다시 쓰지 않고, 변형이 필요하면 base 컴포넌트의 prop을 늘린다.
 - 버튼 모양의 링크(보라 배경·테두리 링크 버튼)는 `<BaseButton :to="...">`로 그린다(RouterLink로 렌더된다). RouterLink에 버튼 class를 직접 쓰지 않는다. 작은 텍스트 링크는 `variant="link"`.
-- 디자인은 "Midnight"(미니멀 다크, 바탕 위에 둥근 카드). **기본 테마는 다크**(저장값이 없으면 시스템 설정과 무관하게 다크), 라이트는 같은 구조로 옅은 회색 바탕에 흰 카드.
-- 색은 `main.css`의 **시맨틱 토큰**만 쓴다: `canvas`·`elevated`·`surface`·`surface-2`·`line`·`line-strong`·`fg`·`fg-2`·`muted`·`subtle`·`accent`·`on-accent`(주요 버튼 글씨)·`danger`·`success`·`warning`·`danger-solid`·`on-danger`·`scrim`(모달 오버레이) (`bg-canvas`, `border-line`, `text-muted`, `bg-danger/8` 처럼 투명도 수식어 가능). 토큰은 라이트·다크가 자동 전환되므로 `dark:` 짝이 필요 없다. 원시 팔레트 클래스(`slate-*`, `indigo-*`, `bg-white`, 하드코딩 hex)·인라인 style 색은 쓰지 않는다. 라이트·다크 둘 다 확인한다.
-- 공용 유틸 클래스: `.text-gradient`(큰 제목), `.title-auth`(인증 화면 h1: 그라데이션 26px), `.glass`(휴대폰 위쪽 줄), `.thin-scroll`/`.no-scrollbar`(스크롤 영역), `.prose`(마크다운 본문 — 토큰 색이 플러그인 색보다 우선). 폰트는 `font-sans`(Inter + Pretendard), 숫자·코드·메타는 `font-mono`(JetBrains Mono).
-- 제목 규칙: 게시판 h1은 그라데이션 없이 `text-[28px] sm:text-[34px] font-bold`, 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)은 `AuthCard`로 그리고 h1은 `.title-auth`, 관리자 화면 h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
+- 디자인은 "Midnight"(미니멀 다크, 바탕 위에 둥근 카드). **기본 테마는 다크**(저장값이 없으면 시스템 설정과 무관하게 다크), 라이트는 같은 구조로 옅은 회색 바탕에 흰 카드. 인증 화면만 카드 없이 `plain` 바탕(라이트 흰색)에 바로 그린다.
+- 색은 `main.css`의 **시맨틱 토큰**만 쓴다: `canvas`·`plain`(인증 화면 바탕)·`elevated`·`surface`·`surface-2`·`line`·`line-strong`·`fg`·`fg-2`·`muted`·`subtle`·`accent`·`on-accent`(주요 버튼 글씨)·`danger`·`success`·`warning`·`danger-solid`·`on-danger`·`scrim`(모달 오버레이) (`bg-canvas`, `border-line`, `text-muted`, `bg-danger/8` 처럼 투명도 수식어 가능). 토큰은 라이트·다크가 자동 전환되므로 `dark:` 짝이 필요 없다. 원시 팔레트 클래스(`slate-*`, `indigo-*`, `bg-white`, 하드코딩 hex)·인라인 style 색은 쓰지 않는다. 라이트·다크 둘 다 확인한다.
+- 공용 유틸 클래스: `.text-gradient`(큰 제목), `.glass`(휴대폰 위쪽 줄), `.thin-scroll`/`.no-scrollbar`(스크롤 영역), `.prose`(마크다운 본문 — 토큰 색이 플러그인 색보다 우선). 폰트는 `font-sans`(Inter + Pretendard), 숫자·코드·메타는 `font-mono`(JetBrains Mono).
+- 제목 규칙: 게시판 h1은 그라데이션 없이 `text-[28px] sm:text-[34px] font-bold`, 인증 화면(로그인·회원가입·비밀번호 재설정·이메일 인증·소셜 로그인 복귀)은 `AuthLayout`으로 그린다(h1도 그 안에 있다), 관리자 화면 h1은 `.text-gradient text-[28px] font-semibold tracking-[-0.04em]`로 통일한다.
 - base 변형으로 해결한다: 빨간 글자 버튼은 `BaseButton variant="danger-ghost"`(투명)/`"danger-outline"`(테두리), 입력 옆 버튼은 `size="field"`(40px), select는 `BaseSelect`, 카드 안 빈 상태는 `EmptyState size="sm"`, 카드 안 페이지 바는 `PaginationBar compact`. important(`!`)로 base 모양을 덮어쓰지 않는다.
 - 아바타는 `BaseAvatar`(이름 첫 글자, 중립 원, 색 그라데이션 없음)를 쓴다. 크기는 `size` prop으로 고른다.
 - 모바일(≤640px)에서 가로 스크롤이 생기지 않게 한다. 아이콘 버튼에는 `aria-label`.

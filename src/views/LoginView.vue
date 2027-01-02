@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import AuthCard from '@/components/auth/AuthCard.vue'
+import AuthLayout from '@/components/auth/AuthLayout.vue'
+import AuthLink from '@/components/auth/AuthLink.vue'
 import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -34,9 +35,6 @@ watch(
   },
 )
 
-const LINK_CLASS =
-  'rounded-sm text-fg-2 outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent'
-
 async function handleSubmit() {
   errorMessage.value = null
   emailNotVerified.value = false
@@ -68,7 +66,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <AuthCard title="TerseLog">
+  <AuthLayout title="TerseLog" variant="login">
     <template #description>간결하게 쓰고, 오래 읽히는 기록</template>
 
     <form class="flex flex-col gap-3" @submit.prevent="handleSubmit">
@@ -77,6 +75,7 @@ async function handleSubmit() {
         v-model="form.email"
         label="이메일"
         type="email"
+        size="2xl"
         hide-label
         autocomplete="username"
         placeholder="이메일"
@@ -87,6 +86,8 @@ async function handleSubmit() {
         label="비밀번호"
         hide-label
         type="password"
+        size="2xl"
+        revealable
         autocomplete="current-password"
         placeholder="비밀번호"
       />
@@ -102,16 +103,17 @@ async function handleSubmit() {
         </RouterLink>
       </AlertBox>
 
-      <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
+      <BaseButton type="submit" size="2xl" block :loading="submitting" class="mt-1.5">
         {{ submitting ? '로그인 중...' : '로그인' }}
       </BaseButton>
     </form>
 
     <SocialLogin :redirect="safeRedirect(route.query.redirect)" />
 
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
-      <RouterLink to="/password-reset" :class="LINK_CLASS">비밀번호 찾기</RouterLink>
-      <RouterLink to="/signup" class="rounded-sm font-medium text-fg outline-none hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-accent">회원가입</RouterLink>
-    </div>
-  </AuthCard>
+    <template #footer>
+      <AuthLink to="/password-reset">비밀번호 찾기</AuthLink>
+      <span class="h-3.5 w-px bg-line-strong" aria-hidden="true" />
+      <AuthLink to="/signup" strong>회원가입</AuthLink>
+    </template>
+  </AuthLayout>
 </template>

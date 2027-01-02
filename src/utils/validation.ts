@@ -17,7 +17,8 @@ export const LIMITS = {
 
 // 입력칸 옆에 보여주는 안내
 export const NICKNAME_HINT = '한글·영문·숫자 2~20자'
-export const PASSWORD_HINT = `${LIMITS.PASSWORD_MIN}~${LIMITS.PASSWORD_MAX}자 (UTF-8 기준 ${LIMITS.PASSWORD_MAX_BYTES}바이트 이하)`
+export const PASSWORD_LENGTH_HINT = `${LIMITS.PASSWORD_MIN}~${LIMITS.PASSWORD_MAX}자`
+export const PASSWORD_HINT = `${PASSWORD_LENGTH_HINT} (UTF-8 기준 ${LIMITS.PASSWORD_MAX_BYTES}바이트 이하)`
 
 function utf8ByteLength(value: string): number {
   return new TextEncoder().encode(value).length

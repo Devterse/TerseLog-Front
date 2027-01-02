@@ -2,14 +2,15 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
-import AuthCard from '@/components/auth/AuthCard.vue'
+import AuthLayout from '@/components/auth/AuthLayout.vue'
+import AuthLink from '@/components/auth/AuthLink.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { PASSWORD_HINT, validateEmail, validatePassword, validatePasswordConfirm } from '@/utils/validation'
+import { PASSWORD_LENGTH_HINT, validateEmail, validatePassword, validatePasswordConfirm } from '@/utils/validation'
 
 const route = useRoute()
 const router = useRouter()
@@ -85,67 +86,73 @@ async function handleConfirm() {
 </script>
 
 <template>
-  <AuthCard :title="token ? '새 비밀번호 설정' : '비밀번호를 잊으셨나요?'">
+  <AuthLayout :title="token ? '새 비밀번호 설정' : '비밀번호를 잊으셨나요?'">
     <template #description>
       {{
         token
-          ? '새로운 비밀번호를 입력하면 기존 모든 기기에서 로그아웃됩니다.'
+          ? '바꾸면 모든 기기에서 로그아웃됩니다.'
           : '가입하신 이메일로 비밀번호 재설정 링크를 보내드립니다.'
       }}
     </template>
 
     <template v-if="token">
-      <AlertBox v-if="confirmError">{{ confirmError }}</AlertBox>
+      <AlertBox v-if="confirmError" class="mb-3">{{ confirmError }}</AlertBox>
 
-      <form class="flex flex-col gap-[18px]" @submit.prevent="handleConfirm">
+      <form class="flex flex-col gap-3" @submit.prevent="handleConfirm">
         <BaseInput
           id="reset-new-pw"
           v-model="confirmForm.newPassword"
           label="새 비밀번호"
           type="password"
+          hide-label
+          size="2xl"
+          revealable
           autocomplete="new-password"
-          :placeholder="PASSWORD_HINT"
+          :placeholder="`새 비밀번호 (${PASSWORD_LENGTH_HINT})`"
         />
         <BaseInput
           id="reset-new-pw-confirm"
           v-model="confirmForm.newPasswordConfirm"
           label="새 비밀번호 확인"
           type="password"
+          hide-label
+          size="2xl"
+          revealable
           autocomplete="new-password"
-          placeholder="새 비밀번호를 다시 입력하세요"
+          placeholder="새 비밀번호 확인"
         />
 
-        <BaseButton type="submit" size="lg" block :loading="confirmSubmitting">
+        <BaseButton type="submit" size="2xl" block :loading="confirmSubmitting">
           {{ confirmSubmitting ? '변경 중...' : '비밀번호 재설정 완료' }}
         </BaseButton>
       </form>
-
-      <BaseButton to="/password-reset" variant="link" class="self-center">
-        재설정 메일 다시 요청하기
-      </BaseButton>
     </template>
 
     <template v-else>
-      <AlertBox v-if="requestSuccess" variant="success">{{ requestSuccess }}</AlertBox>
-      <AlertBox v-if="requestError">{{ requestError }}</AlertBox>
+      <AlertBox v-if="requestSuccess" variant="success" class="mb-3">{{ requestSuccess }}</AlertBox>
+      <AlertBox v-if="requestError" class="mb-3">{{ requestError }}</AlertBox>
 
-      <form class="flex flex-col gap-[18px]" @submit.prevent="handleRequest">
+      <form class="flex flex-col gap-3" @submit.prevent="handleRequest">
         <BaseInput
           id="reset-email"
           v-model="email"
           label="이메일"
           type="email"
-          placeholder="you@example.com"
+          hide-label
+          size="2xl"
+          autocomplete="username"
+          placeholder="이메일"
         />
 
-        <BaseButton type="submit" size="lg" block :loading="requestSubmitting">
+        <BaseButton type="submit" size="2xl" block :loading="requestSubmitting">
           {{ requestSubmitting ? '요청 중...' : '재설정 메일 받기' }}
         </BaseButton>
       </form>
-
-      <BaseButton to="/login" variant="link" class="self-center">
-        ← 로그인으로 돌아가기
-      </BaseButton>
     </template>
-  </AuthCard>
+
+    <template #footer>
+      <AuthLink v-if="token" to="/password-reset">재설정 메일 다시 요청하기</AuthLink>
+      <AuthLink v-else to="/login">로그인으로 돌아가기</AuthLink>
+    </template>
+  </AuthLayout>
 </template>

@@ -48,6 +48,20 @@ describe('LoginView', () => {
     expect(api.requests.find((r) => r.method === 'POST')?.body).toEqual({ email: 'tester@example.com', password: 'password1!' })
   })
 
+  it('눈 모양 버튼으로 입력한 비밀번호를 보고 다시 숨긴다(로그인은 보내지 않는다)', async () => {
+    const { view } = await open()
+    const password = view.get<HTMLInputElement>('#login-password')
+    await password.setValue('password1!')
+
+    await view.get('[aria-label="비밀번호 보기"]').trigger('click')
+    expect(password.element.type).toBe('text')
+    expect(password.element.value).toBe('password1!')
+
+    await view.get('[aria-label="비밀번호 숨기기"]').trigger('click')
+    expect(password.element.type).toBe('password')
+    expect(api.count(LOGIN)).toBe(0)
+  })
+
   it('이메일 인증을 하지 않은 계정일 때만 인증 메일 다시 받기를 보여준다', async () => {
     api.on(LOGIN, () => ({ status: 403, code: 'a022', message: '이메일 인증이 필요합니다.' }))
     const notVerified = await login()

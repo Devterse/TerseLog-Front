@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { oauthApi } from '@/api/oauth'
 import AlertBox from '@/components/base/AlertBox.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
+import IconButton from '@/components/base/IconButton.vue'
 import ProviderIcon from '@/components/auth/ProviderIcon.vue'
 import { useRequest } from '@/composables/useRequest'
 import type { OAuthProvider } from '@/types/api'
@@ -34,23 +34,21 @@ async function handleClick(provider: OAuthProvider) {
 </script>
 
 <template>
-  <div v-if="providers?.length" class="flex flex-col gap-3">
-    <div class="flex items-center gap-3 text-xs text-subtle" aria-hidden="true">
-      <span class="h-px flex-1 bg-line" />또는<span class="h-px flex-1 bg-line" />
-    </div>
+  <div v-if="providers?.length" class="mt-6 flex flex-col gap-4">
     <AlertBox v-if="error">{{ error }}</AlertBox>
-    <BaseButton
-      v-for="provider in providers"
-      :key="provider"
-      variant="secondary"
-      size="lg"
-      block
-      :loading="starting === provider"
-      :disabled="starting !== null"
-      @click="handleClick(provider)"
-    >
-      <ProviderIcon :provider="provider" />
-      {{ OAUTH_PROVIDER_LABEL[provider] }}로 계속하기
-    </BaseButton>
+    <div class="flex justify-center gap-7">
+      <IconButton
+        v-for="provider in providers"
+        :key="provider"
+        :label="`${OAUTH_PROVIDER_LABEL[provider]}로 계속하기`"
+        :tone="provider === 'GITHUB' ? 'solid' : 'outline'"
+        size="2xl"
+        :disabled="starting !== null"
+        :aria-busy="starting === provider || undefined"
+        @click="handleClick(provider)"
+      >
+        <ProviderIcon :provider="provider" />
+      </IconButton>
+    </div>
   </div>
 </template>

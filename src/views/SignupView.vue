@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import { authApi } from '@/api/auth'
 import { userApi } from '@/api/user'
 import AgeConfirm from '@/components/auth/AgeConfirm.vue'
-import AuthCard from '@/components/auth/AuthCard.vue'
+import AuthLayout from '@/components/auth/AuthLayout.vue'
+import AuthLink from '@/components/auth/AuthLink.vue'
+import NicknameField from '@/components/auth/NicknameField.vue'
 import SocialLogin from '@/components/auth/SocialLogin.vue'
 import AlertBox from '@/components/base/AlertBox.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import { useSubmit } from '@/composables/useSubmit'
 import {
-  NICKNAME_HINT,
-  PASSWORD_HINT,
+  PASSWORD_LENGTH_HINT,
   validateAgeConfirmed,
   validateEmail,
   validateNickname,
@@ -87,7 +87,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <AuthCard v-if="completedEmail" title="회원가입이 완료되었습니다" done>
+  <AuthLayout v-if="completedEmail" title="회원가입이 완료되었습니다" done>
     <template #description>
       <p>
         <span class="font-medium text-fg">{{ completedEmail }}</span> 주소로 이메일 인증 링크를 발송했습니다.<br />
@@ -96,82 +96,73 @@ async function handleSubmit() {
       <p class="mt-2 text-xs text-subtle">메일이 보이지 않으면 스팸함도 확인해 주세요.</p>
     </template>
 
-    <AlertBox v-if="resendMessage" variant="success">{{ resendMessage }}</AlertBox>
-    <AlertBox v-if="resendError">{{ resendError }}</AlertBox>
-    <div class="flex flex-wrap justify-center gap-2">
-      <BaseButton to="/login">로그인하러 가기</BaseButton>
-      <BaseButton variant="secondary" :loading="resending" @click="handleResend">
+    <AlertBox v-if="resendMessage" variant="success" class="mb-3">{{ resendMessage }}</AlertBox>
+    <AlertBox v-if="resendError" class="mb-3">{{ resendError }}</AlertBox>
+    <div class="flex flex-col gap-2.5">
+      <BaseButton to="/login" size="2xl" block>로그인하러 가기</BaseButton>
+      <BaseButton variant="secondary" size="2xl" block :loading="resending" @click="handleResend">
         {{ resending ? '보내는 중...' : '인증 메일 다시 받기' }}
       </BaseButton>
     </div>
-  </AuthCard>
+  </AuthLayout>
 
-  <AuthCard v-else title="계정 만들기">
+  <AuthLayout v-else title="계정 만들기" variant="compact">
     <template #description>TerseLog에서 간결한 기록을 시작해 보세요.</template>
 
-    <form class="flex flex-col gap-3.5" @submit.prevent="handleSubmit">
+    <form class="flex flex-col gap-2.5" @submit.prevent="handleSubmit">
       <AlertBox v-if="error">{{ error }}</AlertBox>
 
       <BaseInput
         id="signup-email"
         v-model="form.email"
         label="이메일"
+        hide-label
+        size="2xl"
         type="email"
-        size="md"
         :error="fieldErrors.email"
-        hint="로그인할 때 쓰고, 인증 메일을 보내는 주소입니다"
         autocomplete="email"
-        placeholder="you@example.com"
+        placeholder="이메일"
+      />
+      <NicknameField id="signup-nickname" v-model="form.nickname" :error="fieldErrors.nickname" />
+      <BaseInput
+        id="signup-password"
+        v-model="form.password"
+        label="비밀번호"
+        hide-label
+        size="2xl"
+        type="password"
+        revealable
+        :error="fieldErrors.password"
+        autocomplete="new-password"
+        :placeholder="`비밀번호 (${PASSWORD_LENGTH_HINT})`"
       />
       <BaseInput
-        id="signup-nickname"
-        v-model="form.nickname"
-        label="닉네임"
-        size="md"
-        :error="fieldErrors.nickname"
-        :hint="NICKNAME_HINT"
+        id="signup-password-confirm"
+        v-model="form.passwordConfirm"
+        label="비밀번호 확인"
+        hide-label
+        size="2xl"
+        type="password"
+        revealable
+        :error="fieldErrors.passwordConfirm"
+        autocomplete="new-password"
+        placeholder="비밀번호 확인"
       />
-      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-2.5">
-        <BaseInput
-          id="signup-password"
-          v-model="form.password"
-          label="비밀번호"
-          type="password"
-          size="md"
-          :error="fieldErrors.password"
-          autocomplete="new-password"
-        />
-        <BaseInput
-          id="signup-password-confirm"
-          v-model="form.passwordConfirm"
-          label="비밀번호 확인"
-          type="password"
-          size="md"
-          :error="fieldErrors.passwordConfirm"
-          autocomplete="new-password"
-        />
-      </div>
-      <p class="-mt-1 text-xs text-muted">비밀번호는 {{ PASSWORD_HINT }}</p>
 
       <AgeConfirm v-model="form.ageConfirmed" :error="fieldErrors.age">
         이메일, 닉네임, 비밀번호는 가입과 로그인에만 쓰고 탈퇴하면 바로 지웁니다.
       </AgeConfirm>
 
-      <BaseButton type="submit" size="lg" block :loading="submitting" class="mt-1">
+      <BaseButton type="submit" size="2xl" block :loading="submitting" class="mt-1">
         {{ submitting ? '가입 처리 중...' : '회원가입' }}
       </BaseButton>
     </form>
 
     <SocialLogin redirect="/" />
 
-    <p class="text-center text-[13px] text-subtle">
+    <template #footer>
       이미 계정이 있나요?
-      <RouterLink
-        to="/login"
-        class="ml-0.5 rounded-sm font-medium text-fg outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        로그인
-      </RouterLink>
-    </p>
-  </AuthCard>
+      <AuthLink to="/login" strong class="-ml-2">로그인</AuthLink>
+    </template>
+  </AuthLayout>
 </template>

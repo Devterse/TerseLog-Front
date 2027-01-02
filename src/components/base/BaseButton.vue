@@ -3,14 +3,14 @@ import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 // to가 있으면 RouterLink(같은 class)로 그린다. type·disabled·loading은 <button>일 때만 쓴다.
-// 높이: xs 28 · sm 30 · md 36 · field 40(BaseInput md와 한 줄에 놓을 때) · lg 44 · xl 48(게시판 글쓰기, 큰 창의 버튼)
+// 높이: xs 28 · sm 30 · md 36 · field 40(BaseInput md와 한 줄에 놓을 때) · lg 44 · xl 48(게시판 글쓰기, 큰 창의 버튼) · 2xl 56(로그인·가입 화면)
 // soft: 테두리 없이 옅은 배경(큰 창의 취소)
 // danger-ghost: 투명 + 빨간 글자(표 안 삭제·탈퇴), danger-outline: secondary 테두리 + 빨간 글자(상세 삭제 등)
 // link: 배경·테두리·높이·패딩 없는 텍스트 링크(인증 화면 "로그인으로 돌아가기" 등). size·공통 버튼 class를 쓰지 않는다.
 const props = withDefaults(
   defineProps<{
     variant?: 'primary' | 'soft' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost' | 'danger-outline' | 'link'
-    size?: 'xs' | 'sm' | 'md' | 'field' | 'lg' | 'xl'
+    size?: 'xs' | 'sm' | 'md' | 'field' | 'lg' | 'xl' | '2xl'
     block?: boolean
     loading?: boolean
     type?: 'button' | 'submit'
@@ -37,6 +37,7 @@ const SIZE = {
   field: 'h-10 px-4 rounded-lg text-sm',
   lg: 'h-11 px-5 rounded-[10px] text-[15px]',
   xl: 'h-12 px-5 rounded-2xl text-base',
+  '2xl': 'h-14 px-5 rounded-[14px] text-[17px] font-semibold',
 } as const
 
 const LINK_CLASS =
