@@ -17,6 +17,8 @@ interface AccountMenuRow {
   // 눌러도 메뉴를 닫지 않는다
   stay?: boolean
   danger?: boolean
+  // 이 줄 아래에 브랜드 컬러 고르기를 둔다
+  brand?: boolean
 }
 
 // 사이드바(AccountMenu)와 휴대폰(AccountSheet)이 함께 쓰는 내 메뉴의 항목과 동작
@@ -47,7 +49,7 @@ export function useAccountMenu() {
     [
       { label: '설정', icon: Settings, action: () => settings.open() },
       ...(auth.isAdmin ? [{ label: '관리자', icon: Shield, to: '/admin' }] : []),
-      { label: '화면 모양', icon: Moon, action: theme.toggle, note: isDark.value ? '어둡게' : '밝게', stay: true },
+      { label: '화면 모양', icon: Moon, action: theme.toggle, note: isDark.value ? '어둡게' : '밝게', stay: true, brand: true },
     ],
     [{ label: '로그아웃', icon: LogOut, action: () => void logout(), danger: true }],
   ])

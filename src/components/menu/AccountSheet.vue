@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import IconButton from '@/components/base/IconButton.vue'
+import BrandPicker from '@/components/menu/BrandPicker.vue'
 import { useAccountMenu } from '@/composables/useAccountMenu'
 import { useAuthStore } from '@/stores/auth'
 
@@ -58,6 +59,7 @@ onMounted(() => titleRef.value?.focus())
             <ChevronRight v-if="!row.stay && !row.danger" :size="18" class="text-muted" aria-hidden="true" />
           </span>
         </component>
+        <BrandPicker v-if="row.brand" large />
       </li>
     </ul>
   </div>

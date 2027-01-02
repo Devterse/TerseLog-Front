@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { ChevronsUpDown, LogIn, Moon, Sun } from '@lucide/vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import IconButton from '@/components/base/IconButton.vue'
+import BrandPicker from '@/components/menu/BrandPicker.vue'
 import { useAccountMenu } from '@/composables/useAccountMenu'
 import { usePopover } from '@/composables/usePopover'
 import { useAuthStore } from '@/stores/auth'
@@ -86,6 +87,7 @@ watch(() => route.fullPath, () => (open.value = false))
             <span class="flex-1">{{ row.label }}</span>
             <span v-if="row.note" class="text-[13px] text-muted">{{ row.note }}</span>
           </component>
+          <BrandPicker v-if="row.brand" />
         </li>
       </ul>
     </section>

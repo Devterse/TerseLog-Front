@@ -56,9 +56,64 @@
   --c-danger-solid-hover: #b8262b;
   --c-on-danger: #ffffff;
   --c-scrim: rgba(0, 0, 0, 0.6);
-  --c-glow: rgba(139, 131, 208, 0.2);
+  --c-glow: color-mix(in srgb, var(--c-accent) 20%, transparent);
   --c-shadow: rgba(0, 0, 0, 0.8);
   color-scheme: dark;
+}
+
+/* 브랜드 컬러. html에 붙이면 화면 전체가, 고르는 동그라미에 붙이면 그 동그라미만 그 색이 된다 */
+[data-brand='lavender'] {
+  --c-accent: #5d53ab;
+}
+
+.dark[data-brand='lavender'],
+.dark [data-brand='lavender'] {
+  --c-accent: #8b83d0;
+}
+
+[data-brand='blue'] {
+  --c-accent: #275da5;
+}
+
+.dark[data-brand='blue'],
+.dark [data-brand='blue'] {
+  --c-accent: #669bde;
+}
+
+[data-brand='green'] {
+  --c-accent: #3a6830;
+}
+
+.dark[data-brand='green'],
+.dark [data-brand='green'] {
+  --c-accent: #7caf6a;
+}
+
+[data-brand='pink'] {
+  --c-accent: #9d3265;
+}
+
+.dark[data-brand='pink'],
+.dark [data-brand='pink'] {
+  --c-accent: #d77ea6;
+}
+
+[data-brand='orange'] {
+  --c-accent: #994920;
+}
+
+.dark[data-brand='orange'],
+.dark [data-brand='orange'] {
+  --c-accent: #e08d5d;
+}
+
+[data-brand='gray'] {
+  --c-accent: #484d58;
+}
+
+.dark[data-brand='gray'],
+.dark [data-brand='gray'] {
+  --c-accent: #a6abb5;
 }
 
 @theme inline {
