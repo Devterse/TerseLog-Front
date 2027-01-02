@@ -65,6 +65,20 @@ curl -sI https://terselog.com | grep -i content-security-policy
 - [ ] 글 주소를 카카오톡 "나와의 채팅"에 보내면 제목과 이미지가 나온다. 예전 모습이 나오면 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 캐시를 지웁니다.
 - [ ] `curl -sI https://terselog.com/posts/1 | grep -i x-robots-tag`에 `noindex`가 나온다
 
+## 홈 화면에 추가 (앱처럼 열기)
+
+휴대폰 홈 화면에 추가하면 주소창 없이 앱처럼 열리고, 여는 동안 어두운 바탕에 로고가 나옵니다.
+
+1. 아이폰 사파리로 `https://terselog.com`을 엽니다.
+2. **공유** 버튼 → **홈 화면에 추가** → **추가**를 누릅니다. **웹 앱으로 열기**가 보이면 켜 둡니다.
+3. 홈 화면의 TerseLog를 눌러 엽니다.
+
+- **처음 한 번은 다시 로그인해야 할 수 있습니다.** 아이폰은 홈 화면 앱과 사파리의 로그인을 따로 저장합니다.
+- **아이콘이나 시작 화면을 바꾼 뒤에는** 홈 화면에서 지우고 다시 추가해야 바뀐 것이 확실히 보입니다.
+- **시작 화면은 화면 크기가 정확히 맞는 그림만 나옵니다.** 맞는 그림이 없는 기종(아이패드, 접는 아이폰의 안쪽 화면, 가로로 든 경우)은 로고 없이 열립니다. 새 크기의 아이폰이 나오면 `public/splash/`에 그 픽셀 크기의 PNG를 넣고 `index.html`에 한 줄을 더합니다.
+- 안드로이드는 `public/manifest.webmanifest`의 아이콘과 배경색으로 시작 화면을 스스로 만듭니다.
+- **인터넷이 없으면 열리지 않습니다.** 화면을 기기에 저장해 두는 기능(서비스 워커)과 푸시 알림은 넣지 않았습니다.
+
 ## 새 버전과 되돌리기
 
 - **새 버전**: `main`에 머지하면 저절로 배포됩니다.
@@ -79,6 +93,8 @@ curl -sI https://terselog.com | grep -i content-security-policy
 | `public/robots.txt` | 검색 로봇이 `noindex`를 읽을 수 있게 아무 주소도 막지 않는다 |
 | `.env.production` | 운영 빌드가 쓸 API 주소. 브라우저에 공개되는 값만 둔다 |
 | `public/_headers` | 검색에서 빼는 표시(`X-Robots-Tag`)와 보안 헤더. 허용한 곳 외의 스크립트·스타일·요청을 브라우저가 막는다 |
+| `public/manifest.webmanifest` | 홈 화면에 추가했을 때의 앱 이름, 아이콘, 배경색, 주소창 없이 열기 |
+| `public/icons/`, `public/splash/` | 홈 화면 아이콘(안드로이드)과 아이폰 크기별 시작 화면. 아이폰 아이콘은 `public/apple-touch-icon.png` |
 | `public/theme.js` | 화면이 그려지기 전에 테마를 적용한다. 보안 헤더가 HTML 안의 스크립트를 막아서 파일로 뺐다 |
 | `.node-version` | Cloudflare 빌드의 Node 버전(CI와 같은 22) |
 
